@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#11151b;color:var(--in
 #xh i:nth-child(3),#xh i:nth-child(4){height:2px;width:9px;top:-1px}
 #xh b{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
 #ammo{right:28px;bottom:24px;display:flex;align-items:center;gap:16px}
-#ammo img{height:46px;opacity:.95}
+#ammo img{height:46px;opacity:.95}#kc{position:absolute;right:0;bottom:100%;margin-bottom:7px;white-space:nowrap;font-size:14px;font-weight:700;text-align:right}#kc s{display:block;text-decoration:none;width:150px;height:4px;margin:4px 0 0 auto;background:rgba(0,0,0,.45);border-radius:2px;overflow:hidden}#kc s i{display:block;height:100%;background:#ffd27a}#kc em{font-style:normal;color:#ffd27a;font-size:24px;margin-right:9px;display:inline-block}#kc em.go{animation:kcgo .35s cubic-bezier(.2,1.8,.4,1)}@keyframes kcgo{0%{transform:scale(2.2)}100%{transform:none}}
 #ammo .n{font-size:44px;font-weight:700;line-height:1}
 #ammo .m{font-size:18px;opacity:.75;font-weight:500}
 #ammo .w{font-size:14px;opacity:.85;text-align:right}
@@ -97,7 +97,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#11151b;color:var(--in
 @keyframes wspin{to{transform:rotateY(360deg)}}
 @keyframes wshim{to{background-position:300% 0}}
 #cash span{color:#c9a0ff;font-size:16px;margin-left:8px}#cash u{text-decoration:none;font-size:13px;color:#1a0f2a;background:#c9a0ff;border-radius:4px;padding:1px 5px;margin-left:3px}
-#hs{left:50%;top:57%;transform:translateX(-50%);text-align:center;opacity:0;white-space:nowrap}
+#updTag{left:50%;bottom:54px;transform:translateX(-50%);display:none;font-size:14px;font-weight:700;color:#7dff8f;background:rgba(10,30,16,.78);border:1px solid #7dff8f;border-radius:999px;padding:5px 16px;white-space:nowrap}#hs{left:50%;top:57%;transform:translateX(-50%);text-align:center;opacity:0;white-space:nowrap}
 #hs b{display:block;font-size:46px;line-height:1;font-weight:700;letter-spacing:.05em;color:#ff3b30;-webkit-text-stroke:1.5px #fff;paint-order:stroke fill;text-shadow:0 0 22px rgba(255,40,30,.75),0 4px 10px rgba(0,0,0,.8)}
 #hs span{display:block;margin-top:5px;font-size:17px;font-weight:700;color:#c9a0ff}#hs .k{color:#ffd27a}#hs span:empty{display:none}
 #hs.go{animation:hsgo var(--d,1.5s) ease-out forwards}
@@ -282,7 +282,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <canvas id="c"></canvas>
 <div id="xh" class="hud"><i style="top:-15px"></i><i style="top:6px"></i><i style="left:-15px"></i><i style="left:6px"></i><b></b></div>
 <div id="reload" class="hud">Reloading</div>
-<div id="ammo" class="hud"><img id="aicon" alt=""><div><div><span class="n" id="an">7</span> <span class="m" id="am">/ 7</span></div><div class="w" id="aw">Pistol</div></div></div>
+<div id="ammo" class="hud"><img id="aicon" alt=""><div><div><span class="n" id="an">7</span> <span class="m" id="am">/ 7</span></div><div class="w" id="aw">Pistol</div></div><div id="kc"></div></div>
 <div id="carhud" class="hud"><b id="mph">0</b><span id="cname">mph</span></div>
 <div id="meter" class="hud"><b id="spd">0</b> m/s &nbsp; <b id="hgt">0.0</b> m up</div>
 <div id="hint" class="hud">Hold Q for the weapon wheel · E near a car to drive</div>
@@ -301,6 +301,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="cash" class="hud"></div>
 <div id="cpop" class="hud"></div>
 <div id="hs" class="hud"></div>
+<div id="updTag" class="hud"></div>
 <div id="prof" class="hud"></div>
 <div id="shopTag" class="hud"></div>
 <div id="tw" class="panel"><div class="pc" style="width:min(620px,94vw)"><h2 style="color:#ff5a5a">Two-co</h2><div class="pl">Bulk buyer · he takes your whole stash at once: 3+ batches of Crystal Math, or any Cocaina-Cola brick</div><div id="twBody"></div><div class="twb"><button id="twPush">Push for more</button><button id="twDeal">Deal</button></div><button class="close">Walk away · E</button></div></div>
@@ -347,7 +348,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="card">
     <h1>Base<span>plate</span></h1>
     <p>A small city at dusk. You start with a pistol: loot cash from the people you drop, buy guns at Figueroa Arms (follow the orange beam), and every star you reach earns a Battle-Token.</p>
-    <div class="row"><button id="play" disabled>Loading…</button></div>
+    <div class="row"><button id="play" disabled>Loading…</button><button id="updBtn" class="mapb" style="display:none;border-color:#7dff8f;color:#7dff8f"></button></div>
     <div class="maps row">Mode <button class="modeb on" data-mode="free">Free roam</button><button class="modeb" data-mode="story">Story</button><button class="modeb" data-mode="creative">Creative</button></div>
     <div class="maps row">Map <button class="mapb on" data-map="city">City</button><button class="mapb" data-map="plate">Empty baseplate</button></div>
     <div class="maps row">Graphics <button class="gfxb" id="gTrees">Trees: on</button><button class="gfxb" id="gBump">Mountain detail: fine</button></div>
@@ -1450,7 +1451,7 @@ function pedNext(n){let c=[];for(const[a,b]of STEPS){const i=n.i+a,j=n.j+b;if(i=
     n.wx=rx+sx*clamp(Math.abs(n.pos.x-rx)+rand(-.3,.8),11,12.6);n.wz=rz+sz*clamp(Math.abs(n.pos.z-rz)+rand(-.3,.8),11,12.6)}
   else if(Math.random()<.025){n.state='idle';n.t=rand(2,7);n.face=null}
   else n.state='walk'}
-function pedPlace(n,cx,cz,init){const fh=Math.hypot(camF.x,camF.z)||1;pedFreePool(n);n.hp=100;if(n.col0||n.miss||n.maim)pedRestore(n);n.tr=n.dl=null;n.limp=n.feet=n.up=false;
+function pedPlace(n,cx,cz,init){const fh=Math.hypot(camF.x,camF.z)||1;pedFreePool(n);n.hp=100;if(n.col0||n.miss||n.maim)pedRestore(n);n.tr=n.dl=null;n.limp=n.feet=n.up=n.hs=false;
   for(let k=0;k<14;k++){const i=fIdx(cx+(Math.random()*2-1)*PED_R),j=fIdx(cz+(Math.random()*2-1)*PED_R),o=STEPS[Math.floor(Math.random()*4)],i2=i+o[0],j2=j+o[1];
     if(edgeBlocked(i,j,i2,j2))continue;
     const x0=cv(i)-o[1]*n.lane,z0=cv(j)+o[0]*n.lane,x1=cv(i2)-o[1]*n.lane,z1=cv(j2)+o[0]*n.lane,f=Math.random(),x=x0+(x1-x0)*f,z=z0+(z1-z0)*f;
@@ -1544,7 +1545,7 @@ function hitPeople(o,d,maxT){if(mapName!=='city'||!NP.torso)return null;let best
       res={n,t,head:hy>1.5*n.h,feet:hy<.46*n.h,vital:hy>1.5*n.h||(hy>1.02*n.h&&lat<.17*n.w),block:n.kit==='shield'&&d.x*Math.sin(n.yaw)+d.z*Math.cos(n.yaw)<-.3&&hy<1.62*n.h}}}
   const r2=hitP2(o,d,res?res.t:maxT),r3=hitRemote(o,d,r2?r2.t:res?res.t:maxT),r4=hitBuyer(o,d,r3?r3.t:r2?r2.t:res?res.t:maxT);if(r4)return r4;if(r3)return r3;if(r2)return r2;
   if(res)res.p=o.clone().addScaledVector(d,res.t);return res}
-function pedShot(h,d,w){HS.k=!!h.head;try{pedShot1(h,d,w)}finally{HS.k=false}}
+function pedShot(h,d,w){const q=h.n||h.p2||h.buyer;if(q&&h.head&&!h.block&&q.state!=='dead')q.hs=true;HS.k=!!(q&&q.hs);HS.w=w.id;try{pedShot1(h,d,w)}finally{HS.k=false;HS.w=''}}
 function pedShot1(h,d,w){if(h.rp)return remoteShot(h,d,w);if(h.p2)return p2Shot(h,d,w);if(h.buyer)return buyerShot(h,d,w);const n=h.n,push=PED_PUSH[w.id]||3,imp=d.clone().multiplyScalar(push);
   if(h.block&&w.id!=='sniper'){shieldSpark(h.p,d);return}
   bloodHit(h.p,d,w.id==='sniper'?14:w.id==='shotgun'?4:8,w.id==='shotgun'?.5:w.id==='sniper'?2:1);
@@ -1802,7 +1803,7 @@ function nextWp(u,tgt,x=u.c.pos.x,z=u.c.pos.z,fx=Math.cos(u.c.yaw),fz=-Math.sin(
   for(const p of cand){const ahead=(p.x-x)*fx+(p.z-z)*fz<0?60:0,s=md(p)+ahead+Math.random()*8;if(s<bs){bs=s;best=p}}return best}
 function deployCop(n,c,k){const s=k%2?1:-1,rx=Math.sin(c.yaw),rz=Math.cos(c.yaw);
   n.pos.set(c.pos.x+rx*s*(c.W/2+.7)+Math.cos(c.yaw)*(k>1?-1.6:.4),0,c.pos.z+rz*s*(c.W/2+.7)-Math.sin(c.yaw)*(k>1?-1.6:.4));collideCircle(n.pos,.3,0,1.8,.4);copReady(n)}
-function copReady(n){if(n.col0||n.miss)pedRestore(n);const s=WANT.stars,sw=s>=10&&Math.random()<Math.min(.85,.45+(s-10)*.05),kit=sw?['shield','rpg','rifle'][Math.random()*3|0]:'',r=Math.random();
+function copReady(n){n.hs=false;n.dl=null;if(n.col0||n.miss)pedRestore(n);const s=WANT.stars,sw=s>=10&&Math.random()<Math.min(.85,.45+(s-10)*.05),kit=sw?['shield','rpg','rifle'][Math.random()*3|0]:'',r=Math.random();
   /* more and heavier guns as the stars climb */
   const gun=sw?(kit==='rifle'?'rifle':'pistol'):s>=10?(r<.3?'smg':r<.7?'rifle':'shotgun'):s>=7?(r<.3?'pistol':r<.55?'shotgun':r<.8?'smg':'rifle'):(r<.6?'pistol':r<.85?'shotgun':'smg');
   Object.assign(n,{swat:sw,kit,gun,state:'crun',hp:sw?320+(WANT.stars-10)*15:120+Math.min(WANT.stars,12)*12,yaw:Math.atan2(pl.p.x-n.pos.x,pl.p.z-n.pos.z),pop:1,vis:-1,aim:false,fireT:rand(.5,1.4),losT:0,sees:false,mv:0,jog:true,lie:0,face:null,rejoin:0,ni:undefined});n.pos.y=0;copLook(n)}
@@ -2693,7 +2694,7 @@ function randSpot(a,b,from=pl.p){for(let k=0;k<40;k++){const r=rand(a,b),t=rand(
 
 /* ---------- quests: yellow markers around the map; walk into one to start it ---------- */
 const QD={
-  rampage:{title:'Rampage',text:q=>`Drop ${q.need} people · ${q.got}/${q.need}`,time:50,cash:1200,tok:1,start(q){q.need=8;q.got=0},on(q,ev){if(ev==='kill')q.got++},check:q=>q.got>=q.need},
+  rampage:{title:'Rampage',text:q=>`Drop ${q.need} people · ${Math.min(q.got,q.need)}/${q.need} · headshots count as 5`,time:50,cash:1200,tok:1,start(q){q.need=8;q.got=0},on(q,ev,k){if(ev==='kill')q.got+=HS.k?5:1;else if(ev==='more')q.got+=k},check:q=>q.got>=q.need},
   hookrun:{title:'Hook run',text:q=>`Swing through the rings · ${q.i}/${q.rings.length}`,time:95,cash:2200,tok:2,ok:()=>W.find(w=>w.id==='hook').owned,
     start(q){q.i=0;q.rings=[];let p=q.at.clone();for(let k=0;k<5;k++){let c=null;for(let t=0;t<30&&!c;t++){const a=rand(0,TAU),r=rand(40,70),x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r,y=rand(16,36);
         if(groundAt(x,z,y,0)>y-4||nearSolids(x-5,z-5,x+5,z+5,NC).some(s=>s.y1>y-5&&s.x1>x-5&&s.x0<x+5&&s.z1>z-5&&s.z0<z+5))continue;c=new V3(x,y,z)}if(!c)c=new V3(p.x,30,p.z+40);q.rings.push(c);p=c}
@@ -3581,7 +3582,7 @@ function netJoin(){if(!netReady()){netSay(netWhy());return}
     setTimeout(()=>{if(NET.peer===peer&&!NET.on)netSay(`Couldn't reach room ${code}. Check the code; the host must keep the game open.`)},9000)});
   peer.on('error',e=>netSay(e.type==='peer-unavailable'?`No room called ${code} right now.`:netErr(e)))}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='22';
+const BUILD='23';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -3656,6 +3657,14 @@ function updNet(dt){if(!NET.on)return;
     /* a name tag on screen when they're far away */
     const P=s.c?r.car.position:s.h?r.heli.g.position:s.tk&&r.tank?r.tank.g.position:r.g.position,dd=Math.hypot(pl.p.x-P.x,pl.p.z-P.z);_tp.set(P.x,P.y+3,P.z).project(cam);
     if(!running||panelOpen||mapName!=='city'||dd<25||_tp.z>1){r.el.style.opacity=0}else{const x=clamp((_tp.x*.5+.5)*innerWidth,70,innerWidth-70),y=clamp((-_tp.y*.5+.5)*innerHeight,60,innerHeight-90);r.el.style.opacity=.9;r.el.style.transform=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-50%)`;r.el.textContent=`${r.n} · ${dd.toFixed(0)} m`}}}
+/* An open or cached page keeps running the old game, so ask the site which version is newest. version.txt is written by make_github.py */
+const UPD={v:''},verNum=v=>parseInt(v)*100+(/[a-z]$/.test(v)?v.charCodeAt(v.length-1)-96:0);
+function updGo(){save();try{sessionStorage.setItem('upd',UPD.v)}catch(_){}location.replace(location.pathname+'?v='+UPD.v)}
+async function verCheck(first){if(!/(^|\.)(github\.io|localhost)$/.test(location.hostname))return;
+  try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{1,4}[a-z]?$/.test(v)||verNum(v)<=verNum(BUILD))return;UPD.v=v;
+    let tried='';try{tried=sessionStorage.getItem('upd')}catch(_){}if(first&&!running&&!NET.on&&tried!==v){updGo();return}
+    const b=$('#updBtn'),t=$('#updTag');b.style.display='';b.textContent=`Update to version ${v}`;t.style.display='block';t.textContent=`New version ${v} is out · press U to update`}catch(_){}}
+$('#updBtn').addEventListener('click',updGo);setTimeout(()=>verCheck(true),50);setInterval(verCheck,120000,false);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck(false)});
 $('#netVer').textContent=`Version ${BUILD} · ${location.protocol==='file:'?'file copy':location.protocol==='http:'||location.protocol==='https:'?location.hostname:location.protocol.replace(':','')+' page'}`;
 $('#netHostB').addEventListener('click',()=>{audioInit();netHost()});$('#netJoinB').addEventListener('click',()=>{audioInit();netJoin()});$('#netLeaveB').addEventListener('click',()=>{netStop();netSay('You left the room.')});
 addEventListener('beforeunload',()=>{if(NET.on)netSend({t:'bye',id:NET.me})});
@@ -4175,15 +4184,19 @@ function drawInv(){$('#itItems').classList.toggle('on',INVT==='items');$('#itCon
    Contract wraps belong to the gun that earned them; everything else uses your normal wrap. */
 const LASTW={id:'',t:-99};
 const CONTRACT=[[100,'box','+1 Wrap box'],[500,'shiny','Shiny wrap'],[1000,'sapphire','Sapphire wrap'],[2000,'darkmatter','Dark Matter wrap'],[10000,'mythic','Mythic skin']];
-function addKills(id,k){const K=SV.kills||(SV.kills={}),was=K[id]||0,n=K[id]=was+k,w=W.find(x=>x.id===id),wn=w?w.name:id;
+const KC={key:'',add:0,at:-9,id:'',el:$('#kc')};
+function updKC(){const w=W[cur],id=w.id,show=mapName==='city'&&id!=='hook',n=(SV.kills||{})[id]||0,pop=KC.id===id&&gameT-KC.at<1.8?KC.add:0,key=show?id+'|'+n+'|'+pop:'';if(KC.key===key)return;KC.key=key;if(!show){KC.el.innerHTML='';return}
+  const nx=CONTRACT.find(c=>n<c[0]),p0=CONTRACT.filter(c=>n>=c[0]).pop(),a=p0?p0[0]:0;
+  KC.el.innerHTML=`${pop?`<em class="go">+${pop}</em>`:''}${n.toLocaleString()}${nx?` / ${nx[0].toLocaleString()}`:''} kills<s><i style="width:${nx?((n-a)/(nx[0]-a)*100).toFixed(1):100}%"></i></s>`}
+function addKills(id,k){KC.add=KC.id===id&&gameT-KC.at<.25?KC.add+k:k;KC.id=id;KC.at=gameT;const K=SV.kills||(SV.kills={}),was=K[id]||0,n=K[id]=was+k,w=W.find(x=>x.id===id),wn=w?w.name:id;
   for(const[at,r,name]of CONTRACT)if(was<at&&n>=at){if(r==='box')SV.boxes=(SV.boxes||0)+1;starSound();
     toast(`${wn} contract · ${at.toLocaleString()} kills`,r==='box'?'+1 Wrap box · open it in your inventory (Tab → Contracts)':`${name} unlocked for the ${wn.toLowerCase()} · equip it: Tab → Contracts`)}}
 /* one blast, with any cars it sets off: how many people it killed for the RPG, and the tokens its stars paid */
 const BL={d:0,n:0,tok:0},MULTI=3;
 /* the RPG can't hit a head, so it has its own: three or more people with one rocket, and each of them counts as 5 */
-function multiKill(){if(BL.n<MULTI)return;const n=BL.n;addKills('rpg',4*n);let t='';if(!CREATIVE){if(BL.tok){addTokens(BL.tok,true);t=`Double tokens · +${BL.tok*2}`}else{HS.bank=true;t='Next star pays double tokens'}}save();
+function multiKill(){if(BL.n<MULTI)return;const n=BL.n;addKills('rpg',4*n);questOn('more',4*n);let t='';if(!CREATIVE){if(BL.tok){addTokens(BL.tok,true);t=`Double tokens · +${BL.tok*2}`}else{HS.bank=true;t='Next star pays double tokens'}}save();
   bigWord(`MULTIKILL ×${n}`,`Counts as ${5*n} kills · RPG`,t,2.6);if(AC){const T=AC.currentTime;[392,523,659,784].forEach((f,i)=>tone(T+.12+i*.07,{f,f2:f,d:.22,type:'triangle',v:.09}))}}
-function creditKill(){if(mapName!=='city')return;let id;if(KILLSRC==='blast'&&gameT-(LASTW.heliT??-99)<4)id='rpg';   /* helicopter rockets and crashes count for the RPG */
+function creditKill(){if(mapName!=='city')return;let id;if(HS.w){if(pl.heli||pl.tank||!W.some(x=>x.id===HS.w))return;id=HS.w}else if(KILLSRC==='blast'&&gameT-(LASTW.heliT??-99)<4)id='rpg';   /* helicopter rockets and crashes count for the RPG */
   else{if(pl.car||pl.heli||pl.tank||!LASTW.id||gameT-LASTW.t>4)return;id=LASTW.id}addKills(id,HS.k?5:1);if(BL.d&&id==='rpg')BL.n++;
   if(HS.k){const e=HS.el.querySelector('.k'),w=W.find(x=>x.id===id);if(e)e.textContent=`Counts as 5 kills${w?' · '+w.name:''}`}
   save();
@@ -4442,7 +4455,7 @@ function trailTo(t,x,z,surge){if(t.n>=TR_S)return;t.live=gameT;const ex=x-t.x,ez
 function trailsClear(){for(const t of TRAILS){t.m.visible=false;t.live=-99;t.id=0}}
 /* ---------- headshots: the word on screen, and double Battle-Tokens ----------
    Tokens come with stars, so a headshot doubles the next star: straight away if that very shot earns one. */
-const HS={bank:false,t:-9,k:false,el:$('#hs')};
+const HS={bank:false,t:-9,k:false,w:'',el:$('#hs')};
 function bigWord(w,k,t,d=1.5){HS.el.style.setProperty('--d',d+'s');HS.el.innerHTML=`<b>${w}</b><span class="k">${k}</span><span class="t">${t}</span>`;HS.el.classList.remove('go');void HS.el.offsetWidth;HS.el.classList.add('go')}
 function headshot(){const same=gameT-HS.t<.09;HS.t=gameT;if(same)return;const pays=!CREATIVE&&mapName==='city';if(pays)HS.bank=true;
   bigWord('HEADSHOT','',pays?'Next star pays double tokens':'');
@@ -4643,6 +4656,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
   if(e.repeat)return;keys[e.code]=true;audioInit();
   if(!running){if(panelOpen){if(e.code==='Escape'||e.code==='KeyB'&&panelOpen==='bp'||e.code==='KeyE'&&panelOpen==='shop'||e.code==='KeyG'&&panelOpen==='creative'||e.code==='KeyJ'&&panelOpen==='story'||e.code==='KeyE'&&panelOpen==='tw'||e.code==='Tab'&&panelOpen==='inv')closePanel();return}if(e.code==='Escape'&&noLock&&menuHidden())pause();return}
+  if(e.code==='KeyU'&&UPD.v){updGo();return}
   if(e.code==='KeyI'){const t=performance.now();IT.push(t);while(IT.length&&t-IT[0]>800)IT.shift();if(IT.length>=3){IT.length=0;pl.god=!pl.god;if(pl.god)pl.hp=pl.maxHp;toast(pl.god?'Invincible':'Invincibility off',pl.god?'Nothing can hurt or arrest you · I I I to turn it off':'');starSound()}}
   if(pl.downT>0){if(e.code==='Escape'&&noLock)pause();return}
   if(LAB.on){if(LAB.st==='grade'){const k=/^(Digit|Numpad)([1-4])$/.exec(e.code);if(k){labGrade(+k[2]-1);return}}if(LAB.st==='size'&&(e.code==='Digit1'||e.code==='Digit3'||e.code==='Numpad1'||e.code==='Numpad3')){labSize(e.code.endsWith('3')?3:1);return}
@@ -4981,7 +4995,7 @@ function updateHUD(dt){
   else setPrompt('');
   hud.hint.textContent=pl.heli?'W/S · A/D turn · Space up · Shift down · X nosedive · click guns · right-click rockets · E get out':pl.tank?'W/S drive · A/D turn · mouse aims · click fires a rocket · right-click machine gun · E get out':pl.shield?'X raises and lowers the shield · hold Q for the weapon wheel':c?'W A S D drive · Space handbrake · H horn · E get out':mapName==='city'?'Hold Q for the weapon wheel · Tab inventory · E near a car to break in · B battle pass':'Hold Q for the weapon wheel';
   if(toastT>0){toastT-=dt;if(toastT<=0)hud.toast.style.opacity=0}
-  flashA=damp(flashA,0,5,dt);vignA=damp(vignA,0,1.6,dt);hud.flash.style.opacity=flashA.toFixed(3);hud.vign.style.opacity=vignA.toFixed(3);updWantedHUD(dt);updMoneyHUD(dt);updShopTag();updPlaceTags();updImmune();updShieldHud();updMethHud();updProf(dt)}
+  flashA=damp(flashA,0,5,dt);vignA=damp(vignA,0,1.6,dt);hud.flash.style.opacity=flashA.toFixed(3);hud.vign.style.opacity=vignA.toFixed(3);updWantedHUD(dt);updMoneyHUD(dt);updShopTag();updPlaceTags();updImmune();updShieldHud();updMethHud();updProf(dt);updKC()}
 
 /* ---------- resize and loop ---------- */
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=vmCam.aspect=w/h;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}
@@ -5009,7 +5023,7 @@ setTimeout(()=>{
   if(!RT_OK)$('#note').textContent='Ray tracing is unavailable with this version of the 3D engine.';
 },30);
 profShow(false);
-window.__bp={addKills,BL,multiKill,explodeB:explode,STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
+window.__bp={UPD,verCheck,verNum,KC,questOn,addKills,BL,multiKill,explodeB:explode,STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
 }
 </script>
 </body>
