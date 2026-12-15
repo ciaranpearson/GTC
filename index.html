@@ -199,7 +199,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#11151b;color:var(--in
 .crt,.crb{font:600 14px "Chakra Petch",sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:9px 14px;cursor:pointer}
 .crt.on{border-color:#7dff8f;background:rgba(125,255,143,.16)}
 #crList{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.crb:hover{border-color:#7dff8f}
+.crb:hover{border-color:#7dff8f}.crb.on{background:#7dff8f;color:#0d2a14;border-color:#7dff8f}.crb:disabled{opacity:.45;cursor:default}.crwh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 10px}.crwh b{font-size:16px;margin-right:6px}.crwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:14px}.crwg .wcard{width:auto}.crwg .wcard.on{border-color:#7dff8f;background:rgba(125,255,143,.16)}.crwg .wcard img{width:100%}
 .crs{display:flex;align-items:center;gap:8px;font-size:14px}
 .crs input{accent-color:#ffb52e;width:140px}
 @media (max-width:640px){#crList{grid-template-columns:repeat(2,1fr)}}
@@ -326,7 +326,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="story" class="panel"><div class="pc"><h2 style="color:#7fd4ff">Story · Downtown Heat</h2><div class="pl">Downtown Heat: Vee, her garage, and the man who owns the city. Chapters unlock in order; side jobs open as the story goes on. J opens this journal.</div><div id="storyList"></div><button class="close">Close · Esc</button></div></div>
 <div id="creative" class="panel"><div class="pc"><h2 style="color:#7dff8f">Creative</h2><div class="pl">Spawns appear where you were aiming. F flies (Space up, C down, Shift fast).</div>
   <div class="crrow"><button id="crGod" class="crt">God mode</button><button id="crFly" class="crt">Flying</button><button id="crPol" class="crt">Police</button><label class="crs">Wanted <input id="crStars" type="range" min="0" max="30" step="1" value="0"><output id="crStarsO">0</output></label></div>
-  <div id="crList"></div><button id="crClear" class="crt">Clear what I spawned</button><br><button class="close">Close · G</button></div></div>
+  <div id="crList"></div><button id="crClear" class="crt">Clear what I spawned</button><div id="crWraps"></div><button class="close">Close · G</button></div></div>
 <div id="bp" class="panel"><div class="pc bpc">
   <div class="bph"><div><small>SEASON 1 · BATTLE PASS</small><h2>Downtown Heat</h2></div><div class="tok"><i class="gem"></i><b id="bpTok">0</b><span>Battle-<br>Tokens</span></div></div>
   <div class="bar"><i id="bpBar"></i></div>
@@ -2190,7 +2190,11 @@ const WRAPS={};for(const k in WRAPDEF){const d=WRAPDEF[k];WRAPS[k]={n:d.n,sw:d.s
 /* big things (the helicopter) get the same wraps at a larger pattern size */
 const BIGWRAP={};const bigWrap=k=>BIGWRAP[k]||(BIGWRAP[k]=wrapMat(WRAPDEF[k],.45));
 const WRAP_BODY=new Set([M.blue,M.steel,M.dark,M.poly,M.grip,M.akWood,M.walnut,M.rpgWood,M.od,M.olive]);
-function applyWrap(){for(const w of W){const k=(SV.wrapBy||{})[w.id]||SV.wrap,wm=k&&WRAPS[k]?WRAPS[k].m:null;
+const CRW=()=>SV.crw||(SV.crw={by:{}}),allWraps=()=>Object.keys(WRAPDEF);
+const wrapOf=id=>{const mine=(id&&(SV.wrapBy||{})[id])||SV.wrap;if(!CREATIVE)return mine;const c=CRW();return(id?c.by[id]:null)??c.all??mine};
+function setWrap(k){if(CREATIVE){const c=CRW();c.all=k;c.by={}}else SV.wrap=k;save();applyWrap()}
+function setWrapBy(id,k){if(CREATIVE){if(k)CRW().by[id]=k;else delete CRW().by[id]}else{SV.wrapBy=SV.wrapBy||{};if(k)SV.wrapBy[id]=k;else delete SV.wrapBy[id]}save();applyWrap()}
+function applyWrap(){for(const w of W){const k=wrapOf(w.id),wm=k&&WRAPS[k]?WRAPS[k].m:null;
   w.model.traverse(o=>{if(!o.isMesh||o.userData.myth)return;if(!o.userData.m0)o.userData.m0=o.material;o.material=wm&&WRAP_BODY.has(o.userData.m0)?wm:o.userData.m0});if(typeof mythicSet==='function')mythicSet(w,k==='mythic')}
   if(typeof heliWrapAll==='function')heliWrapAll()}
 const wrapsOwned=()=>[...SV.claimed.map(i=>BP[i]).filter(t=>t&&t.t==='wrap').map(t=>t.w),...(SV.wraps||[])];
@@ -2339,9 +2343,9 @@ function drawShop(){const D=SHOPDEF[SHOPK];$('#shopTitle').textContent=D.name.to
     row('◆','A-Wash',`Step 2 · the filter · you have ${g.wash}`,'Buy · $200',SV.cash<200,buy(200,()=>{g.wash++}));
     row('▣','Brick kit','Leaves, S-Acid, Baking Soda and A-Wash · enough for one brick','Buy · $1,000',SV.cash<1000,buy(1000,()=>{g.leaf++;g.sacid++;g.soda++;g.wash++}));
     row('▣','Five-brick kit','Five of each · bulk price','Buy · $4,500',SV.cash<4500,buy(4500,()=>{g.leaf+=5;g.sacid+=5;g.soda+=5;g.wash+=5}))}
-  if(SHOPK==='wraps')for(const k of['rain','hyper','inferno','holo','plasma','storm','molten','digital','chrome','galaxy']){const own=wrapsOwned().includes(k),W2=WRAPS[k],an=WRAPDEF[k].anim;
-    row(artFor({t:'wrap',w:k}),W2.n+' wrap'+(an?' · animated':''),own?'Yours · works on every gun and your helicopter':(an||'For every gun')+(an?'':' and your helicopter'),own?(SV.wrap===k?'Equipped':'Equip'):'Buy · $'+W2.price.toLocaleString(),own?SV.wrap===k:SV.cash<W2.price,
-      own?()=>{SV.wrap=k;save();applyWrap();drawShop()}:buy(W2.price,()=>{(SV.wraps=SV.wraps||[]).push(k);SV.wrap=k;applyWrap()}))}}
+  if(SHOPK==='wraps')for(const k of['rain','hyper','inferno','holo','plasma','storm','molten','digital','chrome','galaxy']){const own=CREATIVE||wrapsOwned().includes(k),W2=WRAPS[k],an=WRAPDEF[k].anim;
+    row(artFor({t:'wrap',w:k}),W2.n+' wrap'+(an?' · animated':''),CREATIVE?'Free in Creative · every gun and your helicopter':own?'Yours · works on every gun and your helicopter':(an||'For every gun')+(an?'':' and your helicopter'),own?(wrapOf('')===k?'Equipped':'Equip'):'Buy · $'+W2.price.toLocaleString(),own?wrapOf('')===k:SV.cash<W2.price,
+      own?()=>{setWrap(k);drawShop()}:buy(W2.price,()=>{(SV.wraps=SV.wraps||[]).push(k);SV.wrap=k;applyWrap()}))}}
 function drawBP(){const ni=BP.findIndex(t=>SV.tokens<t.c),next=BP[ni],last=BP[BP.length-1].c;
   $('#bpTok').textContent=SV.tokens;$('#bpBar').style.width=Math.min(100,SV.tokens/last*100).toFixed(1)+'%';
   $('#bpNext').innerHTML=next?`<b>Next · tier ${ni+1}: ${next.n}</b><span>${next.c-SV.tokens} more token${next.c-SV.tokens>1?'s':''}</span>`:'<b>Every tier unlocked</b><span>Season complete</span>';
@@ -2351,8 +2355,8 @@ function drawBP(){const ni=BP.findIndex(t=>SV.tokens<t.c),next=BP[ni],last=BP[BP
     d.innerHTML=`<div class="rail"><i style="width:${(fill*100).toFixed(0)}%"></i></div><div class="num">${i+1}</div>${on?'':'<div class="lk"></div>'}<div class="art"><img src="${artFor(t)}" alt=""></div><div class="rn">${rn}</div><b>${t.n}</b>${t.d?`<small class="pd">${t.d}</small>`:''}<div class="cost"><i class="gem"></i>${t.c}</div><div class="st">${on?'✓ Unlocked':i===ni?`${t.c-SV.tokens} to go`:'Locked'}</div>`;tr.append(d)});
   bpNew.clear();
   const wrap=tr.parentElement,focus=tr.children[ni<0?BP.length-1:Math.max(0,ni-1)];requestAnimationFrame(()=>{if(focus)wrap.scrollLeft=focus.offsetLeft-12});
-  const ws=$('#bpWraps');ws.innerHTML='';const own=wrapsOwned();
-  for(const k of['',...own]){const b=document.createElement('button');b.className='wcard'+(SV.wrap===k?' on':'');b.innerHTML=`<img src="${artFor({t:'wrap',w:k})}" alt=""><span>${k?WRAPS[k].n:'No wrap'}</span>`;b.addEventListener('click',()=>{SV.wrap=k;save();applyWrap();drawBP()});ws.append(b)}
+  const ws=$('#bpWraps');ws.innerHTML='';const own=CREATIVE?allWraps():wrapsOwned();
+  for(const k of['',...own]){const b=document.createElement('button');b.className='wcard'+((wrapOf('')||'')===k?' on':'');b.innerHTML=`<img src="${artFor({t:'wrap',w:k})}" alt=""><span>${k?WRAPS[k].n:'No wrap'}</span>`;b.addEventListener('click',()=>{setWrap(k);drawBP()});ws.append(b)}
   if(!own.length)ws.insertAdjacentHTML('beforeend','<span class="none">Wraps you unlock show up here.</span>')}
 
 /* ---------- the grappling hook: fire to latch on, hold to swing, right-click reels you in ---------- */
@@ -2595,7 +2599,7 @@ function takeHeli(h){if(h.pilot==='ai'){const n=freeCop();if(n){n.pos.copy(h.pos
   toast('You have the helicopter','W/S forward and back · A/D turn · Space up · Shift down · X nosedive · click guns · right-click rockets · E out')}
 function leaveHeli(crashing){const h=pl.heli;if(!h)return;pl.heli=null;h.pilot=null;const r=_r.set(Math.sin(h.yaw),0,Math.cos(h.yaw));
   pl.p.copy(h.pos).addScaledVector(r,-(h.W/2+1.2));pl.p.y=h.pos.y+.4;pl.v.copy(h.vel);if(crashing)pl.v.y+=6;pl.ground=false;pl.yaw=chase.yaw;pl.pitch=0;swT=.5;swTo=-1;W[cur].model.visible=true;heliWrapAll()}
-function heliWrapAll(){for(const h of helis){const wm=(h.owned||pl.heli===h)&&SV.wrap&&WRAPS[SV.wrap]?bigWrap(SV.wrap):null;if(h.dead)continue;for(const o of h.bodyMeshes)o.material=wm||h.body0}}
+function heliWrapAll(){for(const h of helis){const hw=wrapOf(''),wm=(h.owned||pl.heli===h)&&hw&&WRAPS[hw]?bigWrap(hw):null;if(h.dead)continue;for(const o of h.bodyMeshes)o.material=wm||h.body0}}
 /* a helicopter of your own, parked on a quiet junction near where you start */
 function placeHeli(x,z,owned){for(let k=0;k<40;k++){const jx=Math.round((x+rand(-k,k)*12)/100)*100,jz=Math.round((z+rand(-k,k)*12)/100)*100;
     if(groundAt(jx,jz,1,0)>.1)continue;const nearSolid=nearSolids(jx-9,jz-9,jx+9,jz+9,NC).some(s=>s.y1>0&&s.x1>jx-8&&s.x0<jx+8&&s.z1>jz-8&&s.z0<jz+8);if(nearSolid)continue;
@@ -3113,7 +3117,7 @@ function wantSwitch(fn){const a=realPlay();if(a){WSAVE.on=WANT.stars>0;if(WSAVE.
   if(!a&&b&&WSAVE.on){WSAVE.on=false;if(pl.car)exitCar();if(pl.heli)leaveHeli(false);pl.p.copy(WSAVE.p);pl.v.set(0,0,0);pl.yaw=WSAVE.yaw;
     WANT.heat=WSAVE.heat;WANT.stars=WSAVE.stars;WANT.calmT=WSAVE.calmT;WANT.seenT=0;WANT.last.copy(pl.p);toast('The police are still after you',`${WSAVE.stars} star${WSAVE.stars>1?'s':''} · right where you left off`)}}
 function setMode(m){if(NET.on&&m!=='free'){toast('Online play is free roam','Leave the room to play story or creative');document.querySelectorAll('.modeb').forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));return}wantSwitch(()=>setMode_(m))}
-function setMode_(m){if(MODE==='story'&&m!=='story')endMission();MODE=m;CREATIVE=m==='creative';GOD=CREATIVE;CR.fly=false;
+function setMode_(m){if(MODE==='story'&&m!=='story')endMission();MODE=m;CREATIVE=m==='creative';GOD=CREATIVE;CR.fly=false;applyWrap();
   if(Q.act)questEnd(false);for(const o of Q.offers)unmark(o.mk);Q.offers.length=0;
   document.querySelectorAll('.modeb').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   if(!has(W[cur])){W[cur].model.visible=false;cur=0;swTo=-1;swT=1;W[0].model.visible=true;hudWeapon()}
@@ -3138,7 +3142,12 @@ const CRS=[
   ['Cop',p=>{const n=freeCop();if(n){n.pos.set(p.x,0,p.z);copReady(n)}return null}],
   ['Cash $1,000',p=>{spawnLoot(p.x,p.y,p.z,1000);return null}],['Explosion',p=>{explode(p.clone().add(new V3(0,.3,0)));return null}]];
 const pick1=a=>a[Math.floor(Math.random()*a.length)];
-function drawCreative(){const L=$('#crList');L.innerHTML='';
+let CRONE=false;
+function drawCrWraps(){const w=W[cur],B=$('#crWraps'),one=CRONE&&w.id!=='hook',cw=wrapOf(one?w.id:'')||'',now=cw==='none'?'':cw;
+  B.innerHTML=`<div class="crwh"><b>Wraps · every one is free here</b><button class="crb${one?'':' on'}" data-o="0">All guns</button><button class="crb${one?' on':''}" data-o="1" ${w.id==='hook'?'disabled':''}>Only the ${w.id==='hook'?'gun you hold':w.name.toLowerCase().replace('rpg','RPG').replace('smg','SMG')}</button></div><div class="crwg">${['',...allWraps()].map(k=>`<button class="wcard${now===k?' on':''}" data-k="${k}"><img src="${artFor({t:'wrap',w:k})}" alt=""><span>${k?WRAPS[k].n:'No wrap'}</span></button>`).join('')}</div>`;
+  B.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{CRONE=b.dataset.o==='1';drawCrWraps()}));
+  B.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;if(one)setWrapBy(w.id,k||'none');else setWrap(k);click(1800,.12,.04);drawCrWraps()}))}
+function drawCreative(){drawCrWraps();const L=$('#crList');L.innerHTML='';
   for(const[n,f]of CRS){const b=document.createElement('button');b.className='crb';b.textContent=n;b.addEventListener('click',()=>{closePanel();setTimeout(()=>{const o=f(spawnAt());if(o)CR.spawned.push(o);toast(n,'Spawned where you were aiming')},60)});L.append(b)}
   const tg=(id,on,fn)=>{const b=$(id);b.classList.toggle('on',on);b.onclick=()=>{fn();drawCreative()}};
   tg('#crGod',GOD,()=>{GOD=!GOD});tg('#crFly',CR.fly,()=>{CR.fly=!CR.fly});tg('#crPol',CR.police,()=>{CR.police=!CR.police;if(!CR.police){WANT.heat=0;WANT.stars=0;policeReset()}});
@@ -3582,7 +3591,7 @@ function netJoin(){if(!netReady()){netSay(netWhy());return}
     setTimeout(()=>{if(NET.peer===peer&&!NET.on)netSay(`Couldn't reach room ${code}. Check the code; the host must keep the game open.`)},9000)});
   peer.on('error',e=>netSay(e.type==='peer-unavailable'?`No room called ${code} right now.`:netErr(e)))}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='23';
+const BUILD='24';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -4175,8 +4184,8 @@ function drawInv(){$('#itItems').classList.toggle('on',INVT==='items');$('#itCon
   {const k=colaKits();h+=sec('Ingredients · Cocaina-Cola',it('×'+g.leaf,'Coca Leaf Bundle')+it('×'+g.sacid,'S-Acid')+it('×'+g.nacid,'Nitro-Acid')+it('×'+g.soda,'Baking Soda')+it('×'+g.wash,'A-Wash')+it(plu(k,'brick'),k?'Enough to make':'Buy more at Pico Chem Supply (green beam)')+premIt('cola'))}
   const hn=helis.filter(x=>x.owned&&!x.dead).length,cn=cars.filter(c=>c.owned&&!c.wreck&&c.g.visible).length,now=pl.tank?'A tank':pl.heli?'A helicopter':pl.car?({sports:'Sports car',suv:'SUV',sedan:'Sedan',police:'Police car',pickup:'Pickup'}[pl.car.type]||'A car'):'On foot';
   h+=sec('Vehicles',it(now,'Right now')+it(hn,'Your helicopters')+it(cn,'Your cars on the street'));
-  h+=sec('Wraps',it(SV.wrap&&WRAPS[SV.wrap]?WRAPS[SV.wrap].n:'None','Your wrap')+it(SV.boxes||0,'Wrap boxes · open them in Contracts')+it(wrapsOwned().length,'Wraps owned'));
-  h+=sec('Record',it(SV.cooks||0,'Batches cooked')+it((SV.bestQ||0)+'%','Best batch')+it(SV.sold2co||0,'Batches sold to Two-co')+it(SV.colas||0,'Bricks made')+it((SV.bestB||0)+'%','Best brick')+it(SV.bricks2co||0,'Bricks sold to Two-co')+it((pl.best||0).toFixed(1)+' m','Best rocket jump')+it((SV.wrap&&WRAPS[SV.wrap]?WRAPS[SV.wrap].n:'None'),'Wrap'));
+  h+=sec('Wraps',it(WRAPS[wrapOf('')]?WRAPS[wrapOf('')].n:'None',CREATIVE?'Your wrap in Creative':'Your wrap')+it(SV.boxes||0,'Wrap boxes · open them in Contracts')+it(wrapsOwned().length,'Wraps owned'));
+  h+=sec('Record',it(SV.cooks||0,'Batches cooked')+it((SV.bestQ||0)+'%','Best batch')+it(SV.sold2co||0,'Batches sold to Two-co')+it(SV.colas||0,'Bricks made')+it((SV.bestB||0)+'%','Best brick')+it(SV.bricks2co||0,'Bricks sold to Two-co')+it((pl.best||0).toFixed(1)+' m','Best rocket jump')+it(WRAPS[wrapOf('')]?WRAPS[wrapOf('')].n:'None','Wrap'));
   const B=$('#invBody');B.innerHTML=h;B.querySelectorAll('button[data-sp]').forEach(b=>b.addEventListener('click',()=>{splitBrick(+b.dataset.sp);drawInv()}))}
 /* ---------- weapon contracts: every gun counts its own kills ----------
    100 kills: a wrap box · 500: the Shiny wrap · 1,000: Sapphire · 2,000: Dark Matter (a living galaxy; every kill sets
@@ -4200,7 +4209,7 @@ function creditKill(){if(mapName!=='city')return;let id;if(HS.w){if(pl.heli||pl.
   else{if(pl.car||pl.heli||pl.tank||!LASTW.id||gameT-LASTW.t>4)return;id=LASTW.id}addKills(id,HS.k?5:1);if(BL.d&&id==='rpg')BL.n++;
   if(HS.k){const e=HS.el.querySelector('.k'),w=W.find(x=>x.id===id);if(e)e.textContent=`Counts as 5 kills${w?' · '+w.name:''}`}
   save();
-  if((SV.wrapBy||{})[id]==='darkmatter'){const cw=W[cur];if(cw&&cw.id===id){WRAP_NOVA.value=0;cw.model.updateWorldMatrix(true,true);const a=new V3(),b=new V3();cw.model.getWorldPosition(a);cw.muzzleObj.getWorldPosition(b);WRAP_NC.value.copy(a).lerp(b,.45);
+  if(wrapOf(id)==='darkmatter'){const cw=W[cur];if(cw&&cw.id===id){WRAP_NOVA.value=0;cw.model.updateWorldMatrix(true,true);const a=new V3(),b=new V3();cw.model.getWorldPosition(a);cw.muzzleObj.getWorldPosition(b);WRAP_NC.value.copy(a).lerp(b,.45);
     if(AC){const t=AC.currentTime;tone(t,{f:220,f2:1760,d:.5,type:'sine',v:.05});nz(t,.6,{type:'bandpass',f:4000,f2:800,v:.06})}}}}
 function openWrapBox(){if(!(SV.boxes>0))return null;SV.boxes--;const own=new Set(wrapsOwned()),pool=Object.keys(WRAPDEF).filter(k=>!WRAPDEF[k].contract&&!own.has(k));let r;
   if(pool.length){const k=pool[Math.random()*pool.length|0];(SV.wraps=SV.wraps||[]).push(k);r=`${WRAPDEF[k].n} wrap! It's yours: equip it below.`;toast('Wrap box · '+WRAPDEF[k].n,'Equip it in Tab → Contracts, the battle pass or Chrome Kings')}
@@ -4227,18 +4236,18 @@ function mythicAnim(dt){const w=W[cur];if(!w||!w.myth||!w.myth.visible)return;co
 /* ---------- the inventory's Contracts tab ---------- */
 let INVT='items',BOXMSG='';
 const CRCOL={box:'#ffd27a',shiny:'#ffe6f6',sapphire:'#3a7bff',darkmatter:'#a34bff',mythic:'#29e6ff'};
-function drawContracts(){const K=SV.kills||{},by=SV.wrapBy||(SV.wrapBy={});
+function drawContracts(){const K=SV.kills||{},by=CREATIVE?CRW().by:SV.wrapBy||(SV.wrapBy={});
   let h=`<div class="cbtop"><b>Wrap boxes · ${SV.boxes||0}</b><button id="openBox" ${SV.boxes>0?'':'disabled'}>Open a wrap box</button><span>${BOXMSG}</span></div><div class="pl" style="margin:8px 0">A <b>headshot</b> kill counts as 5. The RPG gets <b>multikills</b> instead: ${MULTI} or more people with one rocket, and each of them counts as 5.</div><div class="cgrid">`;
   for(const w of W){if(w.id==='hook')continue;const n=K[w.id]||0,next=CONTRACT.find(c=>n<c[0]),prev=CONTRACT.filter(c=>n>=c[0]).pop(),p0=prev?prev[0]:0,f=next?(n-p0)/(next[0]-p0):1;
     h+=`<div class="cbox"><div class="chead"><img src="${w.icon}" alt=""><div><b>${w.name}</b><span>${n.toLocaleString()} kills${next?` · next at ${next[0].toLocaleString()}`:' · contract complete'}</span></div></div><div class="cbar"><i style="width:${(f*100).toFixed(1)}%"></i></div>`;
-    for(const[at,r,name]of CONTRACT){const got=n>=at,eq=by[w.id]===r;
+    for(const[at,r,name]of CONTRACT){const got=n>=at||CREATIVE&&r!=='box',eq=by[w.id]===r;
       h+=`<div class="crow${got?' got':''}"><em>${at>=1000?at/1000+'k':at}</em><i class="dot" style="background:${CRCOL[r]}"></i><span>${name}</span>${r==='box'?(got?'<small>✓ given</small>':'<small>locked</small>'):got?`<button data-w="${w.id}" data-r="${r}" ${eq?'disabled':''}>${eq?'On':'Equip'}</button>`:'<small>locked</small>'}</div>`}
     if(by[w.id])h+=`<button class="cdef" data-w="${w.id}" data-r="">Back to your normal wrap</button>`;h+='</div>'}
-  h+='</div>';const own=[...new Set(wrapsOwned())];
-  h+=`<div class="isec"><h3>Your wraps · ${own.length} · used on every gun without a contract wrap</h3><div class="wchips">${own.map(k=>`<button class="wchip${SV.wrap===k?' on':''}" data-g="${k}" style="--c:${WRAPDEF[k].sw}">${WRAPDEF[k].n}</button>`).join('')}<button class="wchip${!SV.wrap?' on':''}" data-g="" style="--c:#888">None</button></div></div>`;
+  h+='</div>';const own=CREATIVE?allWraps():[...new Set(wrapsOwned())],wn=wrapOf('')||'';
+  h+=`<div class="isec"><h3>${CREATIVE?`Every wrap, free in Creative · ${own.length}`:`Your wraps · ${own.length} · used on every gun without a contract wrap`}</h3><div class="wchips">${own.map(k=>`<button class="wchip${wn===k?' on':''}" data-g="${k}" style="--c:${WRAPDEF[k].sw}">${WRAPDEF[k].n}</button>`).join('')}<button class="wchip${!wn?' on':''}" data-g="" style="--c:#888">None</button></div></div>`;
   const B=$('#invBody');B.innerHTML=h;
-  B.querySelectorAll('button[data-w]').forEach(b=>b.addEventListener('click',()=>{const r=b.dataset.r;SV.wrapBy=SV.wrapBy||{};if(r)SV.wrapBy[b.dataset.w]=r;else delete SV.wrapBy[b.dataset.w];save();applyWrap();click(1800,.12,.04);drawInv()}));
-  B.querySelectorAll('button[data-g]').forEach(b=>b.addEventListener('click',()=>{SV.wrap=b.dataset.g;save();applyWrap();click(1800,.12,.04);drawInv()}));
+  B.querySelectorAll('button[data-w]').forEach(b=>b.addEventListener('click',()=>{setWrapBy(b.dataset.w,b.dataset.r);click(1800,.12,.04);drawInv()}));
+  B.querySelectorAll('button[data-g]').forEach(b=>b.addEventListener('click',()=>{setWrap(b.dataset.g);click(1800,.12,.04);drawInv()}));
   const ob=$('#openBox');if(ob)ob.addEventListener('click',()=>{BOXMSG=openWrapBox()||'';drawInv()})}
 $('#itItems').addEventListener('click',()=>{INVT='items';drawInv()});$('#itCon').addEventListener('click',()=>{INVT='contracts';BOXMSG='';drawInv()});$('#itStr').addEventListener('click',()=>{INVT='strong';drawInv()});
 /* ---------- explosions: burnt bodies, limbs that come off, and people at the edge of a blast who live on, legless, crawling ----------
@@ -4993,7 +5002,7 @@ function updateHUD(dt){
   else if(running&&mapName==='city'){if(c)setPrompt(c.flip?'Upside down · press<kbd>R</kbd>to flip it back':'');
     else{const n=nearestCar();if(n)setPrompt(n.flip?'Press<kbd>R</kbd>to flip the car back':n.locked?'Press<kbd>E</kbd>to break in':'Press<kbd>E</kbd>to drive');else{const wr=cars.find(k=>k.wreck&&k.g.visible&&Math.hypot(k.pos.x-pl.p.x,k.pos.z-pl.p.z)<3.5);setPrompt(wr?'This car is wrecked':'')}}}
   else setPrompt('');
-  hud.hint.textContent=pl.heli?'W/S · A/D turn · Space up · Shift down · X nosedive · click guns · right-click rockets · E get out':pl.tank?'W/S drive · A/D turn · mouse aims · click fires a rocket · right-click machine gun · E get out':pl.shield?'X raises and lowers the shield · hold Q for the weapon wheel':c?'W A S D drive · Space handbrake · H horn · E get out':mapName==='city'?'Hold Q for the weapon wheel · Tab inventory · E near a car to break in · B battle pass':'Hold Q for the weapon wheel';
+  hud.hint.textContent=pl.heli?'W/S · A/D turn · Space up · Shift down · X nosedive · click guns · right-click rockets · E get out':pl.tank?'W/S drive · A/D turn · mouse aims · click fires a rocket · right-click machine gun · E get out':pl.shield?'X raises and lowers the shield · hold Q for the weapon wheel':c?'W A S D drive · Space handbrake · H horn · E get out':CREATIVE?'G for spawns and free wraps · F to fly · Hold Q for the weapon wheel · Tab inventory':mapName==='city'?'Hold Q for the weapon wheel · Tab inventory · E near a car to break in · B battle pass':'Hold Q for the weapon wheel';
   if(toastT>0){toastT-=dt;if(toastT<=0)hud.toast.style.opacity=0}
   flashA=damp(flashA,0,5,dt);vignA=damp(vignA,0,1.6,dt);hud.flash.style.opacity=flashA.toFixed(3);hud.vign.style.opacity=vignA.toFixed(3);updWantedHUD(dt);updMoneyHUD(dt);updShopTag();updPlaceTags();updImmune();updShieldHud();updMethHud();updProf(dt);updKC()}
 
@@ -5023,7 +5032,7 @@ setTimeout(()=>{
   if(!RT_OK)$('#note').textContent='Ray tracing is unavailable with this version of the 3D engine.';
 },30);
 profShow(false);
-window.__bp={UPD,verCheck,verNum,KC,questOn,addKills,BL,multiKill,explodeB:explode,STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
+window.__bp={wrapOf,setWrap,setWrapBy,allWraps,wrapsOwned,drawCreative,setMode_,get CREATIVE(){return CREATIVE},UPD,verCheck,verNum,KC,questOn,addKills,BL,multiKill,explodeB:explode,STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
 }
 </script>
 </body>
