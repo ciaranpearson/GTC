@@ -99,8 +99,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#11151b;color:var(--in
 #cash span{color:#c9a0ff;font-size:16px;margin-left:8px}#cash u{text-decoration:none;font-size:13px;color:#1a0f2a;background:#c9a0ff;border-radius:4px;padding:1px 5px;margin-left:3px}
 #hs{left:50%;top:57%;transform:translateX(-50%);text-align:center;opacity:0;white-space:nowrap}
 #hs b{display:block;font-size:46px;line-height:1;font-weight:700;letter-spacing:.05em;color:#ff3b30;-webkit-text-stroke:1.5px #fff;paint-order:stroke fill;text-shadow:0 0 22px rgba(255,40,30,.75),0 4px 10px rgba(0,0,0,.8)}
-#hs span{display:block;margin-top:6px;font-size:17px;font-weight:700;color:#c9a0ff}
-#hs.go{animation:hsgo 1.5s ease-out forwards}
+#hs span{display:block;margin-top:5px;font-size:17px;font-weight:700;color:#c9a0ff}#hs .k{color:#ffd27a}#hs span:empty{display:none}
+#hs.go{animation:hsgo var(--d,1.5s) ease-out forwards}
 @keyframes hsgo{0%{opacity:0;transform:translateX(-50%) scale(1.9)}9%{opacity:1;transform:translateX(-50%) scale(.94)}15%{transform:translateX(-50%) scale(1)}72%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1) translateY(-14px)}}
 #prof{left:26px;bottom:122px;display:flex;align-items:center;gap:9px;opacity:0;transition:opacity .25s}
 #prof svg{display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));transform-origin:left bottom}#prof i{display:none;font-style:normal;font-size:12px;opacity:.85}#prof b{display:block;font-size:15px;line-height:1.1;color:var(--pc)}#prof span{display:none;font-size:13px}
@@ -1544,7 +1544,8 @@ function hitPeople(o,d,maxT){if(mapName!=='city'||!NP.torso)return null;let best
       res={n,t,head:hy>1.5*n.h,feet:hy<.46*n.h,vital:hy>1.5*n.h||(hy>1.02*n.h&&lat<.17*n.w),block:n.kit==='shield'&&d.x*Math.sin(n.yaw)+d.z*Math.cos(n.yaw)<-.3&&hy<1.62*n.h}}}
   const r2=hitP2(o,d,res?res.t:maxT),r3=hitRemote(o,d,r2?r2.t:res?res.t:maxT),r4=hitBuyer(o,d,r3?r3.t:r2?r2.t:res?res.t:maxT);if(r4)return r4;if(r3)return r3;if(r2)return r2;
   if(res)res.p=o.clone().addScaledVector(d,res.t);return res}
-function pedShot(h,d,w){if(h.rp)return remoteShot(h,d,w);if(h.p2)return p2Shot(h,d,w);if(h.buyer)return buyerShot(h,d,w);const n=h.n,push=PED_PUSH[w.id]||3,imp=d.clone().multiplyScalar(push);
+function pedShot(h,d,w){HS.k=!!h.head;try{pedShot1(h,d,w)}finally{HS.k=false}}
+function pedShot1(h,d,w){if(h.rp)return remoteShot(h,d,w);if(h.p2)return p2Shot(h,d,w);if(h.buyer)return buyerShot(h,d,w);const n=h.n,push=PED_PUSH[w.id]||3,imp=d.clone().multiplyScalar(push);
   if(h.block&&w.id!=='sniper'){shieldSpark(h.p,d);return}
   bloodHit(h.p,d,w.id==='sniper'?14:w.id==='shotgun'?4:8,w.id==='shotgun'?.5:w.id==='sniper'?2:1);
   if(n.state==='dead'){rdPush(n,h.p,imp);return}
@@ -2000,7 +2001,7 @@ function bpApply(){pl.maxHp=100;const hk=W.find(w=>w.id==='hook');hk.owned=false
   if(SV.wrap&&!wrapsOwned().includes(SV.wrap))SV.wrap='';perksApply()}
 function bpCheck(){BP.forEach((t,i)=>{if(SV.tokens>=t.c&&!SV.claimed.includes(i)){SV.claimed.push(i);bpNew.add(i);if(t.t==='cash')SV.cash+=t.v;if(t.t==='hp')pl.hp+=t.v;
     levelBurst(i,t);if(t.t==='hook')setTimeout(()=>toast('Grappling hook unlocked','Press 7 to equip it'),2800)}});bpApply();save()}
-function addTokens(k,x2){SV.tokens+=k;cashPop(`+${k} Battle-Token${k>1?'s':''}${x2?' · headshot ×2':''}`,'#c9a0ff');bpCheck()}
+function addTokens(k,x2){SV.tokens+=k;cashPop(`+${k} Battle-Token${k>1?'s':''}${x2?' · ×2':''}`,'#c9a0ff');bpCheck()}
 
 /* ---------- battle pass level-up: a glowing orb pops up, pulses, and bursts into sparks ---------- */
 const lvlEl=$('#lvlup'),lvlQ=[];let lvlBusy=false;
@@ -3449,7 +3450,7 @@ function p2Shot(h,d,w){const p=h.p2;bloodHit(h.p,d,w.id==='sniper'?14:w.id==='sh
   if(h.head)headshot();if(h.feet){deed(p,'f');p.hp=Math.max(5,p.hp-12);p.fireT=Math.max(p.fireT||0,1.6)}else p.hp-=(PED_DMG[w.id]||40)*(h.head?3:1)*(p.role==='thug'?1:2);if(p.hp>0&&!h.feet)deed(p,'h');if(p.role==='thug'){p.state=p.state==='sleep'?'alert':p.state;p.alert=true}
   else if(p.hp>0)alarmP2(p,p.role==='clerk'?'The clerk is calling the police!':'Someone is calling the police!');
   if(p.hp<=0){killP2(p,d);if(h.head)bodyHeadOff(p,d);creditKill()}}
-function blastP2(e){for(const p of P2){if(p.state==='dead')continue;const dd=p.pos.distanceTo(e);if(dd<7){p.hp-=140*(1-dd/7);if(p.hp<=0)killP2(p,p.pos.clone().sub(e).normalize());else if(p.role==='thug')p.alert=true;else alarmP2(p)}}}
+function blastP2(e,mine){for(const p of P2){if(p.state==='dead')continue;const dd=p.pos.distanceTo(e);if(dd<7){p.hp-=140*(1-dd/7);if(p.hp<=0){killP2(p,p.pos.clone().sub(e).normalize());if(mine)creditKill()}else if(p.role==='thug')p.alert=true;else alarmP2(p)}}}
 const _p2v=new V3();
 function updP2(dt){for(const n of NOISE)n.t-=dt;for(let i=NOISE.length-1;i>=0;i--)if(NOISE[i].t<=0)NOISE.splice(i,1);
   if(running&&!pl.car&&pl.ground){const sp=Math.hypot(pl.v.x,pl.v.z);if(sprinting&&sp>4)noiseAt(pl.p,5.5);else if(sp>2.5&&!pl.crouch)noiseAt(pl.p,2.2)}
@@ -3580,7 +3581,7 @@ function netJoin(){if(!netReady()){netSay(netWhy());return}
     setTimeout(()=>{if(NET.peer===peer&&!NET.on)netSay(`Couldn't reach room ${code}. Check the code; the host must keep the game open.`)},9000)});
   peer.on('error',e=>netSay(e.type==='peer-unavailable'?`No room called ${code} right now.`:netErr(e)))}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='21';
+const BUILD='22';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -4174,10 +4175,17 @@ function drawInv(){$('#itItems').classList.toggle('on',INVT==='items');$('#itCon
    Contract wraps belong to the gun that earned them; everything else uses your normal wrap. */
 const LASTW={id:'',t:-99};
 const CONTRACT=[[100,'box','+1 Wrap box'],[500,'shiny','Shiny wrap'],[1000,'sapphire','Sapphire wrap'],[2000,'darkmatter','Dark Matter wrap'],[10000,'mythic','Mythic skin']];
+function addKills(id,k){const K=SV.kills||(SV.kills={}),was=K[id]||0,n=K[id]=was+k,w=W.find(x=>x.id===id),wn=w?w.name:id;
+  for(const[at,r,name]of CONTRACT)if(was<at&&n>=at){if(r==='box')SV.boxes=(SV.boxes||0)+1;starSound();
+    toast(`${wn} contract · ${at.toLocaleString()} kills`,r==='box'?'+1 Wrap box · open it in your inventory (Tab → Contracts)':`${name} unlocked for the ${wn.toLowerCase()} · equip it: Tab → Contracts`)}}
+/* one blast, with any cars it sets off: how many people it killed for the RPG, and the tokens its stars paid */
+const BL={d:0,n:0,tok:0},MULTI=3;
+/* the RPG can't hit a head, so it has its own: three or more people with one rocket, and each of them counts as 5 */
+function multiKill(){if(BL.n<MULTI)return;const n=BL.n;addKills('rpg',4*n);let t='';if(!CREATIVE){if(BL.tok){addTokens(BL.tok,true);t=`Double tokens · +${BL.tok*2}`}else{HS.bank=true;t='Next star pays double tokens'}}save();
+  bigWord(`MULTIKILL ×${n}`,`Counts as ${5*n} kills · RPG`,t,2.6);if(AC){const T=AC.currentTime;[392,523,659,784].forEach((f,i)=>tone(T+.12+i*.07,{f,f2:f,d:.22,type:'triangle',v:.09}))}}
 function creditKill(){if(mapName!=='city')return;let id;if(KILLSRC==='blast'&&gameT-(LASTW.heliT??-99)<4)id='rpg';   /* helicopter rockets and crashes count for the RPG */
-  else{if(pl.car||pl.heli||pl.tank||!LASTW.id||gameT-LASTW.t>4)return;id=LASTW.id}const K=SV.kills||(SV.kills={});K[id]=(K[id]||0)+1;const n=K[id],w=W.find(x=>x.id===id),wn=w?w.name:id;
-  for(const[at,r,name]of CONTRACT)if(n===at){if(r==='box')SV.boxes=(SV.boxes||0)+1;starSound();
-    toast(`${wn} contract · ${at.toLocaleString()} kills`,r==='box'?'+1 Wrap box · open it in your inventory (Tab → Contracts)':`${name} unlocked for the ${wn.toLowerCase()} · equip it: Tab → Contracts`)}
+  else{if(pl.car||pl.heli||pl.tank||!LASTW.id||gameT-LASTW.t>4)return;id=LASTW.id}addKills(id,HS.k?5:1);if(BL.d&&id==='rpg')BL.n++;
+  if(HS.k){const e=HS.el.querySelector('.k'),w=W.find(x=>x.id===id);if(e)e.textContent=`Counts as 5 kills${w?' · '+w.name:''}`}
   save();
   if((SV.wrapBy||{})[id]==='darkmatter'){const cw=W[cur];if(cw&&cw.id===id){WRAP_NOVA.value=0;cw.model.updateWorldMatrix(true,true);const a=new V3(),b=new V3();cw.model.getWorldPosition(a);cw.muzzleObj.getWorldPosition(b);WRAP_NC.value.copy(a).lerp(b,.45);
     if(AC){const t=AC.currentTime;tone(t,{f:220,f2:1760,d:.5,type:'sine',v:.05});nz(t,.6,{type:'bandpass',f:4000,f2:800,v:.06})}}}}
@@ -4207,7 +4215,7 @@ function mythicAnim(dt){const w=W[cur];if(!w||!w.myth||!w.myth.visible)return;co
 let INVT='items',BOXMSG='';
 const CRCOL={box:'#ffd27a',shiny:'#ffe6f6',sapphire:'#3a7bff',darkmatter:'#a34bff',mythic:'#29e6ff'};
 function drawContracts(){const K=SV.kills||{},by=SV.wrapBy||(SV.wrapBy={});
-  let h=`<div class="cbtop"><b>Wrap boxes · ${SV.boxes||0}</b><button id="openBox" ${SV.boxes>0?'':'disabled'}>Open a wrap box</button><span>${BOXMSG}</span></div><div class="cgrid">`;
+  let h=`<div class="cbtop"><b>Wrap boxes · ${SV.boxes||0}</b><button id="openBox" ${SV.boxes>0?'':'disabled'}>Open a wrap box</button><span>${BOXMSG}</span></div><div class="pl" style="margin:8px 0">A <b>headshot</b> kill counts as 5. The RPG gets <b>multikills</b> instead: ${MULTI} or more people with one rocket, and each of them counts as 5.</div><div class="cgrid">`;
   for(const w of W){if(w.id==='hook')continue;const n=K[w.id]||0,next=CONTRACT.find(c=>n<c[0]),prev=CONTRACT.filter(c=>n>=c[0]).pop(),p0=prev?prev[0]:0,f=next?(n-p0)/(next[0]-p0):1;
     h+=`<div class="cbox"><div class="chead"><img src="${w.icon}" alt=""><div><b>${w.name}</b><span>${n.toLocaleString()} kills${next?` · next at ${next[0].toLocaleString()}`:' · contract complete'}</span></div></div><div class="cbar"><i style="width:${(f*100).toFixed(1)}%"></i></div>`;
     for(const[at,r,name]of CONTRACT){const got=n>=at,eq=by[w.id]===r;
@@ -4434,12 +4442,13 @@ function trailTo(t,x,z,surge){if(t.n>=TR_S)return;t.live=gameT;const ex=x-t.x,ez
 function trailsClear(){for(const t of TRAILS){t.m.visible=false;t.live=-99;t.id=0}}
 /* ---------- headshots: the word on screen, and double Battle-Tokens ----------
    Tokens come with stars, so a headshot doubles the next star: straight away if that very shot earns one. */
-const HS={bank:false,t:-9,el:$('#hs')};
+const HS={bank:false,t:-9,k:false,el:$('#hs')};
+function bigWord(w,k,t,d=1.5){HS.el.style.setProperty('--d',d+'s');HS.el.innerHTML=`<b>${w}</b><span class="k">${k}</span><span class="t">${t}</span>`;HS.el.classList.remove('go');void HS.el.offsetWidth;HS.el.classList.add('go')}
 function headshot(){const same=gameT-HS.t<.09;HS.t=gameT;if(same)return;const pays=!CREATIVE&&mapName==='city';if(pays)HS.bank=true;
-  HS.el.innerHTML=`<b>HEADSHOT</b><span>${pays?'Next star pays double tokens':''}</span>`;HS.el.classList.remove('go');void HS.el.offsetWidth;HS.el.classList.add('go');
+  bigWord('HEADSHOT','',pays?'Next star pays double tokens':'');
   if(AC){const t=AC.currentTime;tone(t,{f:2100,f2:2060,d:.22,type:'triangle',v:.1});tone(t+.015,{f:3150,f2:3100,d:.16,type:'sine',v:.06});tone(t,{f:150,f2:60,d:.12,v:.16})}}
 /* tokens for the stars from was+1 to s */
-function starTokens(was,s){let k=0;for(let q=was+1;q<=s;q++)k+=tokensFor(q);const x2=HS.bank;if(x2){HS.bank=false;k*=2;const e=HS.el.querySelector('span');if(e&&gameT-HS.t<.2)e.textContent=`Double tokens · +${k}`}addTokens(k,x2)}
+function starTokens(was,s){let k=0;for(let q=was+1;q<=s;q++)k+=tokensFor(q);const x2=HS.bank;if(x2){HS.bank=false;k*=2;const e=HS.el.querySelector('.t');if(e&&gameT-HS.t<.2)e.textContent=`Double tokens · +${k}`}else if(BL.d)BL.tok+=k;addTokens(k,x2)}
 
 /* ---------- criminal profiles: what the last 12 people you dealt with say about you ----------
    Each person is one deed: f = shot in the feet and left alive, h = hurt some other way, n = killed because you had to
@@ -4751,7 +4760,8 @@ function launch(w,mp){
   const back=cam.position.clone().addScaledVector(camF,-.9).addScaledVector(camR,.18).addScaledVector(camU,-.1);
   for(let i=0;i<16;i++)emit({p:back.clone().add(rv(.2)),v:camF.clone().multiplyScalar(-rand(6,16)).add(rv(2.5)),life:rand(1.3,2.8),s0:.5,s1:rand(2,4),c0:0xcfcac2,c1:0xa8a5a1,a:.75,drag:2.2,g:-.3});
   for(let i=0;i<6;i++)emit({p:back.clone(),v:camF.clone().multiplyScalar(-rand(8,14)).add(rv(2)),life:rand(.08,.16),s0:.6,s1:1.6,c0:0xffe0a0,c1:0xff7020,add:1})}
-function explode(e,o={}){blastP2(e);if(NET.on&&!o.remote&&!o.enemy)netSend({t:'x',p:[+e.x.toFixed(2),+e.y.toFixed(2),+e.z.toFixed(2)]});
+function explode(e,o={}){if(!BL.d++)BL.n=BL.tok=0;try{explode1(e,o)}finally{if(!--BL.d)multiKill()}}
+function explode1(e,o){KILLSRC='blast';blastP2(e,!o.enemy);KILLSRC='';if(NET.on&&!o.remote&&!o.enemy)netSend({t:'x',p:[+e.x.toFixed(2),+e.y.toFixed(2),+e.z.toFixed(2)]});
   const n=o.n||UP;
   xLight.position.copy(e).addScaledVector(n,1.5);xLight.intensity=9000;
   const fb=mesh(fbGeo,fbMat.clone());fb.position.copy(e).addScaledVector(n,.4);scene.add(fb);fx.push({m:fb,t:0,L:.32,k:'fb'});
@@ -4999,7 +5009,7 @@ setTimeout(()=>{
   if(!RT_OK)$('#note').textContent='Ray tracing is unavailable with this version of the 3D engine.';
 },30);
 profShow(false);
-window.__bp={STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
+window.__bp={addKills,BL,multiKill,explodeB:explode,STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
 }
 </script>
 </body>
