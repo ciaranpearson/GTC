@@ -304,7 +304,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="prof" class="hud"></div>
 <div id="shopTag" class="hud"></div>
 <div id="tw" class="panel"><div class="pc" style="width:min(620px,94vw)"><h2 style="color:#ff5a5a">Two-co</h2><div class="pl">Bulk buyer · he takes your whole stash at once: 3+ batches of Crystal Math, or any Cocaina-Cola brick</div><div id="twBody"></div><div class="twb"><button id="twPush">Push for more</button><button id="twDeal">Deal</button></div><button class="close">Walk away · E</button></div></div>
-<div id="inv" class="panel"><div class="pc" style="width:min(760px,94vw)"><h2 style="color:#7fd4ff">Inventory</h2><div class="itabs"><button id="itItems" class="on">Items</button><button id="itCon">Contracts</button></div><div id="invBody"></div><button class="close">Back · Tab</button></div></div>
+<div id="inv" class="panel"><div class="pc" style="width:min(760px,94vw)"><h2 style="color:#7fd4ff">Inventory</h2><div class="itabs"><button id="itItems" class="on">Items</button><button id="itCon">Contracts</button><button id="itStr">Strongholds</button></div><div id="invBody"></div><button class="close">Back · Tab</button></div></div>
 <div id="shop" class="panel"><div class="pc"><h2 id="shopTitle">Figueroa Arms</h2><div class="pl">Cash <b id="shopCash"></b> · loot it from the people you drop</div><div id="shopList"></div><button class="close">Back to the street · E</button></div></div>
 <div id="hookAim" class="hud"><span></span></div>
 <div id="lvlup"></div>
@@ -565,7 +565,7 @@ vec3 rtReflect(vec3 p,vec3 r){vec3 hn;vec3 hc;float t=rtTrace(p,r,2200.,false,hn
 const FACADE=`
 vec3 bn=normalize(vRtNrm);
 if(abs(bn.y)<.5){
-  float ty=vFac.x;float fh=vFac.z;float ww=vFac.w;
+  float sd=floor(vFac.y*4096.+.5)/4096.;float ty=vFac.x;float fh=vFac.z;float ww=vFac.w;
   bool cy=ty>2.5&&ty<3.5,rib=ty>3.5&&ty<4.5,brk=ty>4.5;
   float u=abs(bn.x)>.5?vRtPos.z:vRtPos.x;
   if(cy){u=atan(bn.z,bn.x)*vFac.w;ww=3.;}
@@ -581,18 +581,18 @@ if(abs(bn.y)<.5){
   vec2 fw=fwidth(g);float aa=clamp(max(fw.x,fw.y)*1.6-.3,0.,1.);
   w=mix(w,ty<.5?.8:rib?.54:brk?.24:(ty<1.5||cy)?.34:.22,aa);
   float face=cy?0.:(abs(bn.x)>.5?(bn.x>0.?1.:2.):(bn.z>0.?3.:4.));
-  float hs=rtHash(id+vec2(vFac.y*97.,face*13.));
+  float hs=rtHash(id+vec2(sd*97.,face*13.));
   vec3 base=diffuseColor.rgb;
   if(brk){vec2 bq=vec2(u/.46+mod(floor(vRtPos.y/.2),2.)*.5,vRtPos.y/.2);vec2 bf=fract(bq);float bw=length(fwidth(bq));
     float mort=1.-step(.07,bf.x)*step(.14,bf.y);mort=mix(mort,.16,clamp(bw*1.5-.4,0.,1.));
-    base=mix(base*(.86+.28*rtHash(floor(bq)+vFac.y*7.)),vec3(.7,.67,.62),mort*.75);
+    base=mix(base*(.86+.28*rtHash(floor(bq)+sd*7.)),vec3(.7,.67,.62),mort*.75);
     float sill=step(.3,f.x)*step(f.x,.7)*(step(.8,f.y)*step(f.y,.87)+step(.13,f.y)*step(f.y,.2));base=mix(base,vec3(.78,.75,.69),sill*(1.-aa));}
   if(rib){float sp=step(.88,f.y)+step(f.y,.34);base*=mix(1.,.9,sp*(1.-aa));}
   vec3 gc=ty<.5?base*.6:rib?vec3(.07,.1,.13)*(.8+.4*mix(hs,.5,aa)):vec3(.05,.06,.075)*(.75+.5*mix(hs,.5,aa));
   vec3 fr=ty<.5?vec3(.3,.32,.34):base;
   diffuseColor.rgb=mix(fr,gc,w);
   rtWin=w;rtRA=w*(ty<.5?.62:rib?.55:.38);
-  float lit=mix(step(.72,hs)*(.5+rtHash(id*1.37+vFac.y*31.)),.2,aa);
+  float lit=mix(step(.72,hs)*(.5+rtHash(id*1.37+sd*31.)),.2,aa);
   rtEm=w*lit*vec3(1.,.52,.2)*rtLit*.75;
 }else if(bn.y>.5){diffuseColor.rgb*=.62;}
 `;
@@ -1555,7 +1555,7 @@ function pedShot(h,d,w){if(h.rp)return remoteShot(h,d,w);if(h.p2)return p2Shot(h
   /* a civilian hit anywhere but the head or chest goes down and crawls away, bleeding; a second hit finishes them */
   if(!n.cop&&n.state!=='crawl'&&!h.vital&&w.id!=='sniper'){deed(n,'h');woundPed(n,d);return}
   n.hp-=(PED_DMG[w.id]||40)*(h.head?3:1);
-  if(n.hp<=0||n.state==='crawl'){pedKill(n,d.clone().multiplyScalar(push*.3).add(new V3(0,.4,0)),h.p,imp,true);return}
+  if(n.hp<=0||n.state==='crawl'){pedKill(n,d.clone().multiplyScalar(push*.3).add(new V3(0,.4,0)),h.p,imp,true);if(h.head)pedHeadOff(n,d);return}
   deed(n,'h');if(n.cop){crime(.5,n.pos);return}
   /* wounded: run off the way the shot went */
   const l=Math.hypot(d.x,d.z)||1;n.state='flee';n.t=rand(5,8);n.rejoin=0;n.face=null;n.fx=d.x/l*10;n.fz=d.z/l*10}
@@ -1604,12 +1604,12 @@ function updNPCs(dt){if(!NP.torso)return;pedFrame++;TRU.uTt.value=gameT;
         const sway=Math.sin(n.ph*.5)*.035,ex=n.pos.x+Math.sin(n.yaw)*back+Math.cos(n.yaw)*sway,ez=n.pos.z+Math.cos(n.yaw)*back-Math.sin(n.yaw)*sway;
         if(!n.tr){n.tr=trailStart(ex,ez,n.yaw,tw*n.w);n.trId=n.tr.id}else if(n.tr.id===n.trId)trailTo(n.tr,ex,ez,1-pull)}
       if(n.smk>0){n.smk-=dt;smokeOf(n,n.pos.clone().add(new V3(Math.sin(n.yaw)*.9,.3,Math.cos(n.yaw)*.9)))}
-      if(Math.random()<dt*(n.feet?2:5))emit({p:n.pos.clone().add(new V3(Math.sin(n.yaw)*back,.25,Math.cos(n.yaw)*back)).add(rv(.15)),v:new V3(rand(-.2,.2),rand(-.4,0),rand(-.2,.2)),life:.5,s0:.05,s1:.03,c0:0x8f0b0b,c1:0x4a0303,a:.95,g:9,bounce:1});
+      if(Math.random()<dt*(n.feet?2:5))emit({p:n.pos.clone().add(new V3(Math.sin(n.yaw)*back,.25,Math.cos(n.yaw)*back)).add(rv(.15)),v:new V3(rand(-.2,.2),rand(-.4,0),rand(-.2,.2)),life:.5,s0:.05,s1:.03,c0:0xc20808,c1:0x9c0505,a:.95,g:9,bounce:1});
       if(n.bleedT<=0){if(n.feet)n.up=true;else pedKill(n,new V3(0,.3,0),null,null,n.mine!==false)}}
     else if(st==='dead'){const r=n.rd,P=r.p;if(r.awake)pedRagdoll(n,dt);if(n.smk>0){n.smk-=dt;smokeOf(n,new V3((P[0]+P[3])/2,(P[1]+P[4])/2+.15,(P[2]+P[5])/2))}
       /* a fresh body spurts from the neck, then keeps dripping */
-      if(n.deadT<2.2&&!n.cop&&(n.spT=(n.spT||0)-dt)<=0){n.spT=rand(.28,.4);const q=new V3(P[12],P[13],P[14]);for(let k=0;k<6;k++)emit({p:q.clone(),v:new V3(rand(-.8,.8),rand(1.5,3.2),rand(-.8,.8)),life:rand(.4,.8),s0:.06,s1:.03,c0:0x9b0d0d,c1:0x560404,a:.95,g:11,bounce:1})}
-      if(n.deadT<8&&Math.random()<dt*3)emit({p:new V3((P[0]+P[6])/2,(P[1]+P[7])/2,(P[2]+P[8])/2).add(rv(.15)),v:new V3(0,-.2,0),life:.45,s0:.045,s1:.03,c0:0x8f0b0b,c1:0x4a0303,a:.9,g:9,bounce:1});
+      if(n.deadT<2.2&&!n.cop&&(n.spT=(n.spT||0)-dt)<=0){n.spT=rand(.28,.4);const q=new V3(P[12],P[13],P[14]);for(let k=0;k<6;k++)emit({p:q.clone(),v:new V3(rand(-.8,.8),rand(1.5,3.2),rand(-.8,.8)),life:rand(.4,.8),s0:.06,s1:.03,c0:0xc20808,c1:0x9c0505,a:.95,g:11,bounce:1})}
+      if(n.deadT<8&&Math.random()<dt*3)emit({p:new V3((P[0]+P[6])/2,(P[1]+P[7])/2,(P[2]+P[8])/2).add(rv(.15)),v:new V3(0,-.2,0),life:.45,s0:.045,s1:.03,c0:0xc20808,c1:0x9c0505,a:.9,g:9,bounce:1});
       n.pos.set((P[0]+P[3])/2,(P[1]+P[4])/2,(P[2]+P[5])/2);n.deadT+=dt;
       /* bodies go once you have not looked their way for 5 s */
       const vx=n.pos.x-cam.position.x,vy=n.pos.y-cam.position.y,vz=n.pos.z-cam.position.z,vd=Math.hypot(vx,vy,vz)||1;
@@ -1672,15 +1672,17 @@ const bloodTex=k=>ctex(128,128,x=>{x.translate(64,64);const c='rgba(128,10,10,.9
   for(let i=0;i<6+k*2;i++){const a=rand(0,TAU),d=rand(0,16);x.beginPath();x.arc(Math.cos(a)*d,Math.sin(a)*d,rand(8,19),0,TAU);x.fill()}
   for(let i=0;i<18+k*8;i++){const a=rand(0,TAU),d=rand(22,60),r=rand(1.2,5);x.beginPath();x.arc(Math.cos(a)*d,Math.sin(a)*d,r,0,TAU);x.fill();
     if(Math.random()<.4){x.lineWidth=r*.9;x.beginPath();x.moveTo(Math.cos(a)*d*.5,Math.sin(a)*d*.5);x.lineTo(Math.cos(a)*d,Math.sin(a)*d);x.stroke()}}},{clamp:1});
+const BLOOD_GL='\n#define BLOODK vec3(.12,.0008,.0008)\n#define BLOODE vec3(.43,.0012,.0012)\n';
+function solidRed(m){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>'+BLOOD_GL).replace('#include <map_fragment>','diffuseColor=vec4(BLOODK,smoothstep(.25,.75,texture2D(map,vMapUv).a));').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=BLOODE;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=0.;')};m.roughness=.9;m.metalness=0;m.envMapIntensity=0;return m}
 const bloodMats=[0,1,2].map(k=>std({map:bloodTex(k),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-16,roughness:.3,metalness:0}));
 const poolMat=std({map:ctex(128,128,x=>{x.translate(64,64);for(let i=0;i<10;i++){const a=rand(0,TAU),d=rand(0,20),cx=Math.cos(a)*d,cy=Math.sin(a)*d,r=rand(18,30),g=x.createRadialGradient(cx,cy,0,cx,cy,r);
   g.addColorStop(0,'rgba(92,6,6,.96)');g.addColorStop(.85,'rgba(92,6,6,.96)');g.addColorStop(1,'rgba(92,6,6,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()}},{clamp:1}),
   transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-12,roughness:.12,metalness:0});
-const bloods=[],poolFree=[];
+const bloods=[],poolFree=[];for(const m of bloodMats)solidRed(m);
 function bloodDecal(p,s,n){decal(bloods,bloodMats[0],300,p,s,n);bloods[bloods.length-1].material=bloodMats[Math.floor(Math.random()*3)]}
 function bloodHit(p,d,spray,splat){
-  for(let i=0;i<spray;i++)emit({p:p.clone(),v:d.clone().multiplyScalar(rand(1,4.5)).add(rv(2)).add(new V3(0,rand(.3,1.8),0)),life:rand(.35,.8),s0:rand(.05,.09),s1:.03,c0:0x8f0b0b,c1:0x560404,a:.95,g:11,drag:.3,bounce:1,fi:.01});
-  for(let i=0;i<Math.ceil(spray/3);i++)emit({p:p.clone().add(rv(.06)),v:d.clone().multiplyScalar(rand(.4,1.4)).add(rv(.4)),life:rand(.2,.45),s0:.1,s1:.45,c0:0xa01414,c1:0x6a0808,a:.6,drag:4,fi:.02});
+  for(let i=0;i<spray;i++)emit({p:p.clone(),v:d.clone().multiplyScalar(rand(1,4.5)).add(rv(2)).add(new V3(0,rand(.3,1.8),0)),life:rand(.35,.8),s0:rand(.05,.09),s1:.03,c0:0xc20808,c1:0x9c0505,a:.95,g:11,drag:.3,bounce:1,fi:.01});
+  for(let i=0;i<Math.ceil(spray/3);i++)emit({p:p.clone().add(rv(.06)),v:d.clone().multiplyScalar(rand(.4,1.4)).add(rv(.4)),life:rand(.2,.45),s0:.1,s1:.45,c0:0xc81010,c1:0x9c0808,a:.6,drag:4,fi:.02});
   if(!splat||Math.random()>splat)return;const big=splat>1?1.4:1;for(let i=0,k=Math.ceil(splat*2);i<k;i++){const q=p.clone().addScaledVector(d,rand(.2,2.2)).add(new V3(rand(-.6,.6),0,rand(-.6,.6)));q.y=groundAt(q.x,q.z,p.y,.2);bloodDecal(q,rand(.15,.42),UP)}
   /* splats streak the way the shot went: up the wall behind, and along the ground */
   const h=raycast(p.clone().addScaledVector(d,.25),d,3.2,{noThin:true,noCars:true});if(h)bloodDecalDir(h.p,rand(.7,1.2)*big,h.n,d);
@@ -1690,6 +1692,7 @@ const streakTex=k=>ctex(256,128,x=>{const c='rgba(122,8,8,.95)';x.fillStyle=c;x.
   x.beginPath();x.moveTo(40,48);x.quadraticCurveTo(140,58+rand(-6,6),236,64);x.quadraticCurveTo(140,70+rand(-6,6),40,82);x.fill();
   for(let i=0;i<22+k*10;i++){const t=rand(.25,1),y=64+rand(-1,1)*(34*(1-t*.6)),r=rand(1.5,6)*(1.2-t*.7);x.beginPath();x.ellipse(40+t*210,y,r*1.8,r,0,0,TAU);x.fill()}},{clamp:1});
 const streakMats=[0,1].map(k=>std({map:streakTex(k),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-16,roughness:.28,metalness:0}));
+for(const m of streakMats)solidRed(m);
 const _bx=new V3(),_bz=new V3(),_bt=new V3();
 function bloodDecalDir(p,s,n,dir){decal(bloods,streakMats[0],300,p,s,n);const m=bloods[bloods.length-1];m.material=streakMats[Math.random()*2|0];
   m.quaternion.setFromUnitVectors(UP,n);_bx.set(1,0,0).applyQuaternion(m.quaternion);_bz.set(0,0,1).applyQuaternion(m.quaternion);_bt.copy(dir).addScaledVector(n,-dir.dot(n));
@@ -1703,7 +1706,7 @@ const SG={};for(const k in shellG){const[r,l]=shellG[k];SG[k]=new THREE.Cylinder
 const ssG=new THREE.CylinderGeometry(.0105,.0105,.056,12),sbG=new THREE.CylinderGeometry(.0108,.0108,.012,12);
 const loose=[];
 function addLoose(obj,p,v,av,o={}){obj.position.copy(p);obj.traverse(c=>{if(c.isMesh){c.castShadow=true;c.frustumCulled=true}});scene.add(obj);const kind=o.gib?2:o.heavy?1:0;loose.push({o:obj,v,av,r:o.r||.006,heavy:!!o.heavy,kind,t:0,rest:false});
-  const lim=kind===2?40:kind===1?14:90;let n=0;for(let i=loose.length-1;i>=0;i--){if((loose[i].kind||0)===kind&&++n>lim){scene.remove(loose[i].o);loose.splice(i,1)}}}
+  const lim=kind===2?90:kind===1?14:90;let n=0;for(let i=loose.length-1;i>=0;i--){if((loose[i].kind||0)===kind&&++n>lim){scene.remove(loose[i].o);loose.splice(i,1)}}}
 function clearLoose(){for(const l of loose)scene.remove(l.o);loose.length=0}
 function shellMesh(k){if(k==='shotgun'){const g=new THREE.Group();const a=mesh(ssG,M.shellRed),b=mesh(sbG,M.brass);a.position.y=.006;b.position.y=-.028;g.add(a,b);return g}return mesh(SG[k],M.brass)}
 const debrisG=[new THREE.BoxGeometry(.12,.06,.1),new THREE.BoxGeometry(.07,.05,.07),new THREE.BoxGeometry(.18,.05,.09)];
@@ -3407,7 +3410,7 @@ function updInteract(dt){IA.cur=null;if(mapName!=='city'||!running||pl.car||pl.h
   for(const r of OPEN){for(const L of r.loot){if(L.taken)continue;const d=Math.hypot(L.pos.x-pl.p.x,L.pos.z-pl.p.z);if(d<1.7&&Math.abs(L.pos.y-pl.p.y)<2.2)consider(d,{label:L.rob?`Press<kbd>E</kbd>to rob ${L.label}`:L.pick?`Press<kbd>E</kbd>to crack ${/^[A-Z]/.test(L.label)?L.label:'the '+L.label}`:L.val?`Press<kbd>E</kbd>to take the ${L.label} · $${L.val.toLocaleString()}`:`Press<kbd>E</kbd>to take ${L.label}`,act:()=>takeLoot(r,L)})}
     for(const a of r.acts){const d=Math.hypot(a.pos.x-pl.p.x,a.pos.z-pl.p.z);if(d<(a.r||1.8))consider(d,a)}}
   const D=nearDoor(pl.p,2.6);if(D&&!D.open&&pl.p.y<1.5){const d=Math.hypot(D.pos.x-pl.p.x,D.pos.z-pl.p.z)+.5;
-    consider(d,D.locked?{label:`Press<kbd>E</kbd>to pick the lock${D.name?' · '+D.name:''}`,act:()=>startLock(D.pins||(3+Math.floor(D.b.seed*3)),2.3+D.b.seed*1.2,ok=>{if(ok){D.locked=false;openBuilding(D);toast('Unlocked','You\'re in. Keep it quiet')}else if(ok===false){toast('The pick snapped','Somebody may have heard that');if(Math.random()<.45)crime(Math.max(.01,starNeed(1)-WANT.heat+.01),D.pos)}})}
+    consider(d,D.strong&&!shOpen(D.strong)?{label:`${D.name} · rob the other four strongholds first (${shDone()}/4)`,act:()=>toast(D.name,'Rob the other four strongholds first · Tab → Strongholds')}:D.locked?{label:`Press<kbd>E</kbd>to pick the lock${D.name?' · '+D.name:''}`,act:()=>startLock(D.pins||(3+Math.floor(D.b.seed*3)),2.3+D.b.seed*1.2,ok=>{if(ok){D.locked=false;openBuilding(D);toast('Unlocked','You\'re in. Keep it quiet')}else if(ok===false){toast('The pick snapped','Somebody may have heard that');if(Math.random()<.45)crime(Math.max(.01,starNeed(1)-WANT.heat+.01),D.pos)}})}
       :{label:`Press<kbd>E</kbd>to go in${D.name?' · '+D.name:''}`,act:()=>openBuilding(D)})}
   labActs(consider);buyerActs(consider);IA.cur=best}
 function takeLoot(rec,L){if(L.taken)return;
@@ -3445,7 +3448,7 @@ function hitP2(o,d,maxT){let best=maxT,res=null;for(const p of P2){if(p.state===
 function p2Shot(h,d,w){const p=h.p2;bloodHit(h.p,d,w.id==='sniper'?14:w.id==='shotgun'?4:8,w.id==='shotgun'?.5:1);
   if(h.head)headshot();if(h.feet){deed(p,'f');p.hp=Math.max(5,p.hp-12);p.fireT=Math.max(p.fireT||0,1.6)}else p.hp-=(PED_DMG[w.id]||40)*(h.head?3:1)*(p.role==='thug'?1:2);if(p.hp>0&&!h.feet)deed(p,'h');if(p.role==='thug'){p.state=p.state==='sleep'?'alert':p.state;p.alert=true}
   else if(p.hp>0)alarmP2(p,p.role==='clerk'?'The clerk is calling the police!':'Someone is calling the police!');
-  if(p.hp<=0){killP2(p,d);creditKill()}}
+  if(p.hp<=0){killP2(p,d);if(h.head)bodyHeadOff(p,d);creditKill()}}
 function blastP2(e){for(const p of P2){if(p.state==='dead')continue;const dd=p.pos.distanceTo(e);if(dd<7){p.hp-=140*(1-dd/7);if(p.hp<=0)killP2(p,p.pos.clone().sub(e).normalize());else if(p.role==='thug')p.alert=true;else alarmP2(p)}}}
 const _p2v=new V3();
 function updP2(dt){for(const n of NOISE)n.t-=dt;for(let i=NOISE.length-1;i>=0;i--)if(NOISE[i].t<=0)NOISE.splice(i,1);
@@ -3577,7 +3580,7 @@ function netJoin(){if(!netReady()){netSay(netWhy());return}
     setTimeout(()=>{if(NET.peer===peer&&!NET.on)netSay(`Couldn't reach room ${code}. Check the code; the host must keep the game open.`)},9000)});
   peer.on('error',e=>netSay(e.type==='peer-unavailable'?`No room called ${code} right now.`:netErr(e)))}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='20b';
+const BUILD='21';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -3918,7 +3921,7 @@ function hbInit(){if(!LABG.ready||HB.g)return;const body=personModel({shirt:0xf2
   g.position.copy(HB.pos);updLabDoor(0)}
 function hbTalk(){if(HB.state==='idle'){hbSay('Psst. Name\'s Heisen-Burger. I flip burgers... and I cook something better. I\'ve got a job for you. Interested?',6);HB.state='offer';HB.offer=gameT}
   else if(HB.state==='offer'){HB.state='lead';HB.i=1;SV.hb=1;hbSay('Smart. Follow me: the garage behind your house. Don\'t ask how I got the key.');toast('Job accepted','Follow Heisen-Burger')}
-  else if(HB.state==='lab'){const L=['Fine powder, steady heat, deep blue. That\'s all there is to it.','The purer the batch, the bigger your cut. I don\'t pay for cloudy.','Bench is all yours. Press E at the table to start a batch.','Keep the needle in the green. Burn it and it\'s worthless.','I cook, I don\'t buy. Take it to the hoodies in the back alleys: black hoodie, shades.','Need supplies? Pico Chem Supply, the green beam. Cold-Tabs, Red-Phos, Amalgam-X.','Got a big stash? Two-co buys in bulk, the red beam. Don\'t push him too hard.','Cocaina-Cola: keep the foam under the rim, stop the filter at snow-white, let go on the gold.','Two-co takes whole bricks. The hoodies only want baggies.'];hbSay(L[Math.random()*L.length|0])}}
+  else if(HB.state==='lab'){const L=['Fine powder, steady heat, deep blue. That\'s all there is to it.','The purer the batch, the bigger your cut. I don\'t pay for cloudy.','Bench is all yours. Press E at the table to start a batch.','Keep the needle in the green. Burn it and it\'s worthless.','I cook, I don\'t buy. Take it to the hoodies in the back alleys: black hoodie, shades.','Need supplies? Pico Chem Supply, the green beam. Cold-Tabs, Red-Phos, Amalgam-X.','Got a big stash? Two-co buys in bulk, the red beam. Don\'t push him too hard.','Cocaina-Cola: keep the foam under the rim, stop the filter at snow-white, let go on the gold.','Two-co takes whole bricks. The hoodies only want baggies.','Street ingredients make street money. The strongholds have the good stuff: Tab, Strongholds.','Premium sells for half as much again, Pure for double, Legendary for triple.'];hbSay(L[Math.random()*L.length|0])}}
 function updHB(dt){if(!HB.g)return;updLabDoor(dt);const g=HB.g,me=pl.p,dMe=Math.hypot(me.x-HB.pos.x,me.z-HB.pos.z);let moving=false;
   if(HB.state==='offer'&&dMe>9){HB.state='idle';hbSay('Your loss. I\'ll be here.',3)}
   if(HB.state==='lead'){const w=LABG.path[HB.i];
@@ -3931,6 +3934,7 @@ function updHB(dt){if(!HB.g)return;updLabDoor(dt);const g=HB.g,me=pl.p,dMe=Math.
     if(!moving)HB.yaw=dampA(HB.yaw,Math.atan2(me.x-HB.pos.x,me.z-HB.pos.z),5,dt)}
   else if(dMe<7)HB.yaw=dampA(HB.yaw,Math.atan2(me.x-HB.pos.x,me.z-HB.pos.z),4,dt);
   else if(HB.state==='lab'){const w=LAB.on&&LAB.kind==='cola'?LABG.cspot:LABG.bench;HB.yaw=dampA(HB.yaw,Math.atan2(w.x-HB.pos.x,w.z-HB.pos.z),3,dt)}
+  if(HB.state==='lab'&&SV.colaHi&&!SV.shHi&&dMe<6&&!LAB.on&&gameT-HB.say>12&&mapName==='city'&&running){SV.shHi=1;save();hbSay('Want real money? Five gangs keep the good ingredients in strongholds. Rob them, cook with it, and everything sells for more.',8);toast('New quests · Strongholds','Tab → Strongholds shows where they are and what they hold')}
   if(HB.state==='lab'&&!SV.colaHi&&dMe<6&&!LAB.on&&gameT-HB.say>9&&mapName==='city'&&running){SV.colaHi=1;save();hbSay('New product. Cocaina-Cola: the line under the red sign. You buy every ingredient yourself this time. Pico Chem has them.',7);toast('New recipe · Cocaina-Cola','Buy the ingredients at Pico Chem Supply (green beam), then use the line under the red sign')}
   HB.ph+=moving?dt*8:0;animPerson(HB.body,HB.ph,moving?.8:0,{});g.position.copy(HB.pos);g.rotation.y=HB.yaw;g.visible=mapName==='city';HB.tag.lookAt(cam.position);
   /* a tag on screen until you've found the lab */
@@ -3941,10 +3945,10 @@ function updHB(dt){if(!HB.g)return;updLabDoor(dt);const g=HB.g,me=pl.p,dMe=Math.
 function labActs(consider){if(!HB.g)return;const dH=Math.hypot(HB.pos.x-pl.p.x,HB.pos.z-pl.p.z);
   if(dH<2.4&&HB.state!=='lead')consider(dH,{label:HB.state==='offer'?'Press<kbd>E</kbd>to take Heisen-Burger\'s job':'Press<kbd>E</kbd>to talk to Heisen-Burger',act:hbTalk});
   const dC=Math.hypot(LABG.cspot.x-pl.p.x,LABG.cspot.z-pl.p.z);if(dC<1.8&&pl.p.y<1.5){const m=SV.hb===2?colaMiss():[];
-    consider(dC+.3,SV.hb!==2?{label:'Heisen-Burger\'s gear · talk to him first',act:()=>{}}:m.length?{label:`Cocaina-Cola · you still need ${m.join(', ')} · Pico Chem Supply`,act:colaStart}:{label:'Press<kbd>E</kbd>to make a brick of Cocaina-Cola',act:colaStart})}
+    consider(dC+.3,SV.hb!==2?{label:'Heisen-Burger\'s gear · talk to him first',act:()=>{}}:m.length&&!kitAny('cola')?{label:`Cocaina-Cola · you still need ${m.join(', ')} · Pico Chem Supply`,act:colaStart}:{label:'Press<kbd>E</kbd>to make a brick of Cocaina-Cola',act:colaStart})}
   const dB=Math.hypot(LABG.bench.x-pl.p.x,LABG.bench.z-pl.p.z);if(dB<2.4&&pl.p.y<1.5){
     if(SV.hb!==2)consider(dB+.3,{label:'Heisen-Burger\'s gear · talk to him first',act:()=>{}});
-    else if(!hasIng()){const g=ING();consider(dB+.3,{label:`Missing ingredients (Cold-Tabs ${g.tabs} · Red-Phos ${g.phos} · Amalgam-X ${g.amx}) · buy them at Pico Chem Supply`,act:()=>toast('No ingredients','Buy Cold-Tabs, Red-Phos and Amalgam-X at Pico Chem Supply · green beam')})}
+    else if(!hasIng()&&!kitAny('meth')){const g=ING();consider(dB+.3,{label:`Missing ingredients (Cold-Tabs ${g.tabs} · Red-Phos ${g.phos} · Amalgam-X ${g.amx}) · buy them at Pico Chem Supply`,act:()=>toast('No ingredients','Buy Cold-Tabs, Red-Phos and Amalgam-X at Pico Chem Supply · green beam')})}
     else consider(dB+.3,{label:'Press<kbd>E</kbd>to cook a batch of Crystal Math',act:labStart})}}
 
 /* ---------- the cook: Cold-Tabs (crush) → Red-Phos (heat) → Amalgam-X (colour) → freeze and smash ---------- */
@@ -3953,10 +3957,10 @@ const BEAT=.8,NB=10;
 const mixHex=(a,b,k)=>{const A=new THREE.Color(a),B2=new THREE.Color(b);return'#'+A.lerp(B2,clamp(k,0,1)).getHexString()};
 const labQ=()=>Math.round(clamp(LAB.crush+LAB.heat+LAB.color,0,LAB.cap));
 function labCol(u){const S=[[0,'#e4eef2'],[.4,'#86c6ef'],[LAB.u0,'#1b3fc4'],[LAB.u0+.25,'#111733'],[LAB.u0+.55,'#2b1d16']];for(let i=1;i<S.length;i++)if(u<=S[i][0])return mixHex(S[i-1][1],S[i][1],(u-S[i-1][0])/(S[i][0]-S[i-1][0]));return S[S.length-1][1]}
-function labStart(){if(LAB.on||!hasIng())return;loseImmune();Object.assign(LAB,{on:true,kind:'math',st:'size',size:1,t:0,lead:3.2,press:false,beats:Array(NB).fill(-1),cap:100,crush:0,n:.3,nv:0,prog:0,tin:0,tout:0,heat:0,u:0,ur:rand(.2,.27),u0:rand(.66,.76),color:0,shut:false,fT:0,Q:0,pay:0,pause:0,hit:0,shards:null,at:pl.p.clone(),msg:''});
+function labStart(){if(LAB.on||!hasIng()&&!kitAny('meth'))return;loseImmune();Object.assign(LAB,{on:true,kind:'math',gr:0,st:kitAny('meth')?'grade':'size',size:1,t:0,lead:3.2,press:false,beats:Array(NB).fill(-1),cap:100,crush:0,n:.3,nv:0,prog:0,tin:0,tout:0,heat:0,u:0,ur:rand(.2,.27),u0:rand(.66,.76),color:0,shut:false,fT:0,Q:0,pay:0,pause:0,hit:0,shards:null,at:pl.p.clone(),msg:''});
   mouseL=mouseR=false;$('#lab').classList.add('on');if(LABG.flame)LABG.flame.visible=false;drawLab()}
-function labSize(n){if(!LAB.on||LAB.st!=='size')return;const g=ING();if(g.tabs<n||g.phos<n||g.amx<n){LAB.msg=`A triple batch needs 3 Cold-Tabs, 3 Red-Phos and 3 Amalgam-X`;click(500,.2,.05);drawLab();return}
-  g.tabs-=n;g.phos-=n;g.amx-=n;save();LAB.size=n;LAB.st='crush';LAB.t=0;LAB.lead=3.2;LAB.msg='';click(1600,.2,.05);drawLab()}
+function labSize(n){if(!LAB.on||LAB.st!=='size')return;const g=ING(),G=LAB.gr;if(kitN('meth',G)<n){LAB.msg=G?`A triple batch needs 3 ${GRADES[G].n} kits`:`A triple batch needs 3 Cold-Tabs, 3 Red-Phos and 3 Amalgam-X`;click(500,.2,.05);drawLab();return}
+  if(G)PREM().meth[G]-=n;else{g.tabs-=n;g.phos-=n;g.amx-=n}save();LAB.size=n;LAB.st='crush';LAB.t=0;LAB.lead=3.2;LAB.msg='';click(1600,.2,.05);drawLab()}
 function labEnd(ok){if(!LAB.on)return;LAB.on=false;$('#lab').classList.remove('on');if(LABG.flame)LABG.flame.visible=false;if(ok===null)toast('Batch abandoned',LAB.kind==='cola'?'Start again at the Cocaina-Cola line':'Start again at the prep table')}
 function labNext(st,msg){LAB.st=st;LAB.t=0;LAB.pause=1.1;LAB.msg=msg||''}
 function labPress(down){if(LAB.kind==='cola'){colaPress(down);return}LAB.press=down;if(!down||!LAB.on||LAB.pause>0||LAB.lead>0)return;
@@ -3966,15 +3970,15 @@ function labPress(down){if(LAB.kind==='cola'){colaPress(down);return}LAB.press=d
     LAB.msg=err<.03?'Deep cobalt · perfect timing':LAB.u<LAB.u0?'Too early · pale and cloudy':'Too late · dark and burnt';clunk(.4);if(AC)nz(AC.currentTime,.5,{type:'highpass',f:3000,v:.08})}
   else if(LAB.st==='freeze'&&LAB.fT>=3.2&&!LAB.shards){LAB.shards=Array.from({length:26},()=>({x:rand(70,350),y:rand(60,190),r:rand(0,360),s:rand(6,16),vx:rand(-60,60),vy:rand(-90,-20)}));
     if(AC){const t=AC.currentTime;nz(t,.35,{type:'highpass',f:2500,v:.3});tone(t+.02,{f:2400,f2:1800,d:.25,type:'triangle',v:.05})}
-    LAB.Q=labQ();LAB.pay=methPrice(LAB.Q)*(LAB.size||1);setTimeout(()=>{if(LAB.on)labNext('result')},900)}
+    LAB.Q=labQ();LAB.pay=methPrice(withG(LAB.Q,LAB.gr))*(LAB.size||1);setTimeout(()=>{if(LAB.on)labNext('result')},900)}
   else if(LAB.st==='result')labBag()}
 /* exponential: every 10 % of quality multiplies the price by 1.8 (50 % ≈ $800, 70 % ≈ $2,700, 90 % ≈ $8,900, 100 % ≈ $16,000) */
-const methPrice=q=>Math.round(40*Math.exp(.06*q)*PERK.cash/10)*10;
-function labBag(){const Q=LAB.Q,n=LAB.size||1;SV.meth=SV.meth||[];for(let i=0;i<n;i++){if(SV.meth.length>=30){SV.meth.sort((a,b)=>b-a);SV.meth.pop()}SV.meth.push(Q)}SV.cooks=(SV.cooks||0)+1;SV.bestQ=Math.max(SV.bestQ||0,Q);save();
-  LAB.next=gameT+45;labEnd(true);click(1500,.25,.06);toast(n>1?`Bagged · ${n} × ${Q}% Crystal Math`:`Bagged · ${Q}% Crystal Math`,'Sell it to hooded buyers in back alleys, or 3+ at once to Two-co');
+const methPrice=q=>Math.round(40*Math.exp(.06*qOf(q))*GRADES[grOf(q)].m*PERK.cash/10)*10;
+function labBag(){const Q=LAB.Q,n=LAB.size||1,qg=withG(Q,LAB.gr);SV.meth=SV.meth||[];for(let i=0;i<n;i++){if(SV.meth.length>=30){SV.meth.sort(byPay);SV.meth.pop()}SV.meth.push(qg)}SV.cooks=(SV.cooks||0)+1;SV.bestQ=Math.max(SV.bestQ||0,Q);save();
+  LAB.next=gameT+45;labEnd(true);click(1500,.25,.06);toast(n>1?`Bagged · ${n} × ${qName(qg)} Crystal Math`:`Bagged · ${qName(qg)} Crystal Math`,'Sell it to hooded buyers in back alleys, or 3+ at once to Two-co');
   hbSay((Q>=90?'Ninety-plus. Now THAT is Crystal Math.':Q>=70?'Solid batch.':Q>=50?'Cloudy. Somebody will still buy it... cheap.':'This is garbage. Do it again. Properly.')+' And don\'t try selling it to me: I cook, I don\'t buy. Hoodies and shades, back alleys.',6)}
 function updLab(dt){if(!LAB.on)return;if(pl.downT>0||pl.car||Math.hypot(pl.p.x-LAB.at.x,pl.p.z-LAB.at.z)>3){labEnd(null);return}if(!running){drawLab();return}if(LAB.kind==='cola'){updCola(dt);return}
-  LAB.hit=Math.max(0,LAB.hit-dt);if(LAB.st==='size'){drawLab();return}if(LAB.pause>0){LAB.pause-=dt;drawLab();return}if(LAB.lead>0){LAB.lead-=dt;drawLab();return}LAB.t+=dt;
+  LAB.hit=Math.max(0,LAB.hit-dt);if(LAB.st==='size'||LAB.st==='grade'){drawLab();return}if(LAB.pause>0){LAB.pause-=dt;drawLab();return}if(LAB.lead>0){LAB.lead-=dt;drawLab();return}LAB.t+=dt;
   if(LAB.st==='crush'){const k=Math.floor(LAB.t/BEAT);for(let j=0;j<Math.min(k,NB);j++)if(LAB.beats[j]===-1)LAB.beats[j]=0;
     if(LAB.t>=NB*BEAT+.2){const s1=LAB.beats.reduce((a,b)=>a+b,0)/NB;LAB.crush=Math.round(30*s1);if(s1<(LAB.size===3?.75:.65))LAB.cap=Math.round(55+45*s1);
       labNext('heat',s1>=(LAB.size===3?.75:.65)?`Clean, fine powder · +${LAB.crush}% quality`:`Chunky powder · pill binders cap this batch at ${LAB.cap}%`)}}
@@ -3989,11 +3993,12 @@ function updLab(dt){if(!LAB.on)return;if(pl.downT>0||pl.car||Math.hypot(pl.p.x-L
   else if(LAB.st==='freeze'){LAB.fT+=dt;if(LAB.shards)for(const s of LAB.shards){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=260*dt;s.r+=s.vx*dt*3}}
   drawLab()}
 function drawLab(){if(LAB.kind==='cola'){drawCola();return}const sv=$('#labSvg'),q=labQ();let h='',msg='';
-  $('#labTitle').textContent=(LAB.size===3&&LAB.st!=='size'?'Triple batch · ':'')+({size:'Cook Crystal Math',crush:'1 · Cold-Tabs · prep table',heat:'2 · Red-Phos · boiling flask',color:'3 · Amalgam-X · reaction tank',freeze:'4 · Freeze and harvest',result:'Batch done'})[LAB.st]||'';
+  $('#labTitle').textContent=(LAB.size===3&&LAB.st!=='size'?'Triple batch · ':'')+(LAB.gr?GRADES[LAB.gr].n+' · ':'')+({grade:'Crystal Math · which ingredients?',size:'Cook Crystal Math',crush:'1 · Cold-Tabs · prep table',heat:'2 · Red-Phos · boiling flask',color:'3 · Amalgam-X · reaction tank',freeze:'4 · Freeze and harvest',result:'Batch done'})[LAB.st]||'';
   $('#labQ').innerHTML=`Quality <b>${LAB.st==='result'?LAB.Q:q}%</b>${LAB.cap<100?` <i>max ${LAB.cap}%</i>`:''}`;
-  if(LAB.st==='size'){const g=ING(),ok3=g.tabs>=3&&g.phos>=3&&g.amx>=3;
+  if(LAB.st==='grade'){h+=gradeCards('meth');msg='Press <kbd>1</kbd> to <kbd>4</kbd> to choose your ingredients'}
+  else if(LAB.st==='size'){const kn=kitN('meth',LAB.gr),ok3=kn>=3,gn=LAB.gr?GRADES[LAB.gr].n+' kit':'of each ingredient';
     const card=(x,k,t1,t2,t3,on)=>`<rect x="${x}" y="40" width="180" height="150" rx="12" fill="${on?'#1d2a36':'#1a1c20'}" stroke="${on?'#7fd4ff':'#3a3f48'}" stroke-width="2" opacity="${on?1:.55}"/><text x="${x+90}" y="88" fill="#ffd27a" font-size="38" font-weight="800" text-anchor="middle">${k}</text><text x="${x+90}" y="122" fill="#e8e8e8" font-size="15" font-weight="700" text-anchor="middle">${t1}</text><text x="${x+90}" y="146" fill="#aab4bd" font-size="12" text-anchor="middle">${t2}</text><text x="${x+90}" y="166" fill="#aab4bd" font-size="12" text-anchor="middle">${t3}</text>`;
-    h+=card(20,'1','One batch','1 of each ingredient','normal timing',true)+card(220,'3','Triple batch','×3 Crystal Math · 3 of each',ok3?'stricter timing · faster needle':`you have ${Math.min(g.tabs,g.phos,g.amx)} of each`,ok3);
+    h+=card(20,'1','One batch','1 '+gn,'normal timing',true)+card(220,'3','Triple batch',LAB.gr?`×3 Crystal Math · 3 ${GRADES[LAB.gr].n} kits`:'×3 Crystal Math · 3 of each',ok3?'stricter timing · faster needle':`you have ${kn}`,ok3);
     if(LAB.msg)h+=`<text x="210" y="222" fill="#ff8a6a" font-size="13" text-anchor="middle">${LAB.msg}</text>`;
     msg='Press <kbd>1</kbd> for one batch or <kbd>3</kbd> for a triple batch'}
   else if(LAB.st==='crush'){const k=Math.min(NB-1,Math.floor(LAB.t/BEAT)),p=(LAB.t/BEAT)%1,r=78-64*p;
@@ -4031,7 +4036,7 @@ function drawLab(){if(LAB.kind==='cola'){drawCola();return}const sv=$('#labSvg')
   else if(LAB.st==='result'){const Q=LAB.Q,g=Q>=90?['Cobalt grade','#6ee07a']:Q>=70?['Street grade','#c5e05a']:Q>=50?['Cloudy','#e0b13a']:['Garbage','#e05a4a'];
     h+=`<text x="210" y="74" fill="${g[1]}" font-size="54" font-weight="800" text-anchor="middle">${Q}%</text><text x="210" y="102" fill="#e8e8e8" font-size="17" text-anchor="middle">${g[0]} Crystal Math</text>`;
     h+=`<text x="210" y="134" fill="#aab4bd" font-size="13" text-anchor="middle">Prep ${LAB.crush>=0?'+':''}${LAB.crush}% · Boil ${LAB.heat>=0?'+':''}${LAB.heat}% · Reaction ${LAB.color>=0?'+':''}${LAB.color}%${LAB.cap<100?` · capped at ${LAB.cap}%`:''}</text>`;
-    h+=`<text x="210" y="170" fill="#aab4bd" font-size="13" text-anchor="middle">Street value</text><text x="210" y="200" fill="#7dff8f" font-size="28" font-weight="800" text-anchor="middle">$${LAB.pay.toLocaleString()}${Q>=90?' + tip':''}</text>`;
+    h+=`<text x="210" y="170" fill="#aab4bd" font-size="13" text-anchor="middle">Street value${LAB.gr?` · ${GRADES[LAB.gr].n} ingredients ×${GRADES[LAB.gr].m}`:''}</text><text x="210" y="200" fill="#7dff8f" font-size="28" font-weight="800" text-anchor="middle">$${LAB.pay.toLocaleString()}${Q>=90?' + tip':''}</text>`;
     if(Q>=90)h+=`<text x="210" y="222" fill="#ffd27a" font-size="12" text-anchor="middle">90%+ · buyers freak out and tip 1.5 to 2 times</text>`;
     msg=(LAB.size===3?'Three batches · ':'')+'Click or <kbd>Space</kbd> to bag it · sell it to the hooded buyers in the back alleys'}
   if(LAB.pause>0&&LAB.msg)h+=`<rect x="20" y="96" width="380" height="44" rx="8" fill="rgba(10,12,16,.88)"/><text x="210" y="124" fill="#ffd27a" font-size="15" text-anchor="middle" font-weight="700">${LAB.msg}</text>`;
@@ -4050,11 +4055,11 @@ function buyerMake(x,z){const body=personModel({shirt:0x18191b,skin:SKIN[Math.ra
   const yaw=rand(0,TAU),b={g,body,pos:new V3(x,0,z),yaw,yaw0:yaw,look:0,lt:rand(1,4),state:'idle',ph:0,t:0,jump:0,freak:false};BUYERS.push(b);return b}
 const buyerSay=t=>showSub('Hooded buyer',t,3.5);
 /* what a hooded buyer will take off you: your best batch of Crystal Math or up to five baggies, whichever pays more */
-function streetDeal(){const m=(SV.meth||[]).slice().sort((x,y)=>y-x),g=(SV.bags||[]).slice().sort((x,y)=>y-x).slice(0,5),o=[];
-  if(m.length)o.push({k:'meth',q:m[0],n:1,pay:methPrice(m[0]),name:`${m[0]}% Crystal Math`});
-  if(g.length){const q=Math.round(g.reduce((s,v)=>s+v,0)/g.length);o.push({k:'bags',q,n:g.length,pay:g.reduce((s,v)=>s+bagPrice(v),0),name:`${plu(g.length,'baggie')} of ${q}% Cocaina-Cola`})}
+function streetDeal(){const m=(SV.meth||[]).slice().sort(byPay),g=(SV.bags||[]).slice().sort(byPay).slice(0,5),o=[];
+  if(m.length)o.push({k:'meth',q:qOf(m[0]),n:1,pay:methPrice(m[0]),name:`${qName(m[0])} Crystal Math`});
+  if(g.length){const q=Math.round(g.reduce((s,v)=>s+qOf(v),0)/g.length),one=g.every(v=>grOf(v)===grOf(g[0]));o.push({k:'bags',q,n:g.length,pay:g.reduce((s,v)=>s+bagPrice(v),0),name:`${plu(g.length,'baggie')} of ${one?qName(withG(q,grOf(g[0]))):q+'%'} Cocaina-Cola`})}
   return o.sort((x,y)=>y.pay-x.pay)[0]||null}
-function sellTo(b){const o=streetDeal();if(!o||b.state!=='idle')return;SV[o.k].sort((x,y)=>y-x).splice(0,o.n);save();
+function sellTo(b){const o=streetDeal();if(!o||b.state!=='idle')return;SV[o.k].sort(byPay).splice(0,o.n);save();
   const q=o.q,base=o.pay,tip=q>=90?rand(1.5,2):1,total=Math.round(base*tip/10)*10;SV.cash+=total;save();loseImmune();cashPop('+$'+total.toLocaleString(),'#7dff8f');chaChing();
   if(tip>1){b.jump=1.4;buyerSay(`Yo... YO! ${q} percent?! This is the real deal! Take extra, man, take extra!`);toast('Sold · '+o.name,`$${base.toLocaleString()} × ${tip.toFixed(1)} tip = $${total.toLocaleString()}`)}
   else{buyerSay(q>=70?'Decent stuff. Pleasure doing business.':q>=50?(o.k==='bags'?'Bit yellow... whatever. Here.':'Cloudy... whatever. Here.'):'This is junk. You\'re lucky I\'m desperate.');toast('Sold · '+o.name,`$${total.toLocaleString()}`)}
@@ -4066,7 +4071,7 @@ function buyerActs(consider){const o=streetDeal();for(const b of BUYERS){if(b.st
 function hitBuyer(o,d,maxT){let best=maxT,res=null;for(const b of BUYERS){if(b.state==='dead'||b.state==='gone'||!b.g.visible)continue;const P=b.pos,px=o.x-P.x,pz=o.z-P.z,a=d.x*d.x+d.z*d.z;if(a<1e-8)continue;
     const bb=px*d.x+pz*d.z,c=px*px+pz*pz-.09,disc=bb*bb-a*c;if(disc<0)continue;const t=(-bb-Math.sqrt(disc))/a;if(t<0||t>best)continue;const y=o.y+d.y*t;if(y>P.y+1.95||y<P.y)continue;best=t;res={buyer:b,t,head:y>P.y+1.55,feet:y<P.y+.46}}
   if(res)res.p=o.clone().addScaledVector(d,res.t);return res}
-function buyerShot(h,d,w){const b=h.buyer;bloodHit(h.p,d,8,1);if(b.state==='dead')return;if(h.head)headshot();if(h.feet){deed(b,'f');crime(.34,b.pos);scareNPCs(b.pos,20);if(b.state!=='leave'){b.state='leave';b.t=0;buyerSay('My FOOT! What is WRONG with you?!')}return}deed(b,'k');b.state='dead';b.t=0;b.hitDir=Math.atan2(d.x,d.z);scareNPCs(b.pos,30);crime(1,b.pos);questOn('kill',b);creditKill()}
+function buyerShot(h,d,w){const b=h.buyer;bloodHit(h.p,d,8,1);if(b.state==='dead')return;if(h.head)headshot();if(h.feet){deed(b,'f');crime(.34,b.pos);scareNPCs(b.pos,20);if(b.state!=='leave'){b.state='leave';b.t=0;buyerSay('My FOOT! What is WRONG with you?!')}return}deed(b,'k');if(h.head)bodyHeadOff(b,d);b.state='dead';b.t=0;b.hitDir=Math.atan2(d.x,d.z);scareNPCs(b.pos,30);crime(1,b.pos);questOn('kill',b);creditKill()}
 function updBuyers(dt){if(mapName!=='city')return;const me=pl.p;
   for(let i=BUYERS.length-1;i>=0;i--){const b=BUYERS[i],d=Math.hypot(b.pos.x-me.x,b.pos.z-me.z);b.t+=dt;
     if(b.state==='gone'||(d>480&&!inView(b.pos.x,1,b.pos.z,.2))||(b.state==='dead'&&b.t>25&&!inView(b.pos.x,1,b.pos.z,.3))){cityG.remove(b.g);BUYERS.splice(i,1);continue}
@@ -4088,7 +4093,7 @@ function updBuyers(dt){if(mapName!=='city')return;const me=pl.p;
     if(solidAt(x,z)||groundAt(x,z,1,0)>.3)continue;buyerMake(x,z);break}}
 const plu=(n,w,p)=>`${n} ${n===1?w:p||w+'s'}`,stashList=()=>{const m=(SV.meth||[]).length,b=(SV.bricks||[]).length,g=(SV.bags||[]).length;return[m&&plu(m,'batch','batches')+' of Crystal Math',b&&plu(b,'brick')+' of Cocaina-Cola',g&&plu(g,'baggie')].filter(Boolean)};
 const methEl=$('#meth');function updMethHud(){const a=SV.meth||[],b=SV.bricks||[],g=SV.bags||[],on=running&&mapName==='city'&&a.length+b.length+g.length>0;methEl.style.opacity=on?1:0;
-  if(on)methEl.textContent=[a.length&&`Crystal Math ×${a.length} · best ${Math.max(...a)}%`,b.length+g.length&&'Cocaina-Cola · '+[b.length&&plu(b.length,'brick'),g.length&&plu(g.length,'baggie')].filter(Boolean).join(' · ')].filter(Boolean).join('\n')}
+  if(on)methEl.textContent=[a.length&&`Crystal Math ×${a.length} · best ${qName(a.slice().sort(byPay)[0])}`,b.length+g.length&&'Cocaina-Cola · '+[b.length&&plu(b.length,'brick'),g.length&&plu(g.length,'baggie')].filter(Boolean).join(' · ')].filter(Boolean).join('\n')}
 /* ---------- Two-co: a sketchy place with a red beam over it. He buys your whole stash at once ----------
    Commercial amounts: at least 3 batches. He opens at a share of the street value; push him for more and
    his temper rises. Push too far and he blows up: no deal, and his two guards come for you. */
@@ -4147,16 +4152,17 @@ function twDeal(){if(TW.busy)return;const S=twStash();if(!S.u)return;const n=S.t
 $('#twPush').addEventListener('click',twPush);$('#twDeal').addEventListener('click',twDeal);
 
 /* ---------- the inventory (Tab): everything you have ---------- */
-function drawInv(){$('#itItems').classList.toggle('on',INVT==='items');$('#itCon').classList.toggle('on',INVT==='contracts');if(INVT==='contracts'){drawContracts();return}const a=(SV.meth||[]).slice().sort((x,y)=>y-x),g=ING(),it=(b,s,cls='')=>`<div class="iitem ${cls}"><b>${b}</b><span>${s}</span></div>`,sec=(h,body)=>`<div class="isec"><h3>${h}</h3><div class="igrid">${body}</div></div>`;
+const premIt=r=>[1,2,3].filter(g=>PREM()[r][g]).map(g=>`<div class="iitem"><b style="color:${GRADES[g].c}">${GRADES[g].n} kit ×${PREM()[r][g]}</b><span>One ${r==='meth'?'batch':'brick'} each · sells for ×${GRADES[g].m}</span></div>`).join('');
+function drawInv(){$('#itItems').classList.toggle('on',INVT==='items');$('#itCon').classList.toggle('on',INVT==='contracts');$('#itStr').classList.toggle('on',INVT==='strong');if(INVT==='contracts'){drawContracts();return}if(INVT==='strong'){drawStrong();return}const a=(SV.meth||[]).slice().sort(byPay),g=ING(),it=(b,s,cls='')=>`<div class="iitem ${cls}"><b>${b}</b><span>${s}</span></div>`,sec=(h,body)=>`<div class="isec"><h3>${h}</h3><div class="igrid">${body}</div></div>`;
   let h=profHTML()+sec('Money',it('$'+SV.cash.toLocaleString(),'Cash','big')+it('◆ '+SV.tokens,'Battle-Tokens')+it((SV.claimed||[]).length+' / '+BP.length,'Battle pass tiers'));
   h+=sec('Weapons',W.filter(w=>has(w)).map(w=>`<div class="iitem${W[cur]===w?' on':''}"><img src="${w.icon}" alt=""><b>${w.name}</b><span>${w.id==='hook'?'Grappling hook':`${w.ammo} / ${w.mag} in the ${w.id==='rpg'?'tube':'mag'}`}${W[cur]===w?' · in your hands':''}</span></div>`).join(''));
   h+=sec('Gear',it(Math.ceil(pl.hp)+' / '+pl.maxHp,'Health')+it(Math.ceil(pl.armor||0),'Armor')+it(pl.shield?Math.ceil(pl.shield.hp)+' / '+SHIELD_HP:'None',pl.shield?'Riot shield · X up / down':'Riot shield · take one off a SWAT officer')+(pl.god?it('On','Invincible'):pl.immune>0?it(Math.ceil(pl.immune)+' s','Spawn protection'):''));
   const groups=[];for(const q of a){const last=groups[groups.length-1];if(last&&last.q===q)last.n++;else groups.push({q,n:1})}
-  h+=sec(`Crystal Math · ${a.length} batch${a.length===1?'':'es'}`,a.length?groups.map(G=>it(`${G.q}% ×${G.n}`,`$${methPrice(G.q).toLocaleString()} each on the street${G.q>=90?' · buyers tip 1.5-2×':''}`,G.q>=90?'blue':'')).join('')+it('$'+a.reduce((s,q)=>s+methPrice(q),0).toLocaleString(),'Total street value · Two-co buys 3+ at once'):it('None','Cook it in the garage behind your house'));
-  const br=SV.bricks||[],bg=SV.bags||[],bgs=[];for(const q of bg.slice().sort((x,y)=>y-x)){const l=bgs[bgs.length-1];if(l&&l.q===q)l.n++;else bgs.push({q,n:1})}
-  h+=sec(`Cocaina-Cola · ${plu(br.length,'brick')} · ${plu(bg.length,'baggie')}`,br.length+bg.length?br.map((b,i)=>`<div class="iitem ${b.q>=90?'blue':''}"><b>${b.q}% brick</b><span>$${brickVal(b).toLocaleString()} street value · Two-co buys it whole${b.n<10?` · ${b.n===8?'crumbly':'cracked'}`:''}</span><button data-sp="${i}">Split into ${b.n} baggies</button></div>`).join('')+bgs.map(G=>it(`${G.q}% baggie ×${G.n}`,`$${bagPrice(G.q).toLocaleString()} each · hooded buyers take 5 at a time${G.q>=90?' and tip 1.5-2×':''}`,G.q>=90?'blue':'')).join(''):it('None','Make it on the line under the red sign in your lab'));
-  const kits=Math.min(g.tabs,g.phos,g.amx);h+=sec('Ingredients · Crystal Math',it('×'+g.tabs,'Cold-Tabs')+it('×'+g.phos,'Red-Phos')+it('×'+g.amx,'Amalgam-X')+it(kits+' batch'+(kits===1?'':'es'),kits?'Enough to cook':'Buy more at Pico Chem Supply (green beam)'));
-  {const k=colaKits();h+=sec('Ingredients · Cocaina-Cola',it('×'+g.leaf,'Coca Leaf Bundle')+it('×'+g.sacid,'S-Acid')+it('×'+g.nacid,'Nitro-Acid')+it('×'+g.soda,'Baking Soda')+it('×'+g.wash,'A-Wash')+it(plu(k,'brick'),k?'Enough to make':'Buy more at Pico Chem Supply (green beam)'))}
+  h+=sec(`Crystal Math · ${a.length} batch${a.length===1?'':'es'}`,a.length?groups.map(G=>it(`${qName(G.q)} ×${G.n}`,`$${methPrice(G.q).toLocaleString()} each on the street${G.q>=90?' · buyers tip 1.5-2×':''}`,G.q>=90?'blue':'')).join('')+it('$'+a.reduce((s,q)=>s+methPrice(q),0).toLocaleString(),'Total street value · Two-co buys 3+ at once'):it('None','Cook it in the garage behind your house'));
+  const br=SV.bricks||[],bg=SV.bags||[],bgs=[];for(const q of bg.slice().sort(byPay)){const l=bgs[bgs.length-1];if(l&&l.q===q)l.n++;else bgs.push({q,n:1})}
+  h+=sec(`Cocaina-Cola · ${plu(br.length,'brick')} · ${plu(bg.length,'baggie')}`,br.length+bg.length?br.map((b,i)=>`<div class="iitem ${b.q>=90?'blue':''}"><b>${qName(b.q)} brick</b><span>$${brickVal(b).toLocaleString()} street value · Two-co buys it whole${b.n<10?` · ${b.n===8?'crumbly':'cracked'}`:''}</span><button data-sp="${i}">Split into ${b.n} baggies</button></div>`).join('')+bgs.map(G=>it(`${qName(G.q)} baggie ×${G.n}`,`$${bagPrice(G.q).toLocaleString()} each · hooded buyers take 5 at a time${G.q>=90?' and tip 1.5-2×':''}`,G.q>=90?'blue':'')).join(''):it('None','Make it on the line under the red sign in your lab'));
+  const kits=Math.min(g.tabs,g.phos,g.amx);h+=sec('Ingredients · Crystal Math',it('×'+g.tabs,'Cold-Tabs')+it('×'+g.phos,'Red-Phos')+it('×'+g.amx,'Amalgam-X')+it(kits+' batch'+(kits===1?'':'es'),kits?'Enough to cook':'Buy more at Pico Chem Supply (green beam)')+premIt('meth'));
+  {const k=colaKits();h+=sec('Ingredients · Cocaina-Cola',it('×'+g.leaf,'Coca Leaf Bundle')+it('×'+g.sacid,'S-Acid')+it('×'+g.nacid,'Nitro-Acid')+it('×'+g.soda,'Baking Soda')+it('×'+g.wash,'A-Wash')+it(plu(k,'brick'),k?'Enough to make':'Buy more at Pico Chem Supply (green beam)')+premIt('cola'))}
   const hn=helis.filter(x=>x.owned&&!x.dead).length,cn=cars.filter(c=>c.owned&&!c.wreck&&c.g.visible).length,now=pl.tank?'A tank':pl.heli?'A helicopter':pl.car?({sports:'Sports car',suv:'SUV',sedan:'Sedan',police:'Police car',pickup:'Pickup'}[pl.car.type]||'A car'):'On foot';
   h+=sec('Vehicles',it(now,'Right now')+it(hn,'Your helicopters')+it(cn,'Your cars on the street'));
   h+=sec('Wraps',it(SV.wrap&&WRAPS[SV.wrap]?WRAPS[SV.wrap].n:'None','Your wrap')+it(SV.boxes||0,'Wrap boxes · open them in Contracts')+it(wrapsOwned().length,'Wraps owned'));
@@ -4213,7 +4219,7 @@ function drawContracts(){const K=SV.kills||{},by=SV.wrapBy||(SV.wrapBy={});
   B.querySelectorAll('button[data-w]').forEach(b=>b.addEventListener('click',()=>{const r=b.dataset.r;SV.wrapBy=SV.wrapBy||{};if(r)SV.wrapBy[b.dataset.w]=r;else delete SV.wrapBy[b.dataset.w];save();applyWrap();click(1800,.12,.04);drawInv()}));
   B.querySelectorAll('button[data-g]').forEach(b=>b.addEventListener('click',()=>{SV.wrap=b.dataset.g;save();applyWrap();click(1800,.12,.04);drawInv()}));
   const ob=$('#openBox');if(ob)ob.addEventListener('click',()=>{BOXMSG=openWrapBox()||'';drawInv()})}
-$('#itItems').addEventListener('click',()=>{INVT='items';drawInv()});$('#itCon').addEventListener('click',()=>{INVT='contracts';BOXMSG='';drawInv()});
+$('#itItems').addEventListener('click',()=>{INVT='items';drawInv()});$('#itCon').addEventListener('click',()=>{INVT='contracts';BOXMSG='';drawInv()});$('#itStr').addEventListener('click',()=>{INVT='strong';drawInv()});
 /* ---------- explosions: burnt bodies, limbs that come off, and people at the edge of a blast who live on, legless, crawling ----------
    Colours are per body part in the crowd's instanced meshes: a burn darkens them towards char, and the original colours
    come back when that person is reused for someone new. A lost limb is hidden on the body and flies off as a loose piece. */
@@ -4222,10 +4228,11 @@ const PARTS1=['torso','head','hair'],PARTS2=['arm','hand','leg','shoe'],CHAR=new
 function burnPed(n,k){const i=n.idx;if(!n.col0){n.col0={};for(const p of PARTS1){NP[p].getColorAt(i,_bc);n.col0[p]=_bc.getHex()}for(const p of PARTS2)for(const s of[0,1]){NP[p].getColorAt(i*2+s,_bc);n.col0[p+s]=_bc.getHex()}}
   for(const p of PARTS1)NP[p].setColorAt(i,_bc.setHex(n.col0[p]).lerp(CHAR,k));for(const p of PARTS2)for(const s of[0,1])NP[p].setColorAt(i*2+s,_bc.setHex(n.col0[p+s]).lerp(CHAR,k));
   for(const p of[...PARTS1,...PARTS2])NP[p].instanceColor.needsUpdate=true;n.burn=k}
-function pedRestore(n){if(n.col0&&n.burn){const i=n.idx;for(const p of PARTS1)NP[p].setColorAt(i,_bc.setHex(n.col0[p]));for(const p of PARTS2)for(const s of[0,1])NP[p].setColorAt(i*2+s,_bc.setHex(n.col0[p+s]));
+function pedRestore(n){if(n.hc!=null){NP.head.setColorAt(n.idx,_bc.setHex(n.hc));NP.head.instanceColor.needsUpdate=true;n.hc=null}if(n.col0&&n.burn){const i=n.idx;for(const p of PARTS1)NP[p].setColorAt(i,_bc.setHex(n.col0[p]));for(const p of PARTS2)for(const s of[0,1])NP[p].setColorAt(i*2+s,_bc.setHex(n.col0[p+s]));
     for(const p of[...PARTS1,...PARTS2])NP[p].instanceColor.needsUpdate=true}n.burn=0;n.col0=null;n.miss=null;n.maim=0;n.smk=0}
 function gorePut(n,i){const M=n.miss;for(const s of[0,1]){if(M['leg'+s]){NP.leg.setMatrixAt(i*2+s,ZERO);NP.shoe.setMatrixAt(i*2+s,ZERO)}if(M['arm'+s]){NP.arm.setMatrixAt(i*2+s,ZERO);NP.hand.setMatrixAt(i*2+s,ZERO)}}
-  if(M.head){NP.head.setMatrixAt(i,ZERO);NP.hair.setMatrixAt(i,ZERO);NP.eyes.setMatrixAt(i,ZERO)}}
+  if(M.head===2){NP.head.getMatrixAt(i,_nm2);NP.head.setMatrixAt(i,_nm2.scale(_ns.set(.62,.3,.62)));NP.hair.setMatrixAt(i,ZERO);NP.eyes.setMatrixAt(i,ZERO)}
+  else if(M.head){NP.head.setMatrixAt(i,ZERO);NP.hair.setMatrixAt(i,ZERO);NP.eyes.setMatrixAt(i,ZERO)}}
 /* a limb (or the head) comes off and flies: it keeps the person's (burnt) colours, with a raw end */
 function gib(n,part,dir,f,at){(n.miss=n.miss||{})[part]=1;const s=+part.slice(-1)||0,leg=part.startsWith('leg'),arm=part.startsWith('arm'),idx=part==='head'?n.idx:n.idx*2+s;
   if(!at){const P=n.rd.p,pi=leg?s:arm?2+s:5;at=new V3(P[pi*3],P[pi*3+1],P[pi*3+2])}
@@ -4235,7 +4242,7 @@ function gib(n,part,dir,f,at){(n.miss=n.miss||{})[part]=1;const s=+part.slice(-1
   else{g.add(mesh(new THREE.BoxGeometry(.25*n.w,.27*n.h,.25*n.w),std({color:col,roughness:.85})));NP.hair.getColorAt(n.idx,c2);const hm=mesh(new THREE.BoxGeometry(.27,.08,.27),std({color:c2,roughness:.9}));hm.position.y=.15;g.add(hm)}
   const stump=mesh(new THREE.BoxGeometry(part==='head'?.2:.12,.03,part==='head'?.2:.12),GORE_M);stump.position.y=leg?.43*n.h:arm?.29*n.h:-.13;g.add(stump);
   const v=dir.clone().multiplyScalar(rand(5,11)*(.5+f)).add(rv(3)).add(new V3(0,rand(3,7),0));addLoose(g,at,v,rv(14),{heavy:true,gib:true,r:.07});
-  for(let i=0;i<14;i++)emit({p:at.clone(),v:v.clone().multiplyScalar(rand(.1,.5)).add(rv(2.5)),life:rand(.4,.9),s0:.07,s1:.03,c0:0x8f0b0b,c1:0x4a0303,a:.95,g:11,bounce:1});
+  for(let i=0;i<14;i++)emit({p:at.clone(),v:v.clone().multiplyScalar(rand(.1,.5)).add(rv(2.5)),life:rand(.4,.9),s0:.07,s1:.03,c0:0xc20808,c1:0x9c0505,a:.95,g:11,bounce:1});
   bloodHit(at,dir,6,1);pend.push({t:1.4,f:()=>{if(g.parent)bloodDrip(g.position.x,g.position.z,rand(.5,.85))}})}
 /* close to the blast: dead, burnt, often in pieces */
 function blastGore(n,dir,f){if(n.state!=='dead'||!n.rd)return;burnPed(n,clamp(.55+f*.4,0,.93));n.smk=rand(4,8);
@@ -4252,7 +4259,7 @@ const poolMats=[0,1,2].map(k=>std({map:ctex(256,256,x=>{x.translate(128,128);con
     for(const[cx,cy,r]of lobes){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(136,9,9,.98)');g.addColorStop(.7,'rgba(124,7,7,.98)');g.addColorStop(1,'rgba(108,5,5,.98)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()}
     for(let i=0;i<26;i++){const a=rand(0,TAU),d=rand(82,118),r=rand(1.5,6);x.fillStyle='rgba(118,7,7,.95)';x.beginPath();x.arc(Math.cos(a)*d,Math.sin(a)*d,r,0,TAU);x.fill()}
     const h=x.createRadialGradient(-20,-24,0,-20,-24,44);h.addColorStop(0,'rgba(255,170,170,.16)');h.addColorStop(1,'rgba(255,170,170,0)');x.fillStyle=h;x.fillRect(-128,-128,256,256)},{clamp:1}),
-  transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-12,roughness:.16,metalness:0,envMapIntensity:.45}));
+  transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-12,roughness:.16,metalness:0,envMapIntensity:.45}));for(const m of poolMats)solidRed(m);solidRed(poolMat);
 /* ---------- Cocaina-Cola: the second product, made on the line under the red sign ----------
    Coca Leaves + acid + baking soda (vat: fizz control) → paste + A-Wash (filter: stop at snow-white) → stamp press
    (release in the gold). The three scores make the purity of a 1 kg brick: {q: purity, n: baggies' worth of powder in it}.
@@ -4265,9 +4272,9 @@ const colaQ=()=>Math.round(clamp(LAB.sc1+LAB.sc2+LAB.sc3,0,LAB.cap));
 /* muddy yellow → tan → off-white → snow-white at w0 → washed out */
 function colaCol(w){const p=LAB.w0||1,S=[[0,'#6e5010'],[p*.35,'#c29a2c'],[p*.7,'#e6d6a0'],[p,'#ffffff'],[p+.16,'#cfd4d8'],[p+.5,'#7f878d']];
   for(let i=1;i<S.length;i++)if(w<=S[i][0])return mixHex(S[i-1][1],S[i][1],(w-S[i-1][0])/(S[i][0]-S[i-1][0]));return S[S.length-1][1]}
-function colaStart(){if(LAB.on)return;const m=colaMiss();if(m.length){toast('Missing ingredients',m.join(', ')+' · Pico Chem Supply, green beam');return}
+function colaStart(){if(LAB.on)return;const m=colaMiss(),pk=kitAny('cola');if(m.length&&!pk){toast('Missing ingredients',m.join(', ')+' · Pico Chem Supply, green beam');return}
   if((SV.bricks||[]).length>=BRICKMAX){toast('You can\'t carry more bricks',`Sell some to Two-co or split them into baggies (Tab) · max ${BRICKMAX}`);return}
-  loseImmune();Object.assign(LAB,{on:true,kind:'cola',st:'acid',size:1,t:0,lead:0,press:false,alt:false,cap:100,pause:0,msg:'',at:pl.p.clone(),Q:0,pay:0,nitro:false,step:0,stepT:0,cT:0,
+  loseImmune();Object.assign(LAB,{on:true,kind:'cola',gr:0,st:pk?'grade':'acid',size:1,t:0,lead:0,press:false,alt:false,cap:100,pause:0,msg:'',at:pl.p.clone(),Q:0,pay:0,nitro:false,step:0,stepT:0,cT:0,
     F:.2,Fs:.2,surgeT:0,surgeK:0,nextS:.3,drop:0,ventT:0,spill:0,spT:0,stir:0,tin:0,tout:0,prog:0,sc1:0,w:0,w0:rand(.92,1.08),vac:0,pumpT:0,pumped:false,tw:0,shut:false,sc2:0,p:0,g0:rand(.7,.84),held:false,done:'',sc3:0,nb:10,fz:0});
   mouseL=mouseR=false;$('#lab').classList.add('on');drawCola()}
 function colaAcid(nitro){if(!LAB.on||LAB.st!=='acid')return;const g=ING(),k=nitro?'nacid':'sacid';
@@ -4291,13 +4298,13 @@ function colaShut(){const S=LAB,d=S.w-S.w0,err=Math.abs(d);S.shut=true;S.cT=0;S.
 function colaLock(){const S=LAB,d=S.p-S.g0,err=Math.abs(d);S.cT=0;S.sc3=err<.035?30:Math.max(0,Math.round(30-(err-.035)*190));
   if(d<-.12){S.done='weak';S.nb=8}else if(d>.07){S.done='hard';S.nb=7;S.sc3=Math.min(S.sc3,8)}else S.done=err<.035?'gold':'near';
   clunk(.5);if(AC){const t=AC.currentTime;if(S.done==='hard')nz(t,.5,{type:'highpass',f:1800,v:.3});else tone(t,{f:120,f2:60,d:.25,v:.14});if(S.done==='gold')tone(t+.06,{f:1320,f2:1320,d:.18,type:'triangle',v:.06})}}
-function colaKeep(split){const S=LAB;if(!S.on||S.st!=='brick')return;const b={q:S.Q,n:S.nb};(SV.bricks=SV.bricks||[]).push(b);SV.colas=(SV.colas||0)+1;SV.bestB=Math.max(SV.bestB||0,b.q);save();labEnd(true);click(1500,.25,.06);
-  if(split&&splitBrick(SV.bricks.length-1))toast(`${b.n} baggies · ${b.q}% Cocaina-Cola`,'Hooded buyers in the back alleys take up to five at a time');
-  else toast(`Stamped brick · ${b.q}% Cocaina-Cola`,'Hand it to Two-co, or split it into baggies in your inventory (Tab)');
+function colaKeep(split){const S=LAB;if(!S.on||S.st!=='brick')return;const b={q:withG(S.Q,S.gr),n:S.nb};(SV.bricks=SV.bricks||[]).push(b);SV.colas=(SV.colas||0)+1;SV.bestB=Math.max(SV.bestB||0,S.Q);save();labEnd(true);click(1500,.25,.06);
+  if(split&&splitBrick(SV.bricks.length-1))toast(`${b.n} baggies · ${qName(b.q)} Cocaina-Cola`,'Hooded buyers in the back alleys take up to five at a time');
+  else toast(`Stamped brick · ${qName(b.q)} Cocaina-Cola`,'Hand it to Two-co, or split it into baggies in your inventory (Tab)');
   hbSay(b.q>=90?'Look at that shine. My face on it and everything. Beautiful.':b.n<10?'You broke my brick. MY brick. Watch the gold bar next time.':b.q>=70?'Good brick. Two-co will like it.':'It\'s a brick, I guess. Whiter next time, and no foam on my floor.',5)}
 function splitBrick(i){const a=SV.bricks||[],b=a[i];if(!b)return false;const g=SV.bags=SV.bags||[];if(g.length+b.n>BAGMAX){toast('Too many baggies',`You can carry ${BAGMAX} · sell some first`);return false}
   a.splice(i,1);for(let k=0;k<b.n;k++)g.push(b.q);g.sort((x,y)=>y-x);save();click(1800,.15,.05);return true}
-function updCola(dt){const S=LAB;if(S.st==='acid'||S.st==='brick'){drawCola();return}if(S.pause>0){S.pause-=dt;drawCola();return}
+function updCola(dt){const S=LAB;if(S.st==='acid'||S.st==='brick'||S.st==='grade'){drawCola();return}if(S.pause>0){S.pause-=dt;drawCola();return}
   for(const k of['stepT','ventT','pumpT','drop','spT'])S[k]=Math.max(0,S[k]-dt);S.fz+=dt;
   if(S.st==='vat'&&S.step>=3&&S.stepT<=0){S.t+=dt;const warm=S.t<3;
     /* a scoop of soda every few seconds: the foam surges, then sinks again */
@@ -4312,7 +4319,7 @@ function updCola(dt){const S=LAB;if(S.st==='acid'||S.st==='brick'){drawCola();re
     else if((S.cT+=dt)>1.5)colaNext('stamp',`${S.msg} · ${S.sc2>=0?'+':''}${S.sc2}% quality`)}
   else if(S.st==='stamp'&&S.step>=1&&S.stepT<=0){
     if(!S.done){if(S.held){S.p+=(.2+.3*S.p)*dt;if(S.p>=1){S.p=1;S.held=false;colaLock()}}}
-    else if((S.cT+=dt)>1.7){S.Q=colaQ();S.pay=brickVal({q:S.Q,n:S.nb});S.st='brick';S.msg='';S.press=false;starSound()}}
+    else if((S.cT+=dt)>1.7){S.Q=colaQ();S.pay=brickVal({q:withG(S.Q,S.gr),n:S.nb});S.st='brick';S.msg='';S.press=false;starSound()}}
   S.Fs=damp(S.Fs,S.F,14,dt);
   const C=LABG.cola;if(C){C.foam.position.y=.76+S.Fs*.28;C.powder.material.color.set(colaCol(S.st==='vat'?0:S.w));C.head.position.y=1.46-(S.st==='stamp'?.32*Math.min(1,S.p/.12)+.03*S.p:0)}
   drawCola()}
@@ -4320,9 +4327,10 @@ function updCola(dt){const S=LAB;if(S.st==='acid'||S.st==='brick'){drawCola();re
 const burgerSVG=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-13 -19 L-11 -33 Q0 -38 11 -33 L13 -19"/><path d="M-23 -18 L23 -18"/><path d="M-21 -1 Q-20 -16 0 -16 Q20 -16 21 -1 Z"/><rect x="-14" y="-11" width="11" height="6" rx="2" fill="${c}"/><rect x="3" y="-11" width="11" height="6" rx="2" fill="${c}"/><path d="M-23 5 Q-17 0 -11 5 T1 5 T13 5 T23 5"/><path d="M-21 10 L21 10 Q21 20 13 20 L-13 20 Q-21 20 -21 10 Z"/></g>`;
 function drawCola(){const S=LAB,st=S.st,tx=(x,y,t,f='#cfd6dc',z=13,w=400,a='middle')=>`<text x="${x}" y="${y}" fill="${f}" font-size="${z}" font-weight="${w}" text-anchor="${a}">${t}</text>`;let h='',msg='';
   const key=(x,y,k,t,c,on)=>`<rect x="${x}" y="${y}" width="140" height="30" rx="8" fill="${on?c:'#1d2126'}" stroke="${c}" stroke-width="1.5"/>`+tx(x+70,y+20,`${k} · ${t}`,on?'#111':c,13,700);
-  $('#labTitle').textContent='Cocaina-Cola · '+({acid:'pick your acid',vat:'1 · Mixing vat',filter:'2 · Filter column',stamp:'3 · Hydraulic stamp',brick:'1 kg brick'})[st];
+  $('#labTitle').textContent='Cocaina-Cola · '+(LAB.gr?GRADES[LAB.gr].n+' · ':'')+({grade:'which ingredients?',acid:'pick your acid',vat:'1 · Mixing vat',filter:'2 · Filter column',stamp:'3 · Hydraulic stamp',brick:'1 kg brick'})[st];
   $('#labQ').innerHTML=`Quality <b>${st==='brick'?S.Q:colaQ()}%</b>${S.cap<100?` <i>max ${S.cap}%</i>`:''}`;
-  if(st==='acid'){const g=ING(),card=(x,k,n,a,b,have,c)=>`<rect x="${x}" y="34" width="184" height="138" rx="12" fill="${have?'#1d2a36':'#1a1c20'}" stroke="${have?c:'#3a3f48'}" stroke-width="2" opacity="${have?1:.5}"/><g opacity="${have?1:.5}">${tx(x+92,76,k,'#ffd27a',34,800)+tx(x+92,104,n,'#f2f2f2',17,700)+tx(x+92,128,a,'#aab4bd',12)+tx(x+92,145,b,'#aab4bd',12)+tx(x+92,163,`you have ${have}`,c,12,700)}</g>`;
+  if(st==='grade'){h=gradeCards('cola');msg='Press <kbd>1</kbd> to <kbd>4</kbd> to choose your ingredients'}
+  else if(st==='acid'){const g=ING(),card=(x,k,n,a,b,have,c)=>`<rect x="${x}" y="34" width="184" height="138" rx="12" fill="${have?'#1d2a36':'#1a1c20'}" stroke="${have?c:'#3a3f48'}" stroke-width="2" opacity="${have?1:.5}"/><g opacity="${have?1:.5}">${tx(x+92,76,k,'#ffd27a',34,800)+tx(x+92,104,n,'#f2f2f2',17,700)+tx(x+92,128,a,'#aab4bd',12)+tx(x+92,145,b,'#aab4bd',12)+tx(x+92,163,`you have ${have}`,c,12,700)}</g>`;
     h=card(16,'1','S-Acid','foams up steadily','easier to control',g.sacid,'#7fd4ff')+card(220,'2','Nitro-Acid','cheap, but it foams','faster and more often',g.nacid,'#ff8a6a')+tx(210,198,`Also uses 1 Coca Leaf Bundle, 1 Baking Soda and 1 A-Wash`,'#cfd6dc',13);
     if(S.msg)h+=tx(210,224,S.msg,'#ff8a6a',13,700);msg='Press <kbd>1</kbd> or <kbd>2</kbd> to choose the acid'}
   else if(st==='vat'){const Y=f=>208-f*144,fy=Y(S.Fs),go=S.step>=3&&S.stepT<=0,hi=go&&S.F>.8,lo=go&&S.F<STALL+.06;
@@ -4371,7 +4379,7 @@ function drawCola(){const S=LAB,st=S.st,tx=(x,y,t,f='#cfd6dc',z=13,w=400,a='midd
   else{const Q=S.Q,g=Q>=90?['Glossy','#7dff8f']:Q>=70?['Solid','#c5e05a']:Q>=50?['Yellowish','#e0b13a']:['Grimy','#e05a4a'],face=mixHex('#cdb677','#ffffff',clamp(Q/90,0,1));
     h=`<polygon points="34,78 64,52 204,52 174,78" fill="${mixHex(face,'#ffffff',.5)}"/><polygon points="174,78 204,52 204,146 174,174" fill="${mixHex(face,'#000000',.28)}"/><rect x="34" y="78" width="140" height="96" fill="${face}"/><rect x="42" y="86" width="124" height="80" rx="5" fill="none" stroke="#b9b29c" stroke-width="2"/>${burgerSVG(104,132,1.05,'#a8402f')}`;
     if(Q>=90)h+=`<polygon points="46,90 78,90 58,162 46,162" fill="#ffffff" opacity=".7"/>`;if(S.nb<10)for(let i=0;i<9;i++)h+=`<circle cx="${30+i*18}" cy="${180+(i*7)%9}" r="${3+i%4}" fill="${face}"/>`;
-    h+=tx(306,84,`${Q}%`,g[1],46,800)+tx(306,106,`${g[0]} brick`,'#e8e8e8',15,700)+tx(306,128,`Vat +${S.sc1} · Filter ${S.sc2>=0?'+':''}${S.sc2} · Stamp +${S.sc3}`,'#aab4bd',11)+tx(306,143,[S.cap<100&&`overflow · max ${S.cap}%`,S.nb===8?'crumbly · 20% less':S.nb===7?'cracked · 30% less':''].filter(Boolean).join(' · '),'#ffb07a',11)+tx(306,166,`$${S.pay.toLocaleString()}`,'#7dff8f',22,800);
+    h+=tx(306,84,`${Q}%`,g[1],46,800)+tx(306,106,`${g[0]} brick`,'#e8e8e8',15,700)+tx(306,128,`Vat +${S.sc1} · Filter ${S.sc2>=0?'+':''}${S.sc2} · Stamp +${S.sc3}`,'#aab4bd',11)+tx(306,143,[S.cap<100&&`overflow · max ${S.cap}%`,S.nb===8?'crumbly · 20% less':S.nb===7?'cracked · 30% less':''].filter(Boolean).join(' · '),'#ffb07a',11)+tx(306,166,`$${S.pay.toLocaleString()}`,'#7dff8f',22,800)+(S.gr?tx(306,184,`${GRADES[S.gr].n} ingredients ×${GRADES[S.gr].m}`,GRADES[S.gr].c,12,700):'');
     h+=`<rect x="14" y="196" width="190" height="34" rx="8" fill="#1d2a36" stroke="#ff5a5a" stroke-width="1.5"/>${tx(109,218,'1 · Keep the brick (Two-co)','#f2f2f2',12,700)}<rect x="216" y="196" width="190" height="34" rx="8" fill="#1d2a36" stroke="#7dff8f" stroke-width="1.5"/>${tx(311,218,`2 · Split into ${S.nb} baggies`,'#f2f2f2',12,700)}`;
     msg='<kbd>1</kbd> sell it whole to Two-co · <kbd>2</kbd> sell baggies to the hooded buyers for full street price'}
   if(S.pause>0&&S.msg)h+=`<rect x="12" y="96" width="396" height="44" rx="8" fill="rgba(10,12,16,.93)"/>`+tx(210,123,S.msg,'#ffd27a',13.5,700);
@@ -4380,7 +4388,7 @@ function drawCola(){const S=LAB,st=S.st,tx=(x,y,t,f='#cfd6dc',z=13,w=400,a='midd
    A ribbon laid down behind the crawler, section by section. One map holds how much blood there is (R) and how thick it
    lies (G): a smear with ragged edges, brush-like streaks along the drag, dry patches, holes, darker rims and drops at the
    sides. Each section's cover (aTr.x) eats into that map, so where the blood runs thin the smear breaks up into streaks.
-   aTr.y is when it was laid: it stays red and only loses some of its wet shine. */
+   It is one solid red: the streaks and holes are gaps in it, never darker patches. */
 const trailTex=(()=>{const W=224,H=896,D=new Uint8Array(W*H*4);
   const lat=(nx,ny)=>{const a=new Float32Array(nx*ny);for(let i=0;i<a.length;i++)a[i]=Math.random();   /* smooth noise that repeats along the trail */
     return(u,v)=>{const x=u*(nx-1.001),y=v*ny,x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),r0=(y0%ny)*nx,r1=((y0+1)%ny)*nx,p=a[r0+x0]+(a[r0+x0+1]-a[r0+x0])*sx,q=a[r1+x0]+(a[r1+x0+1]-a[r1+x0])*sx;return p+(q-p)*sy}};
@@ -4397,17 +4405,15 @@ const trailTex=(()=>{const W=224,H=896,D=new Uint8Array(W*H*4);
   for(let k=0;k<95;k++){const s=Math.random()<.5?-1:1,cx=(.5+s*rand(.29,.47))*W,cy=Math.random()*H,r=rand(1,k<14?5.5:3),ry=r*rand(1,1.9);
     for(let y=-9;y<=9;y++)for(let x=-6;x<=6;x++){const q=Math.hypot(x/r,y/ry);if(q>1.25)continue;const xi=Math.round(cx+x),yi=(Math.round(cy+y)+H)%H;if(xi<0||xi>=W)continue;const o=(yi*W+xi)*4,a=clamp((1.25-q)/.35,0,1)*255;if(a>D[o]){D[o]=a;D[o+1]=150}}}
   const t=new THREE.DataTexture(D,W,H,THREE.RGBAFormat);t.wrapS=THREE.ClampToEdgeWrapping;t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t})();
-const TRU={uTr:{value:trailTex},uTt:{value:0}},trailMat=std({color:0xffffff,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-13,roughness:.2,metalness:0,envMapIntensity:.45});
+const TRU={uTr:{value:trailTex},uTt:{value:0}},trailMat=std({color:0xffffff,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-13,roughness:.9,metalness:0,envMapIntensity:0});
 trailMat.onBeforeCompile=s=>{Object.assign(s.uniforms,TRU);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aTr;varying vec2 vTu;varying vec2 vTa;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTu=uv;vTa=aTr;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-uniform sampler2D uTr;uniform float uTt;varying vec2 vTu;varying vec2 vTa;float trT,trD,trF;
-vec3 trBump(vec3 p,vec3 n,vec2 h,float f){vec3 a=normalize(dFdx(p)),b=normalize(dFdy(p)),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1)*f;return normalize(abs(d)*n-sign(d)*(h.x*r1+h.y*r2));}`)
-  .replace('#include <map_fragment>',`vec2 trP=fwidth(vTu)*vec2(224.,896.);trF=1./(1.+pow(max(trP.x,trP.y)*.55,2.));vec4 trS=texture2D(uTr,vTu);trT=trS.g;trD=.55*smoothstep(8.,70.,uTt-vTa.y);
-float trA=mix(smoothstep(-.02,.5,trS.r-.7*(1.-vTa.x)),smoothstep(.03,.2,trS.r-(1.-vTa.x)),trF);if(trA<.012)discard;
-diffuseColor=vec4(mix(vec3(.27,.0034,.0034),vec3(.15,.002,.002),smoothstep(.2,.9,trT)),trA*mix(.9,.985,smoothstep(.1,.6,trT)));`)
-  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.55,mix(mix(.5,.23,smoothstep(.2,.7,trT)),.75,trD),.35+.65*trF);')
-  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec2 tx=dFdx(vTu),ty=dFdy(vTu);normal=trBump(-vViewPosition,normal,vec2(texture2D(uTr,vTu+tx).g-trT,texture2D(uTr,vTu+ty).g-trT)*.8*trF*(1.-.6*trD),faceDirection);}').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.1;')};
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>${BLOOD_GL}uniform sampler2D uTr;varying vec2 vTu;varying vec2 vTa;float trF;`)
+  .replace('#include <map_fragment>',`vec2 trP=fwidth(vTu)*vec2(224.,896.);trF=1./(1.+pow(max(trP.x,trP.y)*.55,2.));vec4 trS=texture2D(uTr,vTu);
+float trA=mix(smoothstep(-.02,.4,trS.r-.7*(1.-vTa.x)),smoothstep(.03,.16,trS.r-(1.-vTa.x)),trF);if(trA<.012)discard;
+diffuseColor=vec4(BLOODK,trA);`)
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=BLOODE;')
+  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=0.;')};
 const TRAILS=[],TR_S=190,TR_STEP=.09;let trailId=0;
 function trailMake(){const g=new THREE.BufferGeometry(),n=TR_S*2,nr=new Float32Array(n*3),ix=[];for(let i=0;i<n;i++)nr[i*3+1]=1;for(let k=0;k<TR_S-1;k++){const a=k*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}
   for(const[k,s]of[['position',3],['uv',2],['aTr',2]])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(n*s),s).setUsage(THREE.DynamicDrawUsage));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setIndex(ix);g.boundingSphere=new THREE.Sphere(new V3(),1);
@@ -4438,16 +4444,16 @@ function starTokens(was,s){let k=0;for(let q=was+1;q<=s;q++)k+=tokensFor(q);cons
 /* ---------- criminal profiles: what the last 12 people you dealt with say about you ----------
    Each person is one deed: f = shot in the feet and left alive, h = hurt some other way, n = killed because you had to
    (they were shooting at you, or the job was to kill them), k = killed for nothing, and j = a job done without a needless kill.
-   Psycho: 5+ needless kills. Hardened: more than 1 in 6 needless, or 9+ kills of any kind. Heavenly: feet only. Otherwise Professional. */
+   Psycho: 9+ needless kills out of the 12. Hardened: 5 to 8. Heavenly: feet only. Otherwise Professional. */
 const PROF={
   heavenly:{n:'Heavenly',c:'#9fe6ff',d:'You only shoot people in the feet',svg:`<path d="M13 40 Q-3 30 3 17 Q12 20 17 31 M51 40 Q67 30 61 17 Q52 20 47 31" fill="#fff" stroke="#b9d6e6" stroke-width="1.5"/><circle cx="32" cy="37" r="21" fill="#ffe07a" stroke="#c9962a" stroke-width="2"/><ellipse cx="32" cy="9" rx="14" ry="4.5" fill="none" stroke="#ffd23c" stroke-width="3.5"/><path d="M19 34 Q24 28 29 34 M35 34 Q40 28 45 34" fill="none" stroke="#3a2a10" stroke-width="3" stroke-linecap="round"/><ellipse cx="18.5" cy="41" rx="4" ry="2.6" fill="#ff9d8a" opacity=".75"/><ellipse cx="45.5" cy="41" rx="4" ry="2.6" fill="#ff9d8a" opacity=".75"/><path d="M22 43 Q32 54 42 43" fill="none" stroke="#3a2a10" stroke-width="3" stroke-linecap="round"/>`},
-  pro:{n:'Professional',c:'#cfd6dc',d:'You kill fewer people than you have to',svg:`<path d="M14 64 Q16 53 26 52 L32 58 L38 52 Q48 53 50 64 Z" fill="#23272e"/><path d="M26 51 L32 58 L38 51 Z" fill="#fff"/><path d="M30 56 L34 56 L35.5 64 L28.5 64 Z" fill="#c0262e"/><circle cx="32" cy="30" r="22" fill="#ffd24a" stroke="#b98a1e" stroke-width="2"/><path d="M10 23 L54 23" stroke="#111" stroke-width="3"/><path d="M14 23 L30 23 Q30 35 22 35 Q14 35 14 23 Z M34 23 L50 23 Q50 35 42 35 Q34 35 34 23 Z" fill="#14161a"/><path d="M17 26 L22 26 M37 26 L42 26" stroke="#7f8b97" stroke-width="2" stroke-linecap="round"/><path d="M24 43 Q34 46 42 39" fill="none" stroke="#3a2a10" stroke-width="3" stroke-linecap="round"/>`},
+  pro:{n:'Professional',c:'#cfd6dc',d:'You only kill when you need to',svg:`<path d="M14 64 Q16 53 26 52 L32 58 L38 52 Q48 53 50 64 Z" fill="#23272e"/><path d="M26 51 L32 58 L38 51 Z" fill="#fff"/><path d="M30 56 L34 56 L35.5 64 L28.5 64 Z" fill="#c0262e"/><circle cx="32" cy="30" r="22" fill="#ffd24a" stroke="#b98a1e" stroke-width="2"/><path d="M10 23 L54 23" stroke="#111" stroke-width="3"/><path d="M14 23 L30 23 Q30 35 22 35 Q14 35 14 23 Z M34 23 L50 23 Q50 35 42 35 Q34 35 34 23 Z" fill="#14161a"/><path d="M17 26 L22 26 M37 26 L42 26" stroke="#7f8b97" stroke-width="2" stroke-linecap="round"/><path d="M24 43 Q34 46 42 39" fill="none" stroke="#3a2a10" stroke-width="3" stroke-linecap="round"/>`},
   hard:{n:'Hardened',c:'#ffa14a',d:'You kill people right off the bat',svg:`<circle cx="32" cy="33" r="24" fill="#f0913c" stroke="#9a4f14" stroke-width="2"/><path d="M9.5 25 Q32 8 54.5 25 L52 17 Q32 1 12 17 Z" fill="#2b3038"/><path d="M14 25 L28 31 M50 25 L36 31" stroke="#2a1608" stroke-width="4.5" stroke-linecap="round"/><circle cx="23" cy="34" r="3.2" fill="#2a1608"/><circle cx="41" cy="34" r="3.2" fill="#2a1608"/><path d="M46 20 L42 45 M40.5 28 L46.5 30 M39.5 37 L45.5 39" stroke="#b8402a" stroke-width="2.2" stroke-linecap="round"/><path d="M21 49 Q32 42 43 49" fill="none" stroke="#2a1608" stroke-width="3.5" stroke-linecap="round"/><g fill="#7a3d10"><circle cx="17" cy="46" r="1"/><circle cx="22" cy="53" r="1"/><circle cx="28" cy="54" r="1"/><circle cx="35" cy="55" r="1"/><circle cx="42" cy="53" r="1"/><circle cx="47" cy="47" r="1"/></g>`},
   psycho:{n:'Psycho',c:'#ff4d4d',d:'You kill people willy-nilly',svg:`<defs><linearGradient id="pmA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfdff"/><stop offset=".22" stop-color="#b4bec7"/><stop offset=".42" stop-color="#eef3f6"/><stop offset=".55" stop-color="#7f8b96"/><stop offset=".78" stop-color="#c3ccd4"/><stop offset="1" stop-color="#4d5760"/></linearGradient><linearGradient id="pmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b656e"/><stop offset=".5" stop-color="#f4f8fa"/><stop offset="1" stop-color="#2f373e"/></linearGradient><radialGradient id="pmC" cx=".36" cy=".26" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".28" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#10161b" stop-opacity="0"/><stop offset="1" stop-color="#10161b" stop-opacity=".6"/></radialGradient><linearGradient id="pmD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#0c0f12"/><stop offset="1" stop-color="#39434b"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#pmB)" stroke="#1d2328" stroke-width="1.5"/><circle cx="32" cy="32" r="25.5" fill="url(#pmA)" stroke="#59646d" stroke-width="1"/><g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".7"><path d="M9 27 Q32 21 55 27 M8 34 Q32 29 56 34 M10 41 Q32 37 54 41 M14 48 Q32 45 50 48"/></g><circle cx="32" cy="32" r="25.5" fill="url(#pmC)"/><path d="M13 14 Q22 6 34 6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><g><ellipse cx="23" cy="27.6" rx="4.9" ry="8.2" fill="#f2f6f8"/><ellipse cx="41" cy="27.6" rx="4.9" ry="8.2" fill="#f2f6f8"/><ellipse cx="23" cy="26.6" rx="4.7" ry="8" fill="url(#pmD)"/><ellipse cx="41" cy="26.6" rx="4.7" ry="8" fill="url(#pmD)"/></g><path d="M38 11.5 L47.5 18.5" stroke="#3b454d" stroke-width="1" stroke-linecap="round"/><path d="M37.6 12.4 L47 19.3" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".8"/>`}};
 let faceN=0;const profFace=(k,z)=>{const n=++faceN;return`<svg viewBox="-2 -2 68 68" width="${z}" height="${z}" aria-hidden="true">${PROF[k].svg.replace(/pm([A-D])/g,'pm$1_'+n)}</svg>`};   /* each copy gets its own gradient names */
 const DEED_N=12,DRANK={f:0,h:1,n:2,k:3},deeds=[...String(SV.deeds||'')].filter(c=>'fhnkj'.includes(c)).slice(-DEED_N).map(t=>({t})),PR={cold:0,now:'',t:0,el:$('#prof')};
-function profOf(){const L=deeds.length;if(!L)return'';const c=k=>deeds.filter(d=>d.t===k).length,k=c('k'),n=c('n');
-  return k>=5?'psycho':k/L>1/6||n+k>=9?'hard':!k&&!n&&!c('h')&&c('f')?'heavenly':'pro'}
+function profOf(){if(!deeds.length)return'';const c=k=>deeds.filter(d=>d.t===k).length,k=c('k'),n=c('n');
+  return k>=9?'psycho':k>=5?'hard':!k&&!n&&!c('h')&&c('f')?'heavenly':'pro'}
 /* who: the person (one deed each: a wound that turns into a death moves up), or null for a job */
 function deed(who,t){if(CREATIVE||mapName!=='city')return;const e=who&&who.dl;if(e&&DRANK[t]<=DRANK[e.t])return;if(t==='k')PR.cold++;
   if(e){e.t=t;const i=deeds.indexOf(e);if(i>=0)deeds.splice(i,1);deeds.push(e)}else{const d={t};deeds.push(d);if(who)who.dl=d}
@@ -4460,8 +4466,111 @@ function profShow(pop){const k=profOf(),el=PR.el;if(k===PR.now)return;PR.now=k;i
 function updProf(dt){const on=running&&mapName==='city'&&PR.now&&!CREATIVE;PR.el.style.opacity=on?1:0;if(PR.t>0&&(PR.t-=dt)<=0)PR.el.classList.remove('new')}
 /* the inventory page: your profile, all four faces, and the last 12 deeds */
 function profHTML(){const k=profOf(),N={f:['feet','#9fe6ff'],h:['hurt','#ffd27a'],n:['needed','#cfd6dc'],k:['needless','#ff4d4d'],j:['clean job','#7dff8f']};
-  return`<div class="isec"><h3>Criminal profile${k?` · <span style="color:${PROF[k].c}">${PROF[k].n}</span>`:''}</h3><div class="igrid">${Object.entries(PROF).map(([q,P])=>`<div class="iitem pf${q===k?' on':''}" style="--pc:${P.c}">${profFace(q,52)}<b>${P.n}</b><span>${{heavenly:'Only shoot people in the feet. Nobody dies of it.',pro:'Kill fewer people than you have to: do jobs clean, spare people, only drop those shooting at you.',hard:'Kill people right off the bat, before you have to.',psycho:'Five or more needless kills in your last 12 people.'}[q]}</span></div>`).join('')}</div>
-    <div class="deeds">${deeds.length?'Your last '+(deeds.length===1?'one':deeds.length)+': '+deeds.map(d=>`<em style="background:${N[d.t][1]}" title="${N[d.t][0]}"></em>`).join('')+Object.values(N).map(([n,c])=>`<span><em style="background:${c}"></em>${n}</span>`).join(''):'Nobody yet. The first person you shoot decides it.'}</div></div>`}
+  return`<div class="isec"><h3>Criminal profile${k?` · <span style="color:${PROF[k].c}">${PROF[k].n}</span>`:''}</h3><div class="igrid">${Object.entries(PROF).map(([q,P])=>`<div class="iitem pf${q===k?' on':''}" style="--pc:${P.c}">${profFace(q,52)}<b>${P.n}</b><span>${{heavenly:'Only shoot people in the feet. Nobody dies of it.',pro:'Keep it to 4 needless kills or fewer. Killing people who attack you never counts against you.',hard:'5 to 8 needless kills in your last 12 people.',psycho:'9 or more needless kills in your last 12 people.'}[q]}</span></div>`).join('')}</div>
+    <div class="deeds">${deeds.length?'Your last '+(deeds.length===1?'one':deeds.length)+': '+deeds.map(d=>`<em style="background:${N[d.t][1]}" title="${N[d.t][0]}"></em>`).join('')+Object.values(N).map(([n,c])=>`<span><em style="background:${c}"></em>${n}</span>`).join(''):'Nobody yet.'}</div></div>`}
+/* ---------- better ingredients: Premium, Pure and Legendary kits multiply what a batch or brick sells for ----------
+   A product's quality number carries its grade in the thousandths (95.002 = 95 %, grade 2), so every list, price and save
+   keeps working: qOf gives the percentage, grOf the grade. Kits come out of the strongholds below, one kit = one batch. */
+const GRADES=[{n:'Street',m:1,c:'#aab4bd'},{n:'Premium',m:1.5,c:'#5ab8ff'},{n:'Pure',m:2,c:'#c98bff'},{n:'Legendary',m:3,c:'#ffc83a'}];
+const grOf=q=>Math.round((q%1)*1000)||0,qOf=q=>Math.floor(q+1e-6),withG=(q,g)=>q+(g||0)/1000,byPay=(x,y)=>methPrice(y)-methPrice(x);
+const qName=q=>`${qOf(q)}%${grOf(q)?' '+GRADES[grOf(q)].n:''}`,RECN={meth:'Crystal Math',cola:'Cocaina-Cola'};
+const PREM=()=>{const p=SV.prem||(SV.prem={});for(const k of['meth','cola'])p[k]=[0,1,2,3].map(i=>(p[k]&&p[k][i])||0);return p};
+const kitN=(rec,g)=>g?PREM()[rec][g]:rec==='meth'?Math.min(ING().tabs,ING().phos,ING().amx):colaKits(),kitAny=rec=>[1,2,3].some(g=>PREM()[rec][g]>0);
+/* the first screen at either line once you own better ingredients: which ones do you want to use? */
+function gradeCards(rec){const t=(x,y,s,f,z,w=400)=>`<text x="${x}" y="${y}" fill="${f}" font-size="${z}" font-weight="${w}" text-anchor="middle">${s}</text>`;
+  return GRADES.map((G,g)=>{const n=kitN(rec,g),x=10+g*101,on=n>0;return`<g opacity="${on?1:.42}"><rect x="${x}" y="30" width="97" height="152" rx="10" fill="${on?'#1d2a36':'#1a1c20'}" stroke="${on?G.c:'#3a3f48'}" stroke-width="2"/>${t(x+48,66,g+1,'#ffd27a',30,800)+t(x+48,92,G.n,G.c,14,700)+t(x+48,124,'×'+G.m,'#f2f2f2',25,800)+t(x+48,141,'income','#aab4bd',11)+t(x+48,168,n?`you have ${n}`:g?'rob a stronghold':'buy at Pico',on?'#7dff8f':'#aab4bd',11,700)}</g>`}).join('')+(LAB.msg?t(210,212,LAB.msg,'#ff8a6a',13,700):'')}
+function labGrade(g){if(!LAB.on||LAB.st!=='grade')return;const rec=LAB.kind==='cola'?'cola':'meth';if(kitN(rec,g)<1){LAB.msg=g?`No ${GRADES[g].n} kits · rob a stronghold (Tab → Strongholds)`:'No street ingredients · buy them at Pico Chem Supply';click(500,.2,.05);drawLab();return}
+  LAB.gr=g;LAB.msg='';click(1600,.2,.05);if(rec==='meth')LAB.st='size';else if(!g)LAB.st='acid';else{PREM().cola[g]--;save();LAB.nitro=false;LAB.st='vat';LAB.t=0}drawLab()}
+
+/* ---------- strongholds: five gangs guard the good ingredients. Get in, crack the crate at the back, get out alive ---------- */
+const INGN={meth:['',['Lab-Grade Cold-Tabs','Cherry Red-Phos','Polished Amalgam-X'],['Pharma Cold-Tabs','Ruby Red-Phos','Liquid Amalgam-X'],['Kingpin Cold-Tabs','Black-Label Red-Phos','Solid-Gold Amalgam-X']],
+  cola:['',['Highland Coca Leaves','Clear S-Acid','Fine Baking Soda','Double A-Wash'],['Mountain Coca Leaves','Crystal S-Acid','Silk Baking Soda','Triple A-Wash'],['Golden Coca Leaves','Royal S-Acid','Diamond Baking Soda','Platinum A-Wash']]};
+const STRONG=[
+  {id:'pill',n:'The Pill Mill',rec:['meth'],g:1,kits:3,guards:4,hp:70,cash:1500,tok:2,pins:3,cool:480,area:[240,430],d:340,brick:0x2f3f4d},
+  {id:'casa',n:'Casa Coca',rec:['cola'],g:1,kits:3,guards:5,hp:70,cash:1500,tok:2,pins:3,cool:480,area:[240,430],d:470,brick:0x5a2f28},
+  {id:'cobalt',n:'Cobalt Works',rec:['meth'],g:2,kits:3,guards:7,hp:120,cash:4000,tok:3,pins:4,cool:600,area:[480,780],d:560,brick:0x27324f},
+  {id:'snow',n:'The Snow Palace',rec:['cola'],g:2,kits:3,guards:8,hp:120,cash:4000,tok:3,pins:4,cool:600,area:[480,780],d:680,brick:0x7d838c},
+  {id:'king',n:'The Kingpin\'s Vault',rec:['meth','cola'],g:3,kits:2,guards:10,hp:160,cash:15000,tok:6,pins:5,cool:900,area:[800,1300],d:640,brick:0x3a1a1c,boss:'EL JEFE'}];
+const RAID={S:null,st:'',c0:0,track:''},shRec=S=>(SV.sh||{})[S.id]||{t:0,n:0},shLeft=S=>Math.max(0,S.cool-(Date.now()-shRec(S).t)/1000),shDone=()=>STRONG.filter(S=>S.id!=='king'&&shRec(S).n>0).length,shOpen=S=>S.id!=='king'||shDone()>=4;
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`,raidOK=()=>mapName==='city'&&!CREATIVE&&!(MODE==='story'&&SM.gen);
+const shLoot=S=>`${S.kits} ${GRADES[S.g].n} kits for ${S.rec.map(r=>RECN[r]).join(' and ')}`;
+function placeStrongs(){const used=[];for(const S of STRONG){let best=null,bd=1e9;
+    for(const D of DOORS){if(D.casino||D.story||D.twoco||D.strong||!(D.kind==='store'||D.kind==='shop'||D.kind==='office')||D.b.h<4.4)continue;const a=D.b.w*D.b.d;if(a<S.area[0]||a>S.area[1])continue;const d=Math.hypot(D.pos.x-4,D.pos.z-432);
+      if([GAR.door,HOME.door,CASINO.D&&CASINO.D.pos,TW.D&&TW.D.pos].some(p=>p&&Math.hypot(D.pos.x-p.x,D.pos.z-p.z)<110)||SHOPS.some(s=>Math.hypot(s.pos.x-D.pos.x,s.pos.z-D.pos.z)<60)||BANKS.some(k=>Math.hypot(k.C.x-D.pos.x,k.C.z-D.pos.z)<70)||used.some(p=>Math.hypot(p.x-D.pos.x,p.z-D.pos.z)<190))continue;
+      const sc=Math.abs(d-S.d);if(sc<bd){bd=sc;best=D}}
+    if(!best)continue;used.push(best.pos);const D=S.D=best,N=D.F.N,G=GRADES[S.g],c=new THREE.Color(G.c);D.strong=S;D.name=S.n;D.locked=false;D.custom=(ib,R)=>genStrong(ib,R,S);D.onOpen=()=>raidEnter(S);
+    {const b=D.b,im=cityBld[0];b.col=S.brick;b.vt=5;im.setColorAt(D.bi,new THREE.Color(b.col));im.instanceColor.needsUpdate=true;im.geometry.attributes.aFac.setX(D.bi,5);im.geometry.attributes.aFac.needsUpdate=true}
+    const s=mesh(new THREE.PlaneGeometry(5.6,1.4),new THREE.MeshBasicMaterial({map:signTex(S.n.toUpperCase(),G.c),toneMapped:false}));s.position.copy(D.pos).addScaledVector(N,.12).setY(3.5);s.rotation.y=Math.atan2(N.x,N.z);cityG.add(s);
+    const beam=mesh(new THREE.CylinderGeometry(1.3,1.3,90,16,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));beam.position.copy(D.pos).addScaledVector(N,2).setY(45);cityG.add(beam);S.beam=beam;
+    const el=document.createElement('div');el.className='hud shoptag';el.style.color=el.style.borderColor=G.c;document.body.append(el);S.el=el}}
+/* inside: rows of cover to fight through, the crate on a lit platform at the back wall */
+function genStrong(ib,R,S){const{hu,hv,t,du}=ib,u0=-hu+t,u1=hu-t,v0=-hv+t,v1=hv-t,N=ib.D.F.N,face=Math.atan2(N.x,N.z),king=S.g===3,cola=!king&&S.rec[0]==='cola',G=new THREE.Color(GRADES[S.g].c).getHex();
+  ib.floor(imat(king?0x6a4028:cola?0xb0aaa2:0x7b858e,1.1,king?.3:.85));ib.ceiling(imat(0x3a3d42,.8,.9));ib.lining(imat(king?0x8a2a32:cola?0xc2a79a:0x6f8799,1.3,.85));
+  for(let u=u0+2.4;u<u1-1;u+=5)for(let v=v0+2.4;v<v1-1;v+=5){ib.box(u-.75,u+.75,v-.1,v+.1,ib.ceil-.14,ib.ceil-.05,glowM(king?0xffd9a0:cola?0xfff0dc:0xbfe4ff))}
+  const wood=imat(0x9a7444,.9,.85),wood2=imat(0x86623a,.9,.85),steel=imat(0x8c949c,.25,.35,.7),drum=imat(0x2a70d8,.9,.5),blue=imat(0x8fd4ff,1.6,.2),white=imat(0xf4f4f0,.5,.7),red=imat(0xb3261e,.35,.6),gold=imat(0xffc83a,.7,.25,.9),marble=imat(0xd9d2c6,.3,.3);
+  /* the stash */
+  const cv=v0+1.35;ib.box(-1.7,1.7,v0,v0+2.3,.1,.2,imat(king?0x6a4a1c:0x2b2f35,.3,.5),true);ib.box(-.75,.75,cv-.45,cv+.4,.2,.95,king?gold:wood2,true);for(const s of[-1,1]){ib.box(s*.6-.05,s*.6+.05,cv-.47,cv+.42,.2,.97,steel);ib.box(s*1.5-.06,s*1.5+.06,v0+.05,v0+.17,.2,2.5,glowM(G))}
+  ib.box(-.75,.75,cv+.4,cv+.43,.55,.62,glowM(G));ib.box(-1.5,1.5,v0+.05,v0+.1,2.44,2.5,glowM(G));
+  /* cover */
+  const blocks=[],put=(u,v)=>{const k=R();blocks.push([u,v]);
+    if(king&&k<.35){ib.cyl(u,v,.42,.1,ib.ceil,marble,18);ib.solid(u-.42,u+.42,v-.42,v+.42,0,ib.ceil)}
+    else if(king&&k<.6){ib.box(u-.6,u+.6,v-.45,v+.45,.1,.85,wood2,true);for(let j=0;j<3;j++)for(let i=0;i<4-j;i++)ib.box(u-.42+i*.22+j*.11,u-.24+i*.22+j*.11,v-.2,v+.2,.85+j*.1,.94+j*.1,gold)}
+    else if(cola&&k<.5){ib.box(u-.6,u+.6,v-.45,v+.45,.1,.24,wood,false);ib.box(u-.55,u+.55,v-.42,v+.42,.24,1.2,white,true);for(const y of[.5,.82])ib.box(u-.56,u+.56,v-.43,v+.43,y,y+.06,red)}
+    else if(!cola&&!king&&k<.4){for(const q of[-.34,.34]){ib.cyl(u+q,v,.31,.1,1.05,drum);ib.cyl(u+q,v,.325,.5,.55,steel)}ib.solid(u-.66,u+.66,v-.33,v+.33,0,1.05)}
+    else if(!cola&&!king&&k<.68){ib.box(u-.7,u+.7,v-.42,v+.42,.9,.98,steel,true);ib.box(u-.66,u+.66,v-.38,v+.38,.1,.9,imat(0x2b3036,.2,.7),true);for(let j=0;j<9;j++){const a=u-.55+R()*1.05,c=v-.3+R()*.54;ib.box(a,a+.07,c,c+.06,.98,1.03,blue)}}
+    else{ib.box(u-.55,u+.55,v-.5,v+.5,.1,1.05,wood,true);if(R()<.5)ib.box(u-.42,u+.42,v-.4,v+.4,1.05,1.75,wood2,true)}};
+  for(let v=v1-3.4,r=0;v>v0+3.9;v-=2.8,r++)for(let u=u0+1.15+(r%2)*1.3;u<u1-.8;u+=2.65)if(Math.abs(u-du)>1.15&&R()<.68)put(u,v);
+  /* cash lying about */
+  const cs=blocks.slice().sort(()=>R()-.5).slice(0,2+S.g);for(const[u,v]of cs)addLoot(ib,ib.w(clamp(u+.95,u0+.4,u1-.4),v,.1),'cash',Math.round(rand(120,320)*S.g/10)*10,'stack of cash');
+  /* the guards: spread out behind the cover, two by the crate */
+  const ok=(u,v)=>u>u0+.5&&u<u1-.5&&v>v0+.6&&v<v1-1&&Math.hypot(u-du,v-v1)>4.6&&!blocks.some(b=>Math.abs(b[0]-u)<1.02&&Math.abs(b[1]-v)<.85),P=[[-1.95,v0+1.5],[1.95,v0+1.5]],cand=[];
+  for(const b of blocks)cand.push([b[0],b[1]-1.05]);for(let k=0;k<80;k++)cand.push([lerp(u0+.7,u1-.7,R()),lerp(v0+2.8,v1-4,R())]);
+  for(const gap of[2.6,1.9,1.2])for(const c of cand){if(P.length>=S.guards)break;if(ok(...c)&&!P.some(p=>Math.hypot(p[0]-c[0],p[1]-c[1])<gap))P.push(c)}
+  P.slice(0,S.guards).forEach((p,i)=>ib.people.push({role:'thug',pos:ib.w(p[0],p[1],.1),yaw:face+(i<2?0:(R()-.5)*2.4),hp:S.hp,hold:i<2,look:{shirt:king?0xc79a2a:cola?0xd23a30:0x3a86dc,skin:SKIN[R()*SKIN.length|0],hair:0x15110e,legs:0x2a2d33}}));
+  if(S.boss)ib.people.push({role:'thug',pos:ib.w(0,v0+3,.1),yaw:face,hp:S.hp*2.6,name:S.boss,nameCol:'#ffc83a',boss:true,look:{shirt:0xf2efe6,skin:0xb07a52,hair:0x111111,legs:0xf2efe6}});
+  ib.acts.push({pos:ib.w(0,cv+1.15),r:1.7,get label(){return crateLabel(S)},act:()=>crateAct(S)})}
+function crateLabel(S){if(RAID.S===S&&RAID.st==='out')return'Empty · now get out of here';const l=shLeft(S);if(l>0)return`Empty · new stock in ${mmss(l)}`;if(!raidOK())return CREATIVE?'Locked · strongholds are closed in Creative':'Locked · finish the chapter first';
+  return`Press<kbd>E</kbd>to crack the crate · ${shLoot(S)} · ×${GRADES[S.g].m} income`}
+const raidWake=S=>{const r=S.D.open;if(r)for(const p of r.people)if(p.state!=='dead'){p.alert=true;p.hold=false}};
+function crateAct(S){if(RAID.S===S&&RAID.st==='out'||shLeft(S)>0||!raidOK())return;startLock(S.pins,2.2+.2*S.g,ok=>{if(ok){RAID.S=S;RAID.st='out';noiseAt(pl.p,30);raidWake(S);starSound();clunk(.5);toast(`${shLoot(S)}`,'In the bag · get out alive to keep them')}
+    else if(ok===false){toast('The lock jammed','They heard that · try again');noiseAt(pl.p,30);raidWake(S)}})}
+function raidEnter(S){if(RAID.S===S||shLeft(S)>0||!raidOK()||!shOpen(S))return;RAID.S=S;RAID.st='in';RAID.c0=PR.cold;if(RAID.track===S.id)RAID.track='';showTitle(S.n,`${GRADES[S.g].n} ingredients · ${S.rec.map(r=>RECN[r]).join(' + ')}`,2.8)}
+function raidEnd(ok,msg){const S=RAID.S;RAID.S=null;RAID.st='';setObj(null);setObjBar(null);if(!ok){if(msg)toast(...msg);return}
+  const first=shDone()<4,P=PREM();for(const r of S.rec)P[r][S.g]+=S.kits;(SV.sh=SV.sh||{})[S.id]={t:Date.now(),n:shRec(S).n+1};SV.cash+=S.cash;cleanJob(RAID.c0);save();chaChing();toast(`${S.n} · robbed`,`+${shLoot(S)} · +$${S.cash.toLocaleString()} · +${S.tok} Battle-Tokens`);addTokens(S.tok);
+  hbSay(S.g===3?'Legendary. I have waited my whole life to cook with this.':S.g===2?'Pure. PURE! Do you know what this sells for? Double.':'Now we are talking. Cook with that and everything sells for half as much again.',6);
+  if(first&&shDone()>=4&&S.id!=='king')setTimeout(()=>{const K=STRONG[4];toast(`${K.n} is open`,`Legendary ingredients · ×${GRADES[3].m} income`);starSound()},5200)}
+function updRaid(){updStrongTags();const S=RAID.S;if(!S||!running)return;if(!raidOK()){raidEnd(false);return}
+  if(pl.downT>0){raidEnd(false,RAID.st==='out'?['Raid failed','They took the ingredients back']:['Raid failed','Come back with more firepower']);return}
+  const D=S.D,d=Math.hypot(pl.p.x-D.pos.x,pl.p.z-D.pos.z),left=D.open?D.open.people.filter(p=>p.state!=='dead').length:0,c=GRADES[S.g].c;
+  if(RAID.st==='in'){if(d>60){raidEnd(false,['You left the stronghold','The crate is still full']);return}setObj(S.n,`Crack the crate at the back · ${left?`${left} guard${left===1?'':'s'} left`:'all clear'}`,c);setObjBar(null)}
+  else{if(!insideB(D)&&d>32){raidEnd(true);return}setObj(S.n,insideB(D)?'Get out with the ingredients':`Get away · ${Math.ceil(32-d)} m to go`,c);setObjBar(insideB(D)?0:d/32)}}
+/* tags on screen: the one you track, the two nearest with stock, and any you stand near */
+function updStrongTags(){const show=mapName==='city'&&running&&!panelOpen,L=STRONG.filter(S=>S.D).map(S=>({S,d:Math.hypot(pl.p.x-S.D.pos.x,pl.p.z-S.D.pos.z)})),near=L.filter(o=>SV.hb===2&&shOpen(o.S)&&shLeft(o.S)<=0).sort((a,b)=>a.d-b.d).slice(0,2);
+  for(const{S,d}of L){const el=S.el,on=show&&d>12&&(RAID.track===S.id||d<140||near.some(o=>o.S===S)&&d<900);if(!on){el.style.opacity=0;continue}
+    _tp.set(S.D.pos.x,5,S.D.pos.z).project(cam);if(_tp.z>1){el.style.opacity=0;continue}const x=clamp((_tp.x*.5+.5)*innerWidth,70,innerWidth-70),y=clamp((-_tp.y*.5+.5)*innerHeight,60,innerHeight-90),l=shLeft(S);
+    el.style.opacity=RAID.track===S.id?1:.85;el.style.transform=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-50%)`;el.textContent=`${RAID.track===S.id?'▶ ':''}${S.n} · ${!shOpen(S)?`locked ${shDone()}/4`:l>0?`new stock in ${mmss(l)}`:`${GRADES[S.g].n} ×${GRADES[S.g].m}`} · ${d.toFixed(0)} m`}}
+/* the Strongholds page in the inventory */
+function drawStrong(){const P=PREM(),B=$('#invBody');
+  B.innerHTML=`<div class="pl" style="margin:10px 0 4px">Five gangs keep the good ingredients locked up. Fight or sneak in, crack the crate at the back and get out alive. Cook with their kits and everything you make sells for more.</div>
+    <div class="isec"><h3>Your kits</h3><div class="igrid">${['meth','cola'].flatMap(r=>[1,2,3].filter(g=>P[r][g]).map(g=>`<div class="iitem"><b style="color:${GRADES[g].c}">${GRADES[g].n} ×${P[r][g]}</b><span>${RECN[r]} · sells for ×${GRADES[g].m}<br>${INGN[r][g].join(', ')}</span></div>`)).join('')||'<div class="iitem"><b>None yet</b><span>Rob a stronghold below</span></div>'}</div></div>
+    <div class="isec"><h3>Strongholds</h3>${STRONG.filter(S=>S.D).map(S=>{const G=GRADES[S.g],l=shLeft(S),o=shOpen(S),d=Math.hypot(pl.p.x-S.D.pos.x,pl.p.z-S.D.pos.z);return`<div class="srow"><i class="kit" style="color:${G.c}">▣</i><div class="si"><b style="color:${G.c}">${S.n}</b><span>${shLoot(S)} · ×${G.m} income · ${S.guards+(S.boss?1:0)} guards · ${d.toFixed(0)} m away${shRec(S).n?` · robbed ${shRec(S).n}×`:''}</span></div><button data-sh="${S.id}" ${o?'':'disabled'}>${!o?`Rob the others first · ${shDone()}/4`:RAID.track===S.id?'Tracking':l>0?`Stock in ${mmss(l)}`:'Track'}</button></div>`}).join('')}</div>`;
+  B.querySelectorAll('button[data-sh]').forEach(b=>b.addEventListener('click',()=>{RAID.track=RAID.track===b.dataset.sh?'':b.dataset.sh;click(1700,.15,.05);drawStrong()}))}
+
+/* ---------- headshots that kill: the head bursts ---------- */
+const CHK=[new THREE.BoxGeometry(.085,.06,.075),new THREE.BoxGeometry(.055,.055,.055),new THREE.BoxGeometry(.11,.035,.085)],CHM=new Map(),chMat=c=>{if(!CHM.has(c))CHM.set(c,std({color:c,roughness:.6}));return CHM.get(c)};
+function headBurst(at,d,skin,hair){
+  for(let i=0;i<50;i++)emit({p:at.clone().add(rv(.09)),v:d.clone().multiplyScalar(rand(.3,6)).add(rv(3.6)).add(new V3(0,rand(.8,3.8),0)),life:rand(.45,1),s0:rand(.05,.13),s1:.03,c0:0xc40a0a,c1:0x8e0505,a:.97,g:11,drag:.4,bounce:1,fi:.01});
+  for(let i=0;i<14;i++)emit({p:at.clone().add(rv(.07)),v:d.clone().multiplyScalar(rand(.3,2.4)).add(rv(1)),life:rand(.25,.6),s0:.16,s1:rand(.6,1.05),c0:0xc81212,c1:0x8a0808,a:.62,drag:3.5,fi:.02});
+  for(const c of[skin,skin,skin,hair,hair,0xb30a0a,0xb30a0a,0xb30a0a,0xe9e1cf,0xe9e1cf]){const m=mesh(CHK[Math.random()*3|0],chMat(c));m.scale.setScalar(rand(.7,1.25));addLoose(m,at.clone().add(rv(.08)),d.clone().multiplyScalar(rand(1,5.5)).add(rv(2.8)).add(new V3(0,rand(1.5,4.6),0)),rv(18),{gib:true,r:.03})}
+  for(let i=0;i<5;i++){const q=at.clone().addScaledVector(d,rand(.3,2.4)).add(new V3(rand(-.7,.7),0,rand(-.7,.7)));q.y=groundAt(q.x,q.z,at.y,.2);bloodDecal(q,rand(.25,.6),UP)}
+  const h=raycast(at.clone().addScaledVector(d,.2),d,4.5,{noThin:true,noCars:true});if(h)bloodDecalDir(h.p,rand(1.3,1.9),h.n,d);
+  if(AC){const t=AC.currentTime,v=1/(1+cam.position.distanceTo(at)*.06);nz(t,.16,{type:'lowpass',f:1500,f2:300,v:.5*v});nz(t+.03,.3,{type:'bandpass',f:700,f2:250,v:.28*v});tone(t,{f:190,f2:48,d:.16,v:.2*v})}}
+/* someone in the crowd: the head's place is taken by a red stump */
+function pedHeadOff(n,d){if(n.state!=='dead'||!n.rd||n.miss&&n.miss.head)return;const i=n.idx,P=n.rd.p;NP.head.getColorAt(i,_bc);const skin=_bc.getHex();NP.hair.getColorAt(i,_bc);const hair=_bc.getHex();
+  (n.miss=n.miss||{}).head=2;n.hc=skin;NP.head.setColorAt(i,_bc.setHex(0xb30a0a));NP.head.instanceColor.needsUpdate=true;n.rd.drawn=0;headBurst(new V3(P[12],P[13]+.18,P[14]),d,skin,hair)}
+/* guards, owners, buyers: their own models */
+function bodyHeadOff(o,d){if(o.headOff)return;o.headOff=true;let skin=0xd9a47a,hair=0x1a1410;for(const c of o.body.children){if(!c.isMesh||c.position.y<1.56||Math.abs(c.position.x)>.2)continue;const k=c.material.color.getHex();if(c.position.y<1.72&&Math.abs(c.position.z)<.02)skin=k;else if(c.position.y>1.8)hair=k;c.visible=false}
+  const s=mesh(new THREE.BoxGeometry(.15,.07,.15),chMat(0xb30a0a));s.position.set(0,1.55,0);o.body.add(s);headBurst(o.pos.clone().add(new V3(0,1.7,0)),d,skin,hair)}
 /* ---------- HUD ---------- */
 const hud={an:$('#an'),am:$('#am'),aw:$('#aw'),icon:$('#aicon'),spd:$('#spd'),hgt:$('#hgt'),toast:$('#toast'),xh:$('#xh'),scope:$('#scope'),flash:$('#flash'),vign:$('#vign'),rl:$('#reload'),hint:$('#hint'),prompt:$('#prompt'),rts:$('#rts'),ammo:$('#ammo'),car:$('#carhud'),mph:$('#mph'),cname:$('#cname')};
 let toastT=0,flashA=0,vignA=0;
@@ -4527,7 +4636,7 @@ addEventListener('keydown',e=>{
   if(!running){if(panelOpen){if(e.code==='Escape'||e.code==='KeyB'&&panelOpen==='bp'||e.code==='KeyE'&&panelOpen==='shop'||e.code==='KeyG'&&panelOpen==='creative'||e.code==='KeyJ'&&panelOpen==='story'||e.code==='KeyE'&&panelOpen==='tw'||e.code==='Tab'&&panelOpen==='inv')closePanel();return}if(e.code==='Escape'&&noLock&&menuHidden())pause();return}
   if(e.code==='KeyI'){const t=performance.now();IT.push(t);while(IT.length&&t-IT[0]>800)IT.shift();if(IT.length>=3){IT.length=0;pl.god=!pl.god;if(pl.god)pl.hp=pl.maxHp;toast(pl.god?'Invincible':'Invincibility off',pl.god?'Nothing can hurt or arrest you · I I I to turn it off':'');starSound()}}
   if(pl.downT>0){if(e.code==='Escape'&&noLock)pause();return}
-  if(LAB.on){if(LAB.st==='size'&&(e.code==='Digit1'||e.code==='Digit3'||e.code==='Numpad1'||e.code==='Numpad3')){labSize(e.code.endsWith('3')?3:1);return}
+  if(LAB.on){if(LAB.st==='grade'){const k=/^(Digit|Numpad)([1-4])$/.exec(e.code);if(k){labGrade(+k[2]-1);return}}if(LAB.st==='size'&&(e.code==='Digit1'||e.code==='Digit3'||e.code==='Numpad1'||e.code==='Numpad3')){labSize(e.code.endsWith('3')?3:1);return}
     if(LAB.kind==='cola'){const k=/^(Digit|Numpad)([12])$/.exec(e.code);if(k&&LAB.st==='acid'){colaAcid(k[2]==='2');return}if(k&&LAB.st==='brick'){colaKeep(k[2]==='2');return}if(e.code==='KeyS'){colaAlt(true);return}}
     if(e.code==='Space')labPress(true);else if(e.code==='KeyE')labEnd(null);else if(e.code==='Escape'&&noLock)pause();return}
   if(LP.on){if(e.code==='Space'||e.code==='KeyE')lockTry();return}
@@ -4821,7 +4930,7 @@ function updateWorld(dt){SM.pr='';updNet(dt);if(pl.immune>0)pl.immune=Math.max(0
     if(h||r.t>7||r.p.y<-200){if(r.snd){try{r.snd.s.stop()}catch(e){}}scene.remove(r.m);rockets.splice(i,1);
       if(h&&h.car)damageCar(h.car,200);if(h&&h.heli)damageHeli(h.heli,200);if(h&&h.tank)damageTank(h.tank,r.enemy?(h.tank===pl.tank?180:0):250);explode(h?h.p.clone().addScaledVector(h.n,.15):r.p,{n:h?h.n:UP,enemy:r.enemy})}}
   for(const c of cars)updCar(c,dt);carPairs();
-  if(mapName==='city'){updSignals();updPolice(dt);updNPCs(dt);updLoot(dt);updHelis(dt);updTanks(dt);updQuests(dt);updStory(dt);updKits(dt);updHB(dt);updLab(dt);updBuyers(dt);updInteract(dt);updLock(dt);updP2(dt);if(running)updParked();updPalms()}updHook(dt);updMarkers(dt);updSub(dt);
+  if(mapName==='city'){updSignals();updPolice(dt);updNPCs(dt);updLoot(dt);updHelis(dt);updTanks(dt);updQuests(dt);updStory(dt);updRaid();updKits(dt);updHB(dt);updLab(dt);updBuyers(dt);updInteract(dt);updLock(dt);updP2(dt);if(running)updParked();updPalms()}updHook(dt);updMarkers(dt);updSub(dt);
   for(let i=loose.length-1;i>=0;i--){const L=loose[i];L.t+=dt;if(L.rest){if(L.t>40){scene.remove(L.o);loose.splice(i,1)}continue}
     L.v.y-=20*dt;L.o.position.addScaledVector(L.v,dt);L.o.rotation.x+=L.av.x*dt;L.o.rotation.y+=L.av.y*dt;L.o.rotation.z+=L.av.z*dt;
     const p=L.o.position,gy=groundAt(p.x,p.z,p.y+.3,0);if(p.y<gy+L.r&&p.y>gy-1.5){p.y=gy+L.r;if(Math.abs(L.v.y)>.8){L.heavy?clunk(.15/(1+cam.position.distanceTo(p)*.3)):ping(cam.position.distanceTo(p))}L.v.y*=-.32;L.v.x*=.55;L.v.z*=.55;L.av.multiplyScalar(.5);
@@ -4882,7 +4991,7 @@ function tick(now){
 /* ---------- start ---------- */
 play.textContent='Building the city…';
 setTimeout(()=>{
-  buildMountains();buildCity(worlds.city);initPolice();placeShops();shellInit();buildDoors();placeCasino();placeTwoco();gfxApply();placeHeli(60,420,true);tankDepotInit();hbInit();moreCars(30);bpApply();applyWrap();
+  buildMountains();buildCity(worlds.city);initPolice();placeShops();shellInit();buildDoors();placeCasino();placeTwoco();placeStrongs();gfxApply();placeHeli(60,420,true);tankDepotInit();hbInit();moreCars(30);bpApply();applyWrap();
   W[cur].model.visible=true;hudWeapon();applyMap('city');
   renderer.compile(scene,cam);renderer.compile(vmScene,vmCam);renderer.compile(bgScene,bgCam);
   requestAnimationFrame(frame);
@@ -4890,7 +4999,7 @@ setTimeout(()=>{
   if(!RT_OK)$('#note').textContent='Ray tracing is unavailable with this version of the 3D engine.';
 },30);
 profShow(false);
-window.__bp={TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
+window.__bp={STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
 }
 </script>
 </body>
