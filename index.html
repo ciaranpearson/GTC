@@ -172,8 +172,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#11151b;color:var(--in
 #lab{position:fixed;left:50%;bottom:15%;transform:translateX(-50%);width:min(560px,94vw);background:rgba(12,14,18,.92);border:1px solid #3a3f48;border-radius:12px;padding:10px 14px;display:none;z-index:20;color:#e8e8e8}
 #lab.on{display:block}#labHead{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:4px}#labHead b{color:#ffb347}#labQ b{color:#7fd4ff;font-size:17px}#labQ i{color:#e0b13a;font-style:normal;font-size:12px;margin-left:6px}#labSvg{width:100%;display:block}#labMsg{font-size:13px;color:#cfd6dc;margin-top:4px;text-align:center}#labMsg kbd{background:#2a2f38;border-radius:4px;padding:1px 5px;margin:0 2px}
 #lock.on{display:block}#lockSvg{width:100%;display:block}#lockMsg{font-size:13px;color:#cfd6dc;margin-top:4px}#lockMsg kbd{background:#2a2f38;border-radius:4px;padding:1px 5px;margin:0 2px}
-.hand{display:flex;gap:8px;align-items:center;min-height:92px}.card{width:58px;height:84px;border-radius:7px;background:#fbfaf6;color:#151515;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.45);font-family:Georgia,serif}
-.card b{font-size:24px;line-height:1}.card i{font-style:normal;font-size:22px}.card.red{color:#c0262e}.card.back{background:repeating-linear-gradient(45deg,#7a1c2c 0 6px,#5a1420 6px 12px);border:3px solid #fbfaf6}
+.hand{display:flex;gap:8px;align-items:center;min-height:92px}.pcard{width:58px;height:84px;border-radius:7px;background:#fbfaf6;color:#151515;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.45);font-family:Georgia,serif}
+.pcard b{font-size:24px;line-height:1}.pcard i{font-style:normal;font-size:22px}.pcard.red{color:#c0262e}.pcard.back{background:repeating-linear-gradient(45deg,#7a1c2c 0 6px,#5a1420 6px 12px);border:3px solid #fbfaf6}
 .hand .tot{margin-left:10px;font-size:20px;font-weight:700;color:#ffd27a}.bjrow{display:flex;align-items:center;gap:12px;margin:6px 0}.bjl{width:56px;color:#9aa1ab;font-size:13px}
 .bjmsg{min-height:24px;margin:8px 0;font-weight:600;color:#ffd27a}.bjctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.bets{display:flex;gap:6px}.bets button.on{outline:2px solid #ffd27a}
 .reels{display:flex;gap:10px;justify-content:center;margin:12px 0}.reel{width:92px;height:110px;border-radius:10px;background:#101318;border:2px solid #3a3f48;display:flex;align-items:center;justify-content:center;font-size:54px;color:#ff4fd8;font-weight:800}
@@ -244,7 +244,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#11151b;color:var(--in
 #wc span{display:block;font-size:12px;opacity:.75;margin-top:4px}
 #menu{position:fixed;inset:0;display:flex;align-items:center;background:linear-gradient(90deg,rgba(14,10,22,.9) 0,rgba(14,10,22,.66) 44%,rgba(14,10,22,0) 76%);overflow:auto}
 #menu.off{display:none}
-.card{width:min(470px,100%);padding:clamp(20px,5vw,56px)}
+.card{box-sizing:border-box;width:min(470px,100%);margin:auto 0;padding:clamp(20px,5vw,56px)}
 h1{font-size:clamp(40px,7vw,64px);line-height:1;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
 h1 span{color:var(--acc)}
 .card p{margin:0 0 20px;font-size:16px;opacity:.9;max-width:38ch}
@@ -3479,7 +3479,7 @@ function bjStand(nat){if(BJ.st!=='play')return;if(!BJ.rig)while(bjTotal(BJ.dh)<1
 function bjEnd(mult,msg){BJ.st='done';const win=Math.round(BJ.bet*mult);if(win){SV.cash+=win;save()}if(mult>1)chaChing();
   BJ.msg=msg+(mult>1?` +$${(win-BJ.bet).toLocaleString()}`:mult===0?` −$${BJ.bet.toLocaleString()}`:'');BJ.hands++;drawBJ();if(BJ.onHand)BJ.onHand(BJ.hands,mult)}
 const SUIT=['♠','♥','♦','♣'],RANK=r=>r===1?'A':r===11?'J':r===12?'Q':r===13?'K':''+r;
-const cardH=(c,hide)=>hide?'<div class="card back"></div>':`<div class="card${c.s===1||c.s===2?' red':''}"><b>${RANK(c.r)}</b><i>${SUIT[c.s]}</i></div>`;
+const cardH=(c,hide)=>hide?'<div class="pcard back"></div>':`<div class="pcard${c.s===1||c.s===2?' red':''}"><b>${RANK(c.r)}</b><i>${SUIT[c.s]}</i></div>`;
 function drawBJ(){$('#bjDealer').textContent=BJ.dealer;const hide=BJ.st==='play';
   $('#bjD').innerHTML=BJ.dh.map((c,i)=>cardH(c,hide&&i===1)).join('')+(BJ.dh.length?`<span class="tot">${hide?bjV(BJ.dh[0]):bjTotal(BJ.dh)}</span>`:'');
   $('#bjP').innerHTML=BJ.ph.map(c=>cardH(c)).join('')+(BJ.ph.length?`<span class="tot">${bjTotal(BJ.ph)}</span>`:'');
@@ -3547,7 +3547,7 @@ function netJoin(){if(!netReady()){netSay(netWhy());return}
     setTimeout(()=>{if(NET.peer===peer&&!NET.on)netSay(`Couldn't reach room ${code}. Check the code; the host must keep the game open.`)},9000)});
   peer.on('error',e=>netSay(e.type==='peer-unavailable'?`No room called ${code} right now.`:netErr(e)))}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='18b';
+const BUILD='18c';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
