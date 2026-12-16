@@ -353,7 +353,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="maps row">Mode <button class="modeb on" data-mode="free">Free roam</button><button class="modeb" data-mode="story">Story</button><button class="modeb" data-mode="creative">Creative</button></div>
     <div class="maps row">Map <button class="mapb on" data-map="city">City</button><button class="mapb" data-map="plate">Empty baseplate</button></div>
     <div class="maps row">Graphics <button class="gfxb" id="gTrees">Trees: on</button><button class="gfxb" id="gBump">Mountain detail: fine</button></div>
-    <div class="maps row net">Online <input id="netName" placeholder="Your name" maxlength="16" autocomplete="off"><button class="gfxb" id="netHostB">Host a game</button><input id="netJoinCode" placeholder="Room code" maxlength="5" autocomplete="off"><button class="gfxb" id="netJoinB">Join</button><button class="gfxb" id="netLeaveB">Leave</button><span id="netCode"></span></div>
+    <div class="maps row net">Online <input id="netName" placeholder="Your name" maxlength="16" autocomplete="off"><button class="gfxb" id="netHostB">Host a game</button><input id="netJoinCode" placeholder="Room code" maxlength="5" autocomplete="off"><button class="gfxb" id="netJoinB">Join</button><button class="gfxb" id="netLeaveB">Leave</button><button class="gfxb" id="gChat">Chat: on</button><span id="netCode"></span></div>
     <div class="maps row net"><span id="netStatus">Play with friends: one of you hosts and gets a room code, the others join with it. Stars are shared by everyone.</span> <span id="netVer" style="opacity:.55"></span></div>
     <div class="keys">
       <kbd>Mouse</kbd><span>Look</span>
@@ -1124,7 +1124,7 @@ function ridged(x,y){let s=0,a=.5,f=1;for(let i=0;i<6;i++){const n=1-Math.abs(vn
 let mountains=null;
 const MTNB={value:1};
 /* graphics switches on the start screen, remembered in this browser: palm trees, and the mountains' fine bump detail */
-const GFX={trees:true,bump:true};try{Object.assign(GFX,JSON.parse(localStorage.getItem('bp-gfx')||'{}'))}catch(e){}
+const GFX={trees:true,bump:true,chat:true};try{Object.assign(GFX,JSON.parse(localStorage.getItem('bp-gfx')||'{}'))}catch(e){}
 /* the mountains north of the city: a finer grid than before (densest in the middle and at the front, where you look),
    an extra layer of crags, and per-pixel detail in the shader: small ridges and gullies bumped into the lighting,
    rock bands, scrub on the gentle lower slopes, and snow that keeps off the steep faces. */
@@ -1489,7 +1489,7 @@ function pedNext(n){let c=[];for(const[a,b]of STEPS){const i=n.i+a,j=n.j+b;if(i=
     n.wx=rx+sx*clamp(Math.abs(n.pos.x-rx)+rand(-.3,.8),11,12.6);n.wz=rz+sz*clamp(Math.abs(n.pos.z-rz)+rand(-.3,.8),11,12.6)}
   else if(Math.random()<.025){n.state='idle';n.t=rand(2,7);n.face=null}
   else n.state='walk'}
-function pedPlace(n,cx,cz,init){const fh=Math.hypot(camF.x,camF.z)||1;pedFreePool(n);n.hp=100;if(n.col0||n.miss||n.maim)pedRestore(n);n.tr=n.dl=null;n.limp=n.feet=n.up=n.hs=false;
+function pedPlace(n,cx,cz,init){const fh=Math.hypot(camF.x,camF.z)||1;pedFreePool(n);n.hp=100;n.tk=null;n.talk=0;if(n.col0||n.miss||n.maim)pedRestore(n);n.tr=n.dl=null;n.limp=n.feet=n.up=n.hs=false;
   for(let k=0;k<14;k++){const i=fix(cx+(Math.random()*2-1)*PED_R),j=fiz(cz+(Math.random()*2-1)*PED_R),o=STEPS[Math.floor(Math.random()*4)],i2=i+o[0],j2=j+o[1];
     if(edgeBlocked(i,j,i2,j2))continue;
     const x0=cvx(i)-o[1]*n.lane,z0=cvz(j)+o[0]*n.lane,x1=cvx(i2)-o[1]*n.lane,z1=cvz(j2)+o[0]*n.lane,f=Math.random(),x=x0+(x1-x0)*f,z=z0+(z1-z0)*f;
@@ -1633,7 +1633,7 @@ function updNPCs(dt){if(!NP.torso)return;pedFrame++;TRU.uTt.value=gameT;
       if(d>.05){const stp=Math.min(d,.9*dt);n.pos.x+=dx/d*stp;n.pos.z+=dz/d*stp;n.mv=.9;n.ph+=dt*4.7;n.yaw=dampA(n.yaw,Math.atan2(dx,dz),8,dt)}
       else{n.mv=0;n.ph=damp(n.ph,Math.round(n.ph/PI)*PI,8,dt);n.yaw=dampA(n.yaw,n.face,4,dt)}
       if(crossOK(n.pi,n.pj,n.i,n.j)){n.state='walk';n.face=null}}
-    else if(st==='idle'||st==='stand'){n.mv=0;n.ph=damp(n.ph,Math.round(n.ph/PI)*PI,8,dt);if(st==='idle'){n.t-=dt;if(n.t<=0)n.state='walk'}else n.yaw+=Math.sin(gameT*.4+n.lane*20)*.3*dt}
+    else if(st==='idle'||st==='stand'){if(n.talk>gameT)n.yaw=dampA(n.yaw,Math.atan2(pl.p.x-n.pos.x,pl.p.z-n.pos.z),6,dt);n.mv=0;n.ph=damp(n.ph,Math.round(n.ph/PI)*PI,8,dt);if(st==='idle'){n.t-=dt;if(n.t<=0)n.state='walk'}else if(!(n.talk>gameT))n.yaw+=Math.sin(gameT*.4+n.lane*20)*.3*dt}
     else if(st==='crawl'){n.bleedT-=dt;
       if(n.up){n.lieK-=dt*1.1;n.mv=0;if(n.lieK<=0){n.lieK=0;n.up=false;n.limp=true;n.drip=0;n.state='flee';n.t=rand(7,12);const l=Math.hypot(n.pos.x-pl.p.x,n.pos.z-pl.p.z)||1;n.fx=(n.pos.x-pl.p.x)/l*10;n.fz=(n.pos.z-pl.p.z)/l*10}continue}
       n.lieK=Math.min(1,n.lieK+dt*2.2);
@@ -3625,7 +3625,7 @@ function netHost(){if(!netReady()){netSay(netWhy());return}
   netStop();NET.name=netName();const code=netCode();netSay('Creating a room…');const peer=new Peer(NETPRE+code,{debug:0});NET.peer=peer;
   peer.on('open',id=>{NET.on=true;NET.host=true;NET.code=code;NET.me=id;netSay(`Hosting room ${code}. Friends press Join and type ${code}.`);$('#netCode').textContent=code;netOnline()});
   peer.on('connection',conn=>{conn.on('open',()=>{NET.conns.push(conn);conn.send({t:'hello',id:NET.me,n:NET.name});for(const r of NET.rp.values())conn.send({t:'hello',id:r.id,n:r.n});conn.send({t:'want',h:WANT.heat})});
-    conn.on('data',d=>netRecv(d,conn));const gone=()=>{const i=NET.conns.indexOf(conn);if(i>=0)NET.conns.splice(i,1);if(conn.pid){const r=NET.rp.get(conn.pid);if(r){toast(`${r.n} left`,'');remRemote(r);NET.rp.delete(conn.pid)}netSend({t:'bye',id:conn.pid})}};conn.on('close',gone);conn.on('error',gone)});
+    conn.on('data',d=>netRecv(d,conn));const gone=()=>{const i=NET.conns.indexOf(conn);if(i>=0)NET.conns.splice(i,1);if(conn.pid){const r=NET.rp.get(conn.pid);if(r){toast(`${r.n} left`,'');chatLine('',`${r.n} left the room`,'',true);remRemote(r);NET.rp.delete(conn.pid)}netSend({t:'bye',id:conn.pid})}};conn.on('close',gone);conn.on('error',gone)});
   peer.on('error',e=>{if(e.type==='unavailable-id'){netSay('That code was taken, trying another…');setTimeout(netHost,400)}else netSay(netErr(e))});
   peer.on('disconnected',()=>{if(NET.peer===peer)try{peer.reconnect()}catch(e){}})}
 function netJoin(){if(!netReady()){netSay(netWhy());return}
@@ -3637,7 +3637,7 @@ function netJoin(){if(!netReady()){netSay(netWhy());return}
     setTimeout(()=>{if(NET.peer===peer&&!NET.on)netSay(`Couldn't reach room ${code}. Check the code; the host must keep the game open.`)},9000)});
   peer.on('error',e=>netSay(e.type==='peer-unavailable'?`No room called ${code} right now.`:netErr(e)))}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='27';
+const BUILD='28';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -3646,7 +3646,7 @@ const netErr=e=>{const t=e.type,c=window.__csp||[];if(c.length)return netWhy();
   if(t==='browser-incompatible')return'This browser can\'t do online play (no WebRTC). Use Chrome or Edge.';
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return`Can't reach the online server (0.peerjs.com) from here (${t}). The network or the app showing the game blocks it: try Chrome or Edge, or another network.`;
   return'Online error: '+t+(e.message?' · '+String(e.message).slice(0,80):'')};
-function netOnline(){if(MODE!=='free')setMode('free');if(mapName!=='city')applyMap('city');$('#netHud').classList.add('on');toast('You\'re online',`Room ${NET.code} · stars are shared by everyone`);netHud()}
+function netOnline(){if(MODE!=='free')setMode('free');if(mapName!=='city')applyMap('city');$('#netHud').classList.add('on');toast('You\'re online',`Room ${NET.code} · stars are shared by everyone`);chatLine('','You\'re in the room. Press Enter to chat with everyone in it.','',true);netHud()}
 function netHud(){const names=[NET.name+' (you)',...[...NET.rp.values()].map(r=>r.n)];$('#netHud').innerHTML=`<b>Room ${NET.code}</b>${NET.host?' · you host':''}<br>${names.map(n=>n.replace(/[&<>]/g,'')).join('<br>')}`}
 /* other players */
 const RCOL=[0x2f7fd9,0xd9472f,0x2fae5a,0xd9a32f,0x8a3fd9,0x2fbfbf,0xd93f8a,0xe0e0e0];
@@ -3659,9 +3659,10 @@ function addRemote(id,n){if(NET.rp.has(id)||id===NET.me)return NET.rp.get(id);co
   const r={id,n,g,body,gun,shield:shd,tag,bubble,rope,el,ph:0,spd:0,tp:new V3(),ty:0,s:null,car:null,carKey:'',heli:null,heliKey:'',seen:false};NET.rp.set(id,r);netHud();return r}
 function remRemote(r){cityG.remove(r.g);if(r.tank)cityG.remove(r.tank.g);if(r.rope)cityG.remove(r.rope);if(r.car)cityG.remove(r.car);if(r.heli)cityG.remove(r.heli.g);r.el.remove()}
 function netRecv(d,conn){if(!d||typeof d!=='object')return;
+  if(d.t==='chat'){if(NET.host){if(!conn||!conn.pid)return;d={t:'chat',id:conn.pid,m:String(d.m??'').slice(0,160)};netSend(d,conn)}chatRecv(d);return}
   if(NET.host&&d.t!=='hello'&&d.t!=='crime'&&d.t!=='clear')netSend(d,conn);   /* the host passes everything on */
-  if(d.t==='hello'){if(NET.host&&conn&&!conn.pid){conn.pid=d.id;netSend({t:'hello',id:d.id,n:d.n},conn)}if(!NET.rp.has(d.id)&&d.id!==NET.me){addRemote(d.id,String(d.n||'Player').slice(0,16));toast(`${String(d.n||'Player').slice(0,16)} joined`,'Stars are shared')}}
-  else if(d.t==='bye'){const r=NET.rp.get(d.id);if(r){toast(`${r.n} left`,'');remRemote(r);NET.rp.delete(d.id);netHud()}}
+  if(d.t==='hello'){if(NET.host&&conn&&!conn.pid){conn.pid=d.id;netSend({t:'hello',id:d.id,n:d.n},conn)}if(!NET.rp.has(d.id)&&d.id!==NET.me){addRemote(d.id,String(d.n||'Player').slice(0,16));toast(`${String(d.n||'Player').slice(0,16)} joined`,'Press Enter to chat');chatLine('',`${String(d.n||'Player').slice(0,16)} joined the room`,'',true)}}
+  else if(d.t==='bye'){const r=NET.rp.get(d.id);if(r){toast(`${r.n} left`,'');chatLine('',`${r.n} left the room`,'',true);remRemote(r);NET.rp.delete(d.id);netHud()}}
   else if(d.t==='s'){const r=NET.rp.get(d.id)||addRemote(d.id,d.n||'Player');const now=performance.now()/1000;if(r.lp){const q=now-r.lt;if(q>.01){const v=Math.min(40,Math.hypot(d.p[0]-r.lp[0],d.p[2]-r.lp[2])/q);r.spd=r.spd==null?v:r.spd*.55+v*.45}}r.lp=d.p;r.lt=now;r.s=d;r.tp.set(d.p[0],d.p[1],d.p[2]);r.ty=d.y;if(!r.seen){r.seen=true;r.g.position.copy(r.tp)}}
   else if(d.t==='f'){const a=new V3(...d.a),b=new V3(...d.b);tracer(a,b,.012);const dd=a.distanceTo(pl.p);const w=W.find(x=>x.id===d.w)||W[0];gunSound({...w.snd,v:w.snd.v*clamp(1.4/(1+dd*.06),.03,.8)})}
   else if(d.t==='x'){if(mapName==='city')explode(new V3(...d.p),{enemy:true,remote:true})}
@@ -3724,9 +3725,9 @@ $('#netVer').textContent=`Version ${BUILD} · ${location.protocol==='file:'?'fil
 $('#netHostB').addEventListener('click',()=>{audioInit();netHost()});$('#netJoinB').addEventListener('click',()=>{audioInit();netJoin()});$('#netLeaveB').addEventListener('click',()=>{netStop();netSay('You left the room.')});
 addEventListener('beforeunload',()=>{if(NET.on)netSend({t:'bye',id:NET.me})});
 function gfxApply(){if(PALM.hi){for(const s of[...PALM.hi,...PALM.lo]){s.t.visible=s.c.visible=GFX.trees}PALM.at.set(1e9,0,0)}for(const P of PALM.list)if(P.sol)P.sol.y1=GFX.trees?P.h:-1;MTNB.value=GFX.bump?1:0;
-  const a=$('#gTrees'),b=$('#gBump');a.textContent='Trees: '+(GFX.trees?'on':'off');a.classList.toggle('on',GFX.trees);b.textContent='Mountain detail: '+(GFX.bump?'fine':'plain');b.classList.toggle('on',GFX.bump)}
+  const a=$('#gTrees'),b=$('#gBump');a.textContent='Trees: '+(GFX.trees?'on':'off');a.classList.toggle('on',GFX.trees);b.textContent='Mountain detail: '+(GFX.bump?'fine':'plain');b.classList.toggle('on',GFX.bump);const ch=$('#gChat');ch.textContent='Chat: '+(GFX.chat?'on':'off');ch.classList.toggle('on',GFX.chat)}
 const gfxSave=()=>{try{localStorage.setItem('bp-gfx',JSON.stringify(GFX))}catch(e){}};
-$('#gTrees').addEventListener('click',()=>{GFX.trees=!GFX.trees;gfxSave();gfxApply()});$('#gBump').addEventListener('click',()=>{GFX.bump=!GFX.bump;gfxSave();gfxApply()});
+$('#gChat').addEventListener('click',()=>{GFX.chat=!GFX.chat;gfxSave();gfxApply()});$('#gTrees').addEventListener('click',()=>{GFX.trees=!GFX.trees;gfxSave();gfxApply()});$('#gBump').addEventListener('click',()=>{GFX.bump=!GFX.bump;gfxSave();gfxApply()});
 /* the spawn shield: a countdown while it lasts */
 const immuneEl=$('#immune');function loseImmune(){if(pl.immune>0){pl.immune=0;toast('Protection lost','You broke the law')}}
 const IT=[];   /* times of the last I presses: three within 0.8 s toggles invincibility */
@@ -5270,6 +5271,118 @@ function updVipTags(){for(const V of VIPS){if(!V.D)continue;if(!V.el){const e=V.
     const x=clamp((_tp.x*.5+.5)*innerWidth,70,innerWidth-70),y=clamp((-_tp.y*.5+.5)*innerHeight,60,innerHeight-90);el.style.opacity=.9;el.style.transform=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-50%)`;el.textContent=own?`${V.n} · your lounge · ${d.toFixed(0)} m`:`VIP lounge · $${V.price.toLocaleString()} · ${d.toFixed(0)} m`}
   if(running&&mapName==='city'&&!CREATIVE&&!SV.vipTip&&SV.cash>=VIPDEF[0][1]&&!Object.keys(SV.vip||{}).length){SV.vipTip=1;save();toast('You can afford a VIP lounge','Follow the gold tag to its tower, then take the elevator')}}
 
+/* ---------- chat ----------
+   Enter opens a line to type in; the game keeps running. Online it goes to everyone in your room (and only them). Whoever
+   stands close in front of you in the city hears it too: they stop, turn to you and answer. Their answers are written lines
+   picked by what you said (TALK, below), with real directions to real places. Text is only ever shown as text, never as HTML. */
+const CHAT={open:false,who:null,log:[],sent:[],got:new Map(),bub:new Map(),tick:0,me:''};
+const chBox=document.createElement('div');chBox.id='chat';chBox.innerHTML='<div id="chatLog"></div><div id="chatRow"><span id="chatTo"></span><input id="chatIn" maxlength="140" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type, then Enter to send"></div>';document.body.append(chBox);
+{const st=document.createElement('style');st.textContent=`#chat{position:fixed;left:26px;bottom:104px;width:min(440px,46vw);z-index:6;font:500 14px/1.4 "Chakra Petch",sans-serif;color:#f4f1ea;pointer-events:none}
+#chatLog{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;max-height:210px;overflow:hidden}
+#chatLog div{align-self:flex-start;max-width:100%;padding:2px 8px;border-radius:5px;background:rgba(8,10,14,.5);overflow-wrap:anywhere;transition:opacity .6s;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#chatLog div.old{opacity:0}#chat.on #chatLog div{opacity:1}#chatLog b{font-weight:700;margin-right:6px}#chatLog div.sys{color:#b9c6d2;font-style:italic}
+#chatRow{display:none;align-items:center;gap:8px;margin-top:6px;background:rgba(8,10,14,.82);border:1px solid rgba(127,212,255,.55);border-radius:7px;padding:6px 10px}#chat.on #chatRow{display:flex}
+#chatTo{color:#7fd4ff;font-weight:700;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}#chatIn{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:500 15px "Chakra Petch",sans-serif;pointer-events:auto}
+.say{position:fixed;left:0;top:0;max-width:250px;padding:6px 11px;border-radius:12px;background:rgba(250,248,242,.95);color:#16181c;font:600 14px/1.3 "Chakra Petch",sans-serif;pointer-events:none;z-index:5;overflow-wrap:anywhere;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.say:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:rgba(250,248,242,.95);border-bottom:0}.say.pl{background:rgba(190,232,255,.96)}.say.pl:after{border-top-color:rgba(190,232,255,.96)}`;document.head.append(st)}
+const chLog=$('#chatLog'),chIn=$('#chatIn'),chTo=$('#chatTo');
+const chClean=s=>String(s??'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);
+function chatLine(name,text,col,sys){const d=document.createElement('div');if(sys)d.className='sys';if(name){const b=document.createElement('b');b.textContent=name;b.style.color=col||'#ffd27a';d.append(b)}d.append(document.createTextNode(text));chLog.append(d);CHAT.log.push({d,t:performance.now()});while(CHAT.log.length>40)CHAT.log.shift().d.remove()}
+/* a speech bubble over somebody's head */
+function chatBubble(key,pos,text,cls){let b=CHAT.bub.get(key);if(!b){b={el:document.createElement('div')};b.el.className='say hudsay'+(cls?' '+cls:'');document.body.append(b.el);CHAT.bub.set(key,b)}b.pos=pos;b.el.textContent=text;b.t=gameT+clamp(2.6+text.length*.055,3,9)}
+const chBlip=f=>{if(AC)tone(AC.currentTime,{f,f2:f*1.25,d:.09,type:'sine',v:.05})};
+/* ---------- opening, closing, sending ---------- */
+function chatOpen(){if(CHAT.open||!GFX.chat||!running||panelOpen||LAB.on||LP.on||BRK.on)return false;CHAT.open=true;for(const k in keys)keys[k]=false;mouseL=mouseR=false;closeWheel();chIn.value='';chBox.classList.add('on');CHAT.who=pl.downT>0?null:personNear();if(CHAT.who)holdStill(CHAT.who,40);chatLabel();chIn.focus({preventScroll:true});return true}
+function chatClose(){if(!CHAT.open)return;CHAT.open=false;chBox.classList.remove('on');chIn.blur();for(const k in keys)keys[k]=false;for(const l of CHAT.log)if(performance.now()-l.t<9000)l.d.classList.remove('old');if(CHAT.who)holdStill(CHAT.who,3)}
+function chatLabel(){const n=NET.on?NET.rp.size:0,w=CHAT.who;chTo.textContent=w&&n?`${nameOf(w)} + room`:w?`To ${nameOf(w)}`:NET.on?`Room ${NET.code}`:'Say'}
+chIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing)return;if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();const t=chIn.value;chatSend(t);chatClose()}else if(e.code==='Escape'||e.code==='Tab'){e.preventDefault();chatClose()}});
+chIn.addEventListener('keyup',e=>e.stopPropagation());chIn.addEventListener('blur',()=>setTimeout(()=>{if(CHAT.open&&document.activeElement!==chIn)chatClose()},0));
+function chatSend(raw){const m=chClean(raw);if(!m)return;const now=performance.now();CHAT.sent=CHAT.sent.filter(t=>now-t<8000);if(CHAT.sent.length>=6){chatLine('','Slow down a little: wait a few seconds before the next message.','',true);return}CHAT.sent.push(now);
+  chatLine(NET.on?NET.name:'You',m,'#7dff8f');chBlip(620);const others=NET.on&&NET.rp.size>0;if(others)netSend({t:'chat',id:NET.me,m});let w=CHAT.who;if(w&&!canHear(w))w=null;
+  if(w){const o=w.o;holdStill(w,30);const a=answer(w,m);if(a)pend.push({t:clamp(.55+a.length*.012,.6,1.7),f:()=>{if(!stillThere(w))return;chatLine(nameOf(w),a,'#ffd27a');chatBubble(o,()=>headOf(w),a);chBlip(w.k==='p2'?300:250+(o.tk.v*140));holdStill(w,7);const f=o.tk.then;o.tk.then=null;if(f)f()}})}
+  else if(!others)chatLine('',NET.on?'Nobody else is in the room yet.':mapName==='city'?'Nobody is close enough to hear you. Walk up to someone first.':'There is nobody here to talk to.','',true)}
+/* from another player */
+function chatRecv(d){if(!GFX.chat||d.id===NET.me)return;const r=NET.rp.get(d.id),m=chClean(d.m);if(!r||!m)return;const now=performance.now(),q=(CHAT.got.get(d.id)||[]).filter(t=>now-t<10000);if(q.length>=10)return;q.push(now);CHAT.got.set(d.id,q);
+  chatLine(r.n,m,'#7fd4ff');chatBubble(r,()=>{const s=r.s;return s&&(s.c||s.h||s.tk)?r.tp.clone().setY(r.tp.y+2.6):r.g.position.clone().setY(r.g.position.y+2.55)},m,'pl');chBlip(880)}
+/* ---------- who is listening ---------- */
+const TNAMES=['Alex','Sam','Jordan','Robin','Casey','Morgan','Riley','Jamie','Taylor','Quinn','Avery','Drew','Frankie','Kai','Reese','Skyler','Charlie','Dana','Jesse','Lee','Max','Noel','Pat','Remy','Sasha','Toni','Val','Wren','Ash','Blake','Cameron','Ellis','Harper','Indigo','Marlowe','Nico','Ollie','Parker','Rowan','Sage'];
+function talker(o){if(!o.tk){const i=Math.floor(Math.random()*1e6);o.tk={nm:TNAMES[i%TNAMES.length],mood:i%4,v:(i%97)/97,n:0,used:[],ask:'',then:null,you:''}}return o.tk}
+const nameOf=w=>w.k==='hb'?'Heisen-Burger':w.o.name?w.o.name.toLowerCase().replace(/(^|[\s-])\w/g,c=>c.toUpperCase()):w.o.role==='butler'?'Butler':w.o.cop?'Officer':talker(w.o).nm;
+const posOf=w=>w.o.pos,headOf=w=>{const p=posOf(w);return new V3(p.x,p.y+(w.o.state==='scared'?1.6:2.2),p.z)};
+const pedOK=n=>n.state==='walk'||n.state==='idle'||n.state==='stand'||n.state==='wait'||n.cop&&n.state!=='off'&&n.state!=='dead'&&n.state!=='cin';
+const stillThere=w=>w.k==='ped'?w.o.tk===w.tk&&w.o.state!=='off'&&w.o.state!=='dead'&&w.o.state!=='crawl':w.k==='p2'?P2.includes(w.o)&&w.o.state!=='dead':true;
+const canHear=w=>stillThere(w)&&Math.hypot(posOf(w).x-pl.p.x,posOf(w).z-pl.p.z)<10&&Math.abs(posOf(w).y-pl.p.y)<2.5;
+function personNear(){if(mapName!=='city')return null;let best=null,bs=9;const f=new V3(-Math.sin(pl.yaw),0,-Math.cos(pl.yaw)),see=(k,o,p)=>{const dx=p.x-pl.p.x,dz=p.z-pl.p.z,d=Math.hypot(dx,dz);if(d>7.5||Math.abs(p.y-pl.p.y)>2.2)return;const c=d>.4?(dx*f.x+dz*f.z)/d:1;if(c<.2&&d>2.2)return;const sc=d*(1.9-c);if(sc<bs&&losTo(pl.p,1.6,p,1.5)){bs=sc;best={k,o,tk:talker(o)}}};
+  for(const n of npcs)if(pedOK(n))see('ped',n,n.pos);for(const p of P2)if(p.state!=='dead'&&p.state!=='sleep')see('p2',p,p.pos);if(HB.g&&HB.g.visible!==false)see('hb',HB,HB.pos);return best}
+/* they stop to talk, unless they are half way over the road */
+function holdStill(w,t){if(w.k!=='ped'||w.o.cop)return;const n=w.o;if(n.state!=='walk'&&n.state!=='idle'&&n.state!=='wait'&&n.state!=='stand')return;const al=n.i===n.pi,lo=al?Math.min(n.j,n.pj):Math.min(n.i,n.pi);if(n.state==='walk'&&lo&1)return;if(n.state==='walk')n.state='idle';if(n.state==='idle')n.t=t;n.talk=gameT+t}
+const runOff=w=>{if(w.k==='ped'&&!w.o.cop){const n=w.o,dx=n.pos.x-pl.p.x,dz=n.pos.z-pl.p.z,d=Math.hypot(dx,dz)||1;n.state='flee';n.t=rand(4,7);n.rejoin=0;n.face=null;n.talk=0;n.fx=dx/d*10;n.fz=dz/d*10}else if(w.k==='p2'&&w.o.role!=='thug'&&w.o.state==='idle'&&w.o.role!=='friend')alarmP2(w.o,'They\'re calling the police!')};
+/* ---------- what they say ---------- */
+const WINDS=['north','north-east','east','south-east','south','south-west','west','north-west'];
+function whereIs(label,p){if(!p)return`${label}? Couldn't tell you, sorry.`;const dx=p.x-pl.p.x,dz=p.z-pl.p.z,d=Math.hypot(dx,dz);if(d<28)return`${label}? You're practically standing in front of it.`;const w=WINDS[Math.round(((Math.atan2(dx,-dz)+TAU)%TAU)/(TAU/8))%8],ax=Math.abs(p.x-rdNear(RX,p.x)),az=Math.abs(p.z-rdNear(RZ,p.z)),s=ax<az?streetName(p.x,true):streetName(p.z,false);
+  const t=((Math.atan2(-dx,-dz)-pl.yaw)%TAU+TAU*1.5)%TAU-PI,turn=Math.abs(t)<.5?'straight ahead of you':Math.abs(t)>2.5?'behind you':t>0?'to your left':'to your right';return`${label}? Go ${w}, ${turn}. About ${Math.round(d/10)*10} meters${s?`, by ${s}`:''}.`}
+const nearestOf=(L,f=x=>x)=>{let b=null,bd=1e9;for(const x of L){const p=f(x);if(!p)continue;const d=Math.hypot(p.x-pl.p.x,p.z-pl.p.z);if(d<bd){bd=d;b=p}}return b},shopP=k=>{const s=SHOPS.find(s=>s.kind===k);return s&&s.pos};
+const PLACES=[[/\bguns?\b|weapon|\barms\b|ammo/,'The gun shop',()=>shopP('guns')],[/doctor|medic|hospital|\bheal/,'Ward Medical',()=>shopP('med')],[/car (dealer|shop)|buy a car|dealer/,'The car dealer',()=>shopP('cars')],[/wrap/,'The wrap shop',()=>shopP('wraps')],[/chem|ingredient|suppl/,'Pico Chem Supply',()=>shopP('chem')],[/casino|gambl|lucky/,'The Lucky Seven',()=>CASINO.D&&CASINO.D.pos],[/\bbank/,'The bank',()=>nearestOf(BANKS,b=>b.C)],[/my (house|home)|\bhome\b/,'Your place',()=>HOME.ready?HOME.door:null],[/garage|\bvee\b|mechanic/,'Vee\'s garage',()=>GAR.ready?GAR.door:null],[/vip|lounge|rooftop|pool\b|butler/,'The nearest rooftop lounge',()=>nearestOf(VIPS,v=>v.D&&v.D.pos)],[/elevator|lift|office|tower|skyscraper/,'A building with elevators',()=>nearestOf(DOORS.filter(d=>d.kind==='office'||d.kind==='lobby'),d=>d.pos)],[/\bparks?\b|playground/,'The nearest park',()=>nearestOf(PL.parks,p=>({x:p.bx,z:p.bz}))],[/heisen|burger/,'That odd fellow in the hat',()=>HB.g?HB.pos:null],[/two.?co/,'That place',()=>TW.D&&TW.D.pos]];
+const JOKES=['Why did the taxi driver quit? People kept talking behind his back.','I used to be a banker. Then I lost interest.','What do you call a fake noodle? An impasta.','I told my suitcase there would be no vacation this year. Now I have emotional baggage.','Why don\'t skeletons fight each other? They don\'t have the guts.','Parallel lines have so much in common. Shame they\'ll never meet.','I\'m reading a book about anti-gravity. Can\'t put it down.','What did the elevator say to the other elevator? I think I\'m coming down with something.'];
+const flip=s=>(' '+s.toLowerCase()+' ').replace(/[.!?]+\s*$/,' ').replace(/\b(i am|i'm|my|me|i|you are|you're|your|yours|you|mine|am)\b/g,w=>({'i am':'you are',"i'm":'you\'re',my:'your',me:'you',i:'you','you are':'I am',"you're":'I\'m',your:'my',yours:'mine',you:'me',mine:'yours',am:'are'})[w]).trim().slice(0,60);
+/* [what you said, what they answer]; the first that fits wins. m is the match, T the person */
+const TALK=[
+  [/kill(ing)? myself|suicid|want to die|end my life|hurt(ing)? myself|self.?harm/,()=>'That sounds really heavy, and this is only a game, so please don\'t carry it alone. Tell someone you trust today. In the US you can call or text 988 any time, and other countries have lines like it too.'],
+  [/\bwhere\b|how (do|can) i (get|go)|direction|looking for|way to|find (the|a|my)/,(T,s)=>{for(const[r,l,f]of PLACES)if(r.test(s))return whereIs(l,f());if(/where am i|where are we/.test(s)){const a=streetName(pl.p.x,true),b=streetName(pl.p.z,false);return a&&b?`You're near ${a} and ${b}.`:'You\'re way out on the edge of the city.'}if(/where are you from|where do you live/.test(s))return['Born and raised here.','A few streets over. Little place with a garden.','I rent a room. Have you seen the prices on those towers?'];if(!/\bwhere\b|direction/.test(s))return null;return['Where to? Ask me about the gun shop, the casino, the bank, a park, the medical place...','I know this city pretty well. Which place do you mean?']}],
+  [/\b(kill|shoot|rob|stab|hurt|smoke) (you|u|ya)\b|hands up|give me (your|all|ur)|your (money|wallet)|you('re| are) dead/,(T,s,w)=>{T.then=()=>runOff(w);return T.mood===1?['You picked the wrong person. HELP!','Oh, real brave. Somebody call the police!']:['Please don\'t! I\'m going, I\'m going!','Take it easy! I don\'t want any trouble!','Okay, okay, okay! HELP!']}],
+  [/\bsorry\b|my bad|apolog/,()=>['It\'s fine. Don\'t worry about it.','All good. We\'ve all had days like that.','Apology accepted.']],
+  [/stupid|idiot|dumb|ugly|loser|shut up|hate you|trash|noob|moron|suck\b/,(T,s,w)=>{if(T.mood===2)T.then=()=>runOff(w);return[['That wasn\'t very nice.','Wow. Okay. Have a nice day anyway.'],['Say that again. Slowly.','You kiss your mother with that mouth?'],['I... I\'m leaving.','I don\'t want any trouble.'],['Ha! I\'ve heard worse before breakfast.','Somebody needs a snack and a nap.']][T.mood]}],
+  [/(what('| i)?s|whats|tell me) your name|who are you|ur name/,T=>{T.ask='name';return[`${T.nm}. And you?`,`I'm ${T.nm}. What do they call you?`,`Name's ${T.nm}. Yours?`]}],
+  [/(?:my name is|call me|name's|names|i'm called) ([a-z][a-z' -]{0,15})/,(T,s,w,m)=>{T.you=CHAT.me=cap(m[1]);return[`Nice to meet you, ${T.you}.`,`${T.you}. Good name. I'll remember it.`]}],
+  [/(\d{1,6})\s*([-+x*\/])\s*(\d{1,6})/,(T,s,w,m)=>{const a=+m[1],b=+m[3],r=m[2]==='+'?a+b:m[2]==='-'?a-b:m[2]==='/'?(b?a/b:NaN):a*b;return isNaN(r)?'You can\'t divide by zero. Even I know that.':[`${+r.toFixed(2)}. I used to be good at this.`,`Uh... ${+r.toFixed(2)}?`]}],
+  [/joke|funny|make me laugh/,()=>JOKES],
+  [/how (are|r) (you|u)|how('s| is) it going|how you doing|what'?s up|wassup|\bsup\b|you (ok|okay|good)\b/,T=>{T.ask='how';return[['Can\'t complain! And you?','Pretty good, thanks. You?'],['I was better before the questions. You?','Tired. You?'],['Oh! Um, fine, I think. You?','A bit jumpy, honestly. And you?'],['Fantastic! Did you see that sunset? How about you?','Never better! You?']][T.mood]}],
+  [/thank|thx|\bty\b/,()=>['Any time.','You\'re welcome!','No problem at all.','Don\'t mention it.']],
+  [/\b(bye|goodbye|see (you|ya)|cya|gtg|good night|later)\b/,T=>T.you?[`Take care, ${T.you}.`,`See you around, ${T.you}.`]:['Take care out there.','See you around.','Bye! Watch the traffic.']],
+  [/police|\bcops?\b|wanted|stars/,()=>WANT.stars>0?['They\'re looking for someone, and I have a feeling it\'s you.','Is that why there are sirens everywhere? I didn\'t see a thing.','You should lie low. Sleep it off at home, they forget.']:['They mostly leave you alone if you leave them alone.','Quiet today. For once.','Captain Hale runs them. Don\'t trust that man.']],
+  [/crystal|math\b|cocaina|cola\b|heisen/,()=>['Never heard of it. And you didn\'t hear that from me.','Keep your voice down! Try the alleys.','I failed math in school. All of it.']],
+  [/vip|rooftop|infinity|butler/,()=>['They say there are butlers up there. Butlers! With sliders!','I looked up the price once. Then I sat down for a while.','An infinity pool on the roof. Some people really live like that.']],
+  [/elevator|\blift\b|skyscraper|tower/,()=>['The elevators go all the way up now. My knees are thankful.','Glass at the back, whole city under you. Don\'t look down.']],
+  [/money|cash|rich|\bjob\b|\bwork\b|broke/,()=>['Money? Follow the yellow markers. Somebody always needs something done.','I work in an office. You can have my chair, if you like.','They say the casino pays. They say that at the casino, anyway.']],
+  [/hungry|food|\beat\b|burger|pizza|taco|restaurant|dinner|lunch/,()=>['Try the Skyline Grill up in one of the towers. Get the steak.','Rosa\'s Tacos. Trust me.','Don\'t talk about food, I skipped lunch.']],
+  [/weather|sunset|\bsun\b|\brain(s|ing|y)?\b|\bhot\b|\bcold\b/,()=>['Always golden hour here. I\'ve stopped asking why.','Never rains. My tomatoes disagree with that.','Nice evening, isn\'t it?']],
+  [/what time|the time\b/,()=>['Sunset. It\'s always sunset.','Time I got going, probably.','Late enough for dinner.']],
+  [/\bcars?\b|drive|\bride\b/,()=>['Please don\'t take mine.','I walk everywhere. Cheaper, and nobody steals your shoes.','Use the crossings, wherever you drive. I mean us. We use them now.']],
+  [/house|home|garden|\byard\b|neighbo/,()=>['I\'ve been working on my garden all spring.','The houses got so much nicer lately. Balconies and everything.','My neighbor has a trampoline. I have never been so jealous.']],
+  [/bored|what (can|should) i do|\bfun\b|anything to do/,()=>['Swim on a rooftop. Bounce on somebody\'s trampoline. Win at pool.','Drive to the mountains and back. Clears the head.','The casino, if you hate money.']],
+  [/marry|date me|girlfriend|boyfriend|kiss|love you|\bcute\b/,()=>['Ha! I\'m flattered, but no.','You don\'t even know my middle name.','Let\'s stay friendly strangers.']],
+  [/are you (real|a robot|an? ai|an? npc|human|fake|a bot)|\bnpc\b|\bbot\b|robot/,()=>['I\'m just somebody on this street. I know what I know, and that\'s not much.','Real enough to be late for something.','I only have so many things to say, if that\'s what you mean.']],
+  [/follow me|come with me|come here|let'?s go/,()=>['I\'m good right here, thanks.','My mother told me about this.','Maybe another day.']],
+  [/nice|cool|awesome|beautiful|great|amazing|like your/,()=>['Aw, thank you!','That\'s the nicest thing anyone\'s said today.','Right? I think so too.']],
+  [/help|quest|mission/,()=>['Look for the colored beams. Each one is somebody with a problem.','Press Tab and check your bag. Then follow a marker.','I\'d help, but I have terrible aim.']],
+  [/^(hi|hii+|hey+|hello+|yo|hola|howdy|greetings|good (morning|evening|afternoon))\b/,T=>T.n>1?['Hello again.','Still here!','Hi. Again.']:pl.hp<pl.maxHp*.4?['Oh! Are you okay? You\'re hurt.','You\'re bleeding. The medical place is around here somewhere!']:T.you?[`Hey, ${T.you}!`]:[['Hi there!','Hello! Lovely evening.','Hey, how are you?'],['What?','Yeah, hi.','Do I know you?'],['Oh! You startled me. Hi.','H-hello?'],['Hey hey! New face!','Hi! Love the jacket.','Well hello!']][T.mood]]];
+const cap=s=>s.trim().split(' ').slice(0,2).map(x=>x[0].toUpperCase()+x.slice(1).toLowerCase()).join(' ').slice(0,16);
+const ROLEL={clerk:['Welcome in. Have a look around.','If you need anything, I\'m right here.','Just the usual today?'],butler:['Of course. Right away.','It would be my pleasure.','Very good.'],guest:['Isn\'t this view something?','The sliders. You have to try the sliders.','I may never go down again.'],resident:['Who are you? How did you get in here?','This is my house!','Out. Now. Please.'],thug:['Wrong door, friend.','Walk away.','You talk too much.'],dealer:['You talking or selling?','Time is money. My money.'],friend:['I\'m listening.','Let\'s focus.','Okay, okay.']};
+function one(T,a){if(typeof a==='string')return a;const L=a.filter(x=>!T.used.includes(x)),s=(L.length?L:a)[Math.floor(Math.random()*(L.length||a.length))];T.used.push(s);if(T.used.length>8)T.used.shift();return s}
+function answer(w,msg){const o=w.o,T=talker(o),s=msg.toLowerCase().replace(/[‘’]/g,'\'');T.n++;if(CHAT.me&&T.ask!=='name'&&!T.you&&T.n>3)T.you=CHAT.me;
+  if(TALK[0][0].test(s))return TALK[0][1]();
+  if(o.cop&&w.k==='ped')return one(T,WANT.stars>0?['On the ground! Now!','Hands where I can see them!','You have the right to remain silent. Try it.']:['Move along.','Stay out of trouble.']);
+  if(w.k==='hb')return one(T,/name|who are you/.test(s)?['You know my name.','Say it.']:/^(hi|hey|hello|yo)\b/.test(s)?['You\'re late. We have work to do.']:/math|cook|batch|crystal/.test(s)?['Purity. Nothing else matters.','Respect the recipe.']:['Less talking. More math.','We are done when I say we are done.','Walk with me. Press E.']);
+  if(o.role==='butler'&&/food|eat|hungry|drink|burger|slider|steak|sushi|please|bring/.test(s)){o.cool=0;return one(T,['Right away.','Something is on its way to you.','The kitchen will be delighted.'])}
+  if(T.ask){const a=T.ask;T.ask='';if(a==='name'&&!/\?$/.test(s)&&s.split(' ').length<=3&&/^[a-z' -]+$/.test(s)&&!/^(no|nope|nah|why|what|none)\b/.test(s)){T.you=CHAT.me=cap(s.replace(/^(i'?m|it'?s|im) /,''));return one(T,[`Nice to meet you, ${T.you}.`,`${T.you}! Good name.`])}
+    if(a==='how'){if(/bad|sad|tired|awful|terrible|not (good|great|ok)|meh|lonely|stress/.test(s))return one(T,['Sorry to hear that. I hope the day gets better.','Ah. Want to talk about it? I have a minute.','Sunset helps. So do tacos.']);if(/good|fine|great|ok|well|amazing|same/.test(s))return one(T,['Glad to hear it!','Good, good.','Then we\'re both doing fine.'])}
+    T.why=a==='why'}else T.why=false;
+  for(const[r,f]of TALK){const m=r.exec(s),v=m&&f(T,s,w,m);if(v)return one(T,v)}
+  if(T.why&&!/\?$/.test(s))return one(T,['Huh. I never thought of it like that.','Fair enough.','That makes sense, actually.','I hear you.']);
+  if(o.role&&ROLEL[o.role]&&(T.n<2||Math.random()<.6))return one(T,ROLEL[o.role]);
+  /* turn what you said back into a question */
+  let m=/^i(?:'m| am|m) (.{2,60})$/.exec(s);if(m){T.ask='why';return one(T,[`Why are you ${flip(m[1])}?`,`How long have you been ${flip(m[1])}?`,`You're ${flip(m[1])}? Tell me more.`])}
+  m=/^i (like|love|hate|want|need|have|lost|miss) (.{2,60})$/.exec(s);if(m){T.ask='why';return one(T,[`What is it about ${flip(m[2])}?`,`You ${m[1]} ${flip(m[2])}? Go on.`,`Everybody seems to ${m[1]} ${flip(m[2])} these days.`])}
+  if(/^(yes|yeah|yep|yup|sure|ok|okay|true)\b/.test(s))return one(T,['Good.','Thought so.','Right?']);if(/^(no|nope|nah|never)\b/.test(s))return one(T,['Fair enough.','Alright then.','Suit yourself.']);
+  if(/^(lol|haha|lmao|xd|hehe)/.test(s))return one(T,['Ha!','What\'s so funny?','Glad somebody\'s having fun.']);
+  if(/\?\s*$|^(what|why|when|who|how|can|do|does|is|are|will|did)\b/.test(s))return one(T,['Good question. No idea.','You\'d have to ask someone smarter than me.','Hmm. I honestly don\'t know.','Why do you ask?','I know streets, not answers. Try me on directions.']);
+  return one(T,[['Oh, interesting!','I see. And then?','Huh, really?','That\'s one way to look at it.'],['If you say so.','Is this going somewhere?','Mm-hm.'],['Oh. Okay. Um.','Right... sure.','If you think so...'],['No way! Tell me everything.','Ha, I love this city.','You should write that down.']][T.mood])}
+/* ---------- every frame: fade old lines, keep bubbles over heads ---------- */
+function updChat(dt){const now=performance.now();if(CHAT.open&&!running)chatClose();if((CHAT.tick-=dt)<0){CHAT.tick=.25;for(const l of CHAT.log)if(now-l.t>9000)l.d.classList.add('old');if(CHAT.open){if(!CHAT.who||!canHear(CHAT.who)){CHAT.who=pl.downT>0?null:personNear();if(CHAT.who)holdStill(CHAT.who,40)}chatLabel()}}
+  for(const[k,b]of CHAT.bub){const p=b.pos();if(gameT>b.t||k.state==='dead'||k.state==='off'||k.id&&k.seen!==undefined&&!NET.rp.has(k.id)){b.el.remove();CHAT.bub.delete(k);continue}
+    const d=p.distanceTo(cam.position);_tp.copy(p).project(cam);if(_tp.z>1||d>60||!running||panelOpen){b.el.style.opacity=0;continue}const x=(_tp.x*.5+.5)*innerWidth,y=(-_tp.y*.5+.5)*innerHeight;b.el.style.opacity=clamp((b.t-gameT)*3,0,1);b.el.style.transform=`translate(${clamp(x,130,innerWidth-130).toFixed(0)}px,${clamp(y,60,innerHeight-40).toFixed(0)}px) translate(-50%,-100%)`}
+  for(const p of P2)if(p.tk&&p.state==='idle'&&p.role!=='butler'&&p.role!=='thug'&&CHAT.bub.has(p))p.g.rotation.y=p.yaw=dampA(p.yaw,Math.atan2(pl.p.x-p.pos.x,pl.p.z-p.pos.z),5,dt)}
+
 /* ---------- HUD ---------- */
 const hud={an:$('#an'),am:$('#am'),aw:$('#aw'),icon:$('#aicon'),spd:$('#spd'),hgt:$('#hgt'),toast:$('#toast'),xh:$('#xh'),scope:$('#scope'),flash:$('#flash'),vign:$('#vign'),rl:$('#reload'),hint:$('#hint'),prompt:$('#prompt'),rts:$('#rts'),ammo:$('#ammo'),car:$('#carhud'),mph:$('#mph'),cname:$('#cname')};
 let toastT=0,flashA=0,vignA=0;
@@ -5333,6 +5446,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Tab'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
   if(e.repeat)return;keys[e.code]=true;audioInit();
   if(!running){if(panelOpen){if(e.code==='Escape'||e.code==='KeyB'&&panelOpen==='bp'||e.code==='KeyE'&&panelOpen==='shop'||e.code==='KeyG'&&panelOpen==='creative'||e.code==='KeyJ'&&panelOpen==='story'||e.code==='KeyE'&&panelOpen==='tw'||e.code==='KeyE'&&panelOpen==='lift'||e.code==='Tab'&&panelOpen==='inv')closePanel();return}if(e.code==='Escape'&&noLock&&menuHidden())pause();return}
+  if((e.code==='Enter'||e.code==='NumpadEnter')&&chatOpen()){e.preventDefault();return}
   if(e.code==='KeyU'&&UPD.v){updGo();return}
   if(e.code==='KeyI'){const t=performance.now();IT.push(t);while(IT.length&&t-IT[0]>800)IT.shift();if(IT.length>=3){IT.length=0;pl.god=!pl.god;if(pl.god)pl.hp=pl.maxHp;toast(pl.god?'Invincible':'Invincibility off',pl.god?'Nothing can hurt or arrest you · I I I to turn it off':'');starSound()}}
   if(pl.downT>0){if(e.code==='Escape'&&noLock)pause();return}
@@ -5366,7 +5480,7 @@ addEventListener('mousemove',e=>{if(!running)return;const dx=e.movementX||0,dy=e
   if(!locked&&!noLock)return;if(BRK.on||LAB.on)return;
   if(pl.heli||pl.tank||pl.car&&!pl.carAim){chase.off-=dx*.0022*sens;chase.pitch=clamp(chase.pitch+dy*.0018*sens,-.25,1.1);chase.idle=0;return}
   const k=.0022*sens*(cam.fov/75);pl.yaw-=dx*k;pl.pitch=clamp(pl.pitch-dy*k,-1.55,1.55);mdx+=dx;mdy+=dy});
-canvas.addEventListener('mousedown',e=>{audioInit();if(!running)return;if(LAB.on){if(e.button===0)labPress(true);else if(e.button===2&&LAB.kind==='cola')colaAlt(true);return}if(LP.on){if(e.button===0)lockTry();return}if(BRK.on){if(e.button===0)setPin();return}if(pl.downT>0)return;if(e.button===0){mouseL=true;firePressed=gameT+.18}if(e.button===2)mouseR=true});
+canvas.addEventListener('mousedown',e=>{audioInit();if(!running)return;if(CHAT.open){chatClose();return}if(LAB.on){if(e.button===0)labPress(true);else if(e.button===2&&LAB.kind==='cola')colaAlt(true);return}if(LP.on){if(e.button===0)lockTry();return}if(BRK.on){if(e.button===0)setPin();return}if(pl.downT>0)return;if(e.button===0){mouseL=true;firePressed=gameT+.18}if(e.button===2)mouseR=true});
 addEventListener('mouseup',e=>{if(e.button===0){mouseL=false;if(LAB.on)labPress(false)}if(e.button===2){mouseR=false;if(LAB.on&&LAB.kind==='cola')colaAlt(false)}});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(!running||wheelOpen||pl.car||pl.heli||pl.tank)return;let k=cur;for(let t=0;t<W.length;t++){k=(k+(e.deltaY>0?1:W.length-1))%W.length;if(has(W[k]))break}switchTo(k)},{passive:true});
@@ -5375,7 +5489,7 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 document.addEventListener('pointerlockerror',()=>{noLock=true;$('#note').textContent='Mouse lock is blocked here, so look by moving the mouse. Esc pauses.'});
 const menu=$('#menu'),play=$('#play');
 const menuHidden=()=>menu.classList.contains('off');
-function pause(){running=false;wheelOpen=false;$('#wheel').classList.remove('on');mouseL=mouseR=false;menu.classList.remove('off');play.textContent='Resume'}
+function pause(){chatClose();running=false;wheelOpen=false;$('#wheel').classList.remove('on');mouseL=mouseR=false;menu.classList.remove('off');play.textContent='Resume'}
 function start(){audioInit();if(AC&&AC.state==='suspended')AC.resume();menu.classList.add('off');running=true;
   if(!noLock){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{noLock=true;$('#note').textContent='Mouse lock is blocked here, so look by moving the mouse. Esc pauses.'})}catch(e){noLock=true}}}
 play.addEventListener('click',start);
@@ -5617,7 +5731,7 @@ function updateCamera(dt){
   const focus=snapShadow(pl.car?pl.car.pos:pl.p);sun.position.copy(focus).addScaledVector(SUN,200);sun.target.position.copy(focus);
   const inv=cam.quaternion.clone().invert();vmSun.position.copy(SUN).applyQuaternion(inv);vmHemi.position.copy(UP).applyQuaternion(inv);
   if(mapName==='city'){const sh=raycast(cam.position,SUN,2500,{noCars:true});vmSun.intensity=damp(vmSun.intensity,sh?MAPS.city.sunI*.08:MAPS.city.sunI,10,dt)}}
-function updateWorld(dt){SM.pr='';updNet(dt);if(pl.immune>0)pl.immune=Math.max(0,pl.immune-dt);
+function updateWorld(dt){SM.pr='';updNet(dt);updChat(dt);if(pl.immune>0)pl.immune=Math.max(0,pl.immune-dt);
   for(let i=pend.length-1;i>=0;i--){pend[i].t-=dt;if(pend[i].t<=0){const f=pend[i].f;pend.splice(i,1);f()}}
   for(let i=rockets.length-1;i>=0&&running;i--){const r=rockets[i];r.t+=dt;
     const sp=r.v.length(),vm=r.vmax||110;if(r.t>.12&&sp<vm)r.v.addScaledVector(r.dir,Math.min(140*dt,vm-sp));r.v.y-=1.5*dt;
@@ -5670,7 +5784,7 @@ function updateHUD(dt){
   else if(running&&mapName==='city'){if(c)setPrompt(c.flip?'Upside down · press<kbd>R</kbd>to flip it back':'');
     else{const n=nearestCar();if(n)setPrompt(n.flip?'Press<kbd>R</kbd>to flip the car back':n.locked?'Press<kbd>E</kbd>to break in':'Press<kbd>E</kbd>to drive');else{const wr=cars.find(k=>k.wreck&&k.g.visible&&Math.hypot(k.pos.x-pl.p.x,k.pos.z-pl.p.z)<3.5);setPrompt(wr?'This car is wrecked':'')}}}
   else setPrompt('');
-  hud.hint.textContent=pl.heli?'W/S · A/D turn · Space up · Shift down · X nosedive · click guns · right-click rockets · E get out':pl.tank?'W/S drive · A/D turn · mouse aims · click fires a rocket · right-click machine gun · E get out':pl.shield?'X raises and lowers the shield · hold Q for the weapon wheel':c?'W A S D drive · Space handbrake · H horn · E get out':CREATIVE?'G for spawns, free skins and wraps · F to fly · Hold Q for the weapon wheel · Tab inventory':mapName==='city'?'Hold Q for the weapon wheel · Tab inventory · E near a car to break in · B battle pass':'Hold Q for the weapon wheel';
+  hud.hint.textContent=pl.heli?'W/S · A/D turn · Space up · Shift down · X nosedive · click guns · right-click rockets · E get out':pl.tank?'W/S drive · A/D turn · mouse aims · click fires a rocket · right-click machine gun · E get out':pl.shield?'X raises and lowers the shield · hold Q for the weapon wheel':c?'W A S D drive · Space handbrake · H horn · E get out':CREATIVE?'G for spawns, free skins and wraps · F to fly · Hold Q for the weapon wheel · Tab inventory':mapName==='city'?'Hold Q for the weapon wheel · Tab inventory · E near a car to break in · B battle pass'+(GFX.chat?' · Enter to talk':''):'Hold Q for the weapon wheel';
   if(toastT>0){toastT-=dt;if(toastT<=0)hud.toast.style.opacity=0}
   flashA=damp(flashA,0,5,dt);vignA=damp(vignA,0,1.6,dt);hud.flash.style.opacity=flashA.toFixed(3);hud.vign.style.opacity=vignA.toFixed(3);updWantedHUD(dt);updMoneyHUD(dt);updShopTag();updPlaceTags();updImmune();updShieldHud();updMethHud();updProf(dt);updKC()}
 
@@ -5700,7 +5814,7 @@ setTimeout(()=>{
   if(!RT_OK)$('#note').textContent='Ray tracing is unavailable with this version of the 3D engine.';
 },30);
 profShow(false);
-window.__bp={VIPS,LIFT,liftGo,updLifts,openTower,stackOf,shaftOf,stopBuild,LOUNGE,CHILL,EAT,FOODS,eatStart,BUFF,chillStart,chillEnd,OPEN,IA,P2s:P2,buyVip,openPanelB:openPanel,closePanelB:closePanel,crossOK,cvx,cvz,get LIFTR(){return LIFTR},RX,RZ,CLOSED,BLOCKS,noRoad,onRoad,blockAt,HOUSES,YARDB,FLATS,BALCD,genFloors,footAt,PALM,updYards,LABG,openB:openBuilding,closeB:closeBuilding,CITYBf:()=>CITYB,edgeBlocked,nextWp,breakFences,HOMEc:HOME,worlds,skinOf,setSkin,artFor,wrapOf,setWrap,setWrapBy,allWraps,wrapsOwned,drawCreative,setMode_,get CREATIVE(){return CREATIVE},UPD,verCheck,verNum,KC,questOn,addKills,BL,multiKill,explodeB:explode,STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
+window.__bp={CHAT,chatOpen,chatClose,chatSend,chatRecv,personNear,answer,talker,NET,netRecv,netHost,netJoin,TALK,whereIs,VIPS,LIFT,liftGo,updLifts,openTower,stackOf,shaftOf,stopBuild,LOUNGE,CHILL,EAT,FOODS,eatStart,BUFF,chillStart,chillEnd,OPEN,IA,P2s:P2,buyVip,openPanelB:openPanel,closePanelB:closePanel,crossOK,cvx,cvz,get LIFTR(){return LIFTR},RX,RZ,CLOSED,BLOCKS,noRoad,onRoad,blockAt,HOUSES,YARDB,FLATS,BALCD,genFloors,footAt,PALM,updYards,LABG,openB:openBuilding,closeB:closeBuilding,CITYBf:()=>CITYB,edgeBlocked,nextWp,breakFences,HOMEc:HOME,worlds,skinOf,setSkin,artFor,wrapOf,setWrap,setWrapBy,allWraps,wrapsOwned,drawCreative,setMode_,get CREATIVE(){return CREATIVE},UPD,verCheck,verNum,KC,questOn,addKills,BL,multiKill,explodeB:explode,STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
 }
 </script>
 </body>
