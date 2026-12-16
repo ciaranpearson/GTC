@@ -207,6 +207,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#11151b;color:var(--in
 #hookAim.ok{border-color:#7dff8f;box-shadow:0 0 10px rgba(125,255,143,.55)}
 #hookAim span{position:absolute;top:38px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap;color:rgba(244,241,234,.7)}
 #hookAim.ok span{color:#7dff8f}
+#hookAim.prey{border-color:#ff4d4d;width:58px;height:58px;margin:-29px 0 0 -29px;box-shadow:0 0 14px rgba(255,77,77,.7)}#hookAim.prey span{top:62px;color:#ff8f86}
 .gem{display:inline-block;width:10px;height:10px;transform:rotate(45deg);background:linear-gradient(135deg,#f1e2ff,#9b5cff);border-radius:2px;margin-right:7px;box-shadow:0 0 6px #b98cff;flex:none}
 .bpc{width:min(1000px,96vw);background:radial-gradient(120% 80% at 0 0,rgba(155,92,255,.22),transparent 60%),radial-gradient(90% 70% at 100% 0,rgba(255,181,46,.14),transparent 60%),rgba(14,16,22,.98)}
 .bph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px}
@@ -262,6 +263,11 @@ h1 span{color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #play{font:700 18px "Chakra Petch",sans-serif;color:#1a0f05;background:var(--acc);border:0;border-radius:6px;padding:12px 32px;min-height:50px;cursor:pointer}
 #play:hover{background:#ffa255}
+.srv{margin:0 0 14px}.srvN{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:10px}.srvN input{flex:1;max-width:15em}
+#srvPick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.srvB{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;font:500 13px/1.35 "Chakra Petch",sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:13px 15px;cursor:pointer}
+.srvB b{display:block;font-size:18px;margin-bottom:3px}.srvB span{opacity:.82}#pubB{background:rgba(125,255,143,.16);border-color:#7dff8f}#pubB b{color:#7dff8f}#privB{background:rgba(127,212,255,.13);border-color:#7fd4ff}#privB b{color:#7fd4ff}.srvB:hover:not(:disabled),.srvB.on{filter:brightness(1.35)}.srvB:disabled{opacity:.5;cursor:default}
+#privBox{margin-top:10px}#netJoinCode{text-transform:uppercase;width:7em!important}#srvNow{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:12px 14px}.srvH{font-size:16px;font-weight:700;margin-bottom:8px}.srvH b{font-size:26px;letter-spacing:.14em;color:#7dff8f;user-select:all}
+.srvP{display:flex;justify-content:space-between;align-items:center;padding:2px 0}.srvP .gfxb{min-height:30px;padding:4px 12px}#srvNow>.gfxb{margin-top:10px}#netStatus{font-size:13px;opacity:.85;margin-top:8px;min-height:1.2em}#play:disabled{opacity:.6}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .mapb{font:600 14px "Chakra Petch",sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer}
 .mapb.on{border-color:var(--acc);background:rgba(255,138,42,.18)}
@@ -275,6 +281,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .sens{display:flex;align-items:center;gap:10px;font-size:14px}
 .sens input{flex:1;accent-color:var(--acc);height:28px}
 #note{display:block;margin-top:12px;font-size:13px;opacity:.75;min-height:1em}
+@media (max-width:420px){#srvPick{grid-template-columns:1fr}}
 @media (max-width:640px){#menu{background:rgba(14,10,22,.86)}.keys{font-size:13px}}
 </style>
 </head>
@@ -349,18 +356,22 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="card">
     <h1>Base<span>plate</span></h1>
     <p>A small city at dusk. You start with a pistol: loot cash from the people you drop, buy guns at Figueroa Arms (follow the orange beam), and every star you reach earns a Battle-Token.</p>
+    <div class="net srv"><label class="srvN">Nickname <input id="netName" placeholder="Not your real name" maxlength="16" autocomplete="off"></label>
+      <div id="srvPick"><button class="srvB" id="pubB" disabled><b>Public server</b><span>Jump in with everyone else who picks this. No code.</span></button><button class="srvB" id="privB"><b>Private server</b><span>Only you and your friends, with a join code.</span></button></div>
+      <div id="privBox" class="row" style="display:none"><button class="gfxb" id="netHostB">Create a server</button><span>or</span><input id="netJoinCode" placeholder="Join code" maxlength="5" autocomplete="off"><button class="gfxb" id="netJoinB">Join</button></div>
+      <div id="srvNow" style="display:none"></div><div id="netStatus"></div></div>
     <div class="row"><button id="play" disabled>Loading…</button><button id="updBtn" class="mapb" style="display:none;border-color:#7dff8f;color:#7dff8f"></button></div>
     <div class="maps row">Mode <button class="modeb on" data-mode="free">Free roam</button><button class="modeb" data-mode="story">Story</button><button class="modeb" data-mode="creative">Creative</button></div>
     <div class="maps row">Map <button class="mapb on" data-map="city">City</button><button class="mapb" data-map="plate">Empty baseplate</button></div>
     <div class="maps row">Graphics <button class="gfxb" id="gTrees">Trees: on</button><button class="gfxb" id="gBump">Mountain detail: fine</button></div>
-    <div class="maps row net">Online <input id="netName" placeholder="Your name" maxlength="16" autocomplete="off"><button class="gfxb" id="netHostB">Host a game</button><input id="netJoinCode" placeholder="Room code" maxlength="5" autocomplete="off"><button class="gfxb" id="netJoinB">Join</button><button class="gfxb" id="netLeaveB">Leave</button><button class="gfxb" id="gChat">Chat: on</button><span id="netCode"></span></div>
-    <div class="maps row net"><span id="netStatus">Play with friends: one of you hosts and gets a room code, the others join with it. Stars are shared by everyone.</span> <span id="netVer" style="opacity:.55"></span></div>
+    <div class="maps row">Chat <button class="gfxb" id="gChat">Chat: on</button><span id="netCode" style="display:none"></span><span id="netVer" style="opacity:.55"></span></div>
     <div class="keys">
       <kbd>Mouse</kbd><span>Look</span>
       <kbd>Left / right click</kbd><span>Fire / aim down sights</span>
       <kbd>W A S D</kbd><span>Move, or drive</span>
       <kbd>Space</kbd><span>Jump, or handbrake</span>
       <kbd>Shift</kbd><span>Sprint</span>
+      <kbd>Enter</kbd><span>Chat, or talk to someone</span>
       <kbd>E</kbd><span>Break into a car · get out · shop</span>
       <kbd>R</kbd><span>Reload, or flip a car back</span>
       <kbd>Hold Q</kbd><span>Weapon wheel (slows time)</span>
@@ -1782,7 +1793,7 @@ const calmLimit=()=>Math.round((MODE==='story'?15:30)*PERK.heat);
 const aimK=()=>MODE==='story'?.5:1;  /* story-mode police hit you half as often */
 const starNeed=k=>k<=0?0:Math.round(Math.pow(k,2.1));
 function starsFor(h){let k=0;while(starNeed(k+1)<=h+1e-6)k++;return k}
-function crime(x,p,remote){if(mapName!=='city'||pl.downT>0&&!remote||CREATIVE&&!CR.police)return;if(!remote)loseImmune();if(NET.on){x*=1.5;if(!NET.host&&!remote)netSend({t:'crime',x})}const was=WANT.stars;WANT.heat+=x;WANT.stars=starsFor(WANT.heat);WANT.seenT=0;WANT.calmT=0;WANT.last.copy(p||pl.p);
+function crime(x,p,remote){if(mapName!=='city'||pl.downT>0&&!remote||CREATIVE&&!CR.police)return;if(!remote)loseImmune();if(NET.on&&!NET.pub){x*=1.5;if(!NET.host&&!remote)netSend({t:'crime',x})}const was=WANT.stars;WANT.heat+=x;WANT.stars=starsFor(WANT.heat);WANT.seenT=0;WANT.calmT=0;WANT.last.copy(p||pl.p);
   if(WANT.stars>was){const s=WANT.stars;WANT.flashT=1.2;starSound();if(!CREATIVE)starTokens(was,s)
     if(was<1&&s<4)toast(s===1?'1 star':s+' stars','The police are coming to arrest you');
     else if(was<10&&s>=10)toast(s+' stars','SWAT are coming: riot shields and rocket launchers');
@@ -1803,7 +1814,7 @@ function caught(kind){if(pl.god||pl.downT>0||pl.immune>0)return;if(kind==='arres
   if(kind==='dead')hurtA=1;else click(900,.25,.08)}
 function respawn(){pl.immune=60;setTimeout(()=>toast('Protected for 60 seconds','Nobody can hurt or arrest you yet'),900);if(pl.car)exitCar();if(pl.tank)leaveTank(false);if(pl.heli)leaveHeli(false);pl.shield=null;const a=rand(0,TAU),d=rand(330,560);let x=clamp(pl.p.x+Math.cos(a)*d,-1150,1150),z=clamp(pl.p.z+Math.sin(a)*d,-1150,1150);
   {let i=fix(x),j=fiz(z)&~1;for(let k=0;k<8&&edgeBlocked(i,j,i,j+1);k++)j+=2;x=cvx(i);z=lerp(cvz(j),cvz(j+1),rand(.15,.6))}pl.p.set(x,0,z);pl.v.set(0,0,0);pl.hp=pl.maxHp;pl.blasted=false;GH.state='';pl.yaw=rand(0,TAU);pl.pitch=0;
-  if(!NET.on){WANT.heat=0;WANT.stars=0;WANT.seenT=99}else{WANT.seenT=0;WANT.last.copy(pl.p)}policeReset()}   /* online the shared stars carry on after you respawn */
+  if(!NET.on||NET.pub){WANT.heat=0;WANT.stars=0;WANT.seenT=99}else{WANT.seenT=0;WANT.last.copy(pl.p)}policeReset()}   /* online the shared stars carry on after you respawn */
 
 /* ---------- police cars: a pool of ten, steered along the street grid ---------- */
 const PCARS=[],POL={units:[],spawnT:0,footT:0,arrest:0,sir:null,beepT:0,radioT:0};
@@ -1941,7 +1952,7 @@ function updPolice(dt){
   WANT.flashT=Math.max(0,WANT.flashT-dt);
   if(WANT.stars>0)WANT.seenT+=dt;
   /* lie low: every 30 s without a crime you lose a star */
-  if(!(NET.on&&!NET.host)&&WANT.stars>0&&pl.downT<=0&&(WANT.calmT+=dt)>=calmLimit()){WANT.calmT=0;const s1=WANT.stars-1;WANT.heat=starNeed(s1);WANT.stars=s1;toast(s1?`Down to ${s1} star${s1>1?'s':''}`:'Clean',`${calmLimit()} s without a crime`);if(!s1)WANT.seenT=99}
+  if(!(NET.on&&!NET.pub&&!NET.host)&&WANT.stars>0&&pl.downT<=0&&(WANT.calmT+=dt)>=calmLimit()){WANT.calmT=0;const s1=WANT.stars-1;WANT.heat=starNeed(s1);WANT.stars=s1;toast(s1?`Down to ${s1} star${s1>1?'s':''}`:'Clean',`${calmLimit()} s without a crime`);if(!s1)WANT.seenT=99}
   /* how many cars and cops: more with every star, up to the pools' size */
   const s=WANT.stars,nCars=s?Math.min(PCARS.length,1+Math.floor(s*1.25)):0;
   if(s&&pl.downT<=0){if((POL.spawnT-=dt)<=0&&POL.units.length<nCars){POL.spawnT=Math.max(1.2,5-s*.4);spawnUnit()}
@@ -1953,7 +1964,7 @@ function updPolice(dt){
   /* arrested once a cop has held on to you long enough */
   if(POL.near&&!lethal()&&pl.downT<=0&&!(pl.immune>0)&&!pl.god&&!pl.tank&&!pl.heli){POL.arrest+=dt;if(POL.arrest>1.5)caught('arrest')}else POL.arrest=Math.max(0,POL.arrest-dt*1.5);
   if(s>0&&WANT.seenT>4&&(POL.radioT-=dt)<=0){POL.radioT=Math.max(3,8-s*.6);const me=pl.car?pl.car.pos:pl.p;WANT.last.set(me.x+rand(-25,25),0,me.z+rand(-25,25))}
-  if(!(NET.on&&!NET.host)&&s>0&&WANT.seenT>16+3*s){WANT.heat=0;WANT.stars=0;toast('You lost the police','Your stars are cleared')}
+  if(!(NET.on&&!NET.pub&&!NET.host)&&s>0&&WANT.seenT>16+3*s){WANT.heat=0;WANT.stars=0;toast('You lost the police','Your stars are cleared')}
   /* siren: the nearest car on the chase */
   let dn=1e9;for(const u of POL.units)if(!u.c.wreck)dn=Math.min(dn,u.c.pos.distanceTo(cam.position));
   if(AC){if(!POL.sir){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=2000;g.gain.value=0;o.connect(f);f.connect(g);g.connect(master);o.start();POL.sir={o,g}}
@@ -2445,6 +2456,8 @@ function findAnchor(){const o=cam.position;GH.aimHeli=null;
     const h=raycast(o,d,HOOK_RANGE,{noCars:true});if(h&&h.t>2.5)return h.p}
   return null}
 function fireHook(w){w.next=gameT+.12;
+  if(gameT<(GH.jam||0)){w.next=gameT+.4;click(700,.25,.05);return}
+  {/* whoever just crossed your sights still counts */const l=GH.last,r=hookPrey()||(l&&gameT-GH.lastT<.35&&NET.rp.has(l.id)&&l.s&&!l.s.d&&!l.s.c&&!l.s.h&&!l.s.tk?l:null);if(r&&GH.state!=='fly'){spearFire(w,r);return}}
   if(GH.state==='on'||GH.state==='fly'){hookRelease(false);return}
   /* firing again while the rope is still coming back is fine: it just goes out again */
   const a=findAnchor();GH.downAt=gameT;GH.tap=null;GH.state='fly';GH.t=0;GH.piv.length=0;GH.heli=GH.aimHeli;
@@ -2458,17 +2471,19 @@ function hookRelease(jump){if(GH.state!=='on'&&GH.state!=='fly')return;const was
 const _hand=new V3(),_hb=new V3(),_hd=new V3(),_hq=new V3();
 const curPiv=()=>GH.piv.length?GH.piv[GH.piv.length-1]:GH.a;
 function updHook(dt){const w=W.find(x=>x.id==='hook');ropeUsed=0;
-  const aiming=running&&!pl.car&&!pl.heli&&W[cur].id==='hook'&&(!GH.state||GH.state==='back');
+  const aiming=running&&!pl.car&&!pl.heli&&W[cur].id==='hook'&&(!GH.state||GH.state==='back')&&gameT>=(GH.jam||0);
+  if(running&&NET.on&&W[cur].id==='hook'&&!pl.car&&!pl.heli&&gameT>=(GH.jam||0)){if((GH.preyT=(GH.preyT||0)-dt)<=0){GH.preyT=.05;GH.see=hookPrey();if(GH.see){GH.last=GH.see;GH.lastT=gameT}}}else GH.see=null;
   if(aiming){if((GH.aimT-=dt)<=0){GH.aimT=.08;GH.aim=findAnchor()}}else GH.aim=null;
-  aimDot.visible=!!GH.aim;if(GH.aim){aimDot.position.copy(GH.aim);aimDot.scale.setScalar(Math.max(1,cam.position.distanceTo(GH.aim)/22))}
-  hookAimEl.style.opacity=running&&!pl.car&&!pl.heli&&W[cur].id==='hook'?1:0;hookAimEl.classList.toggle('ok',!!GH.aim||GH.state==='on');
-  hookAimEl.firstChild.textContent=GH.state==='on'?(GH.heli?'on the helicopter · E to take it':'on the rope'):GH.aim?(GH.aimHeli?'helicopter · ':'')+`${cam.position.distanceTo(GH.aim).toFixed(0)} m`:'nothing in reach';
+  aimDot.visible=!!GH.aim&&!GH.see;if(GH.aim){aimDot.position.copy(GH.aim);aimDot.scale.setScalar(Math.max(1,cam.position.distanceTo(GH.aim)/22))}
+  hookAimEl.style.opacity=running&&!pl.car&&!pl.heli&&W[cur].id==='hook'?1:0;hookAimEl.classList.toggle('ok',!GH.see&&(!!GH.aim||GH.state==='on'));hookAimEl.classList.toggle('prey',!!GH.see);
+  hookAimEl.firstChild.textContent=gameT<(GH.jam||0)?'jammed':GH.see?`spear ${GH.see.n} · ${cam.position.distanceTo(GH.see.g.position).toFixed(0)} m`:GH.state==='on'?(GH.heli?'on the helicopter · E to take it':'on the rope'):GH.aim?(GH.aimHeli?'helicopter · ':'')+`${cam.position.distanceTo(GH.aim).toFixed(0)} m`:'nothing in reach';
   if(!GH.state){hookM.visible=false;ropeEnd();return}
   /* a quick click keeps you on the rope until you click again; holding and letting go lets go */
   if(GH.tap===null&&!mouseL)GH.tap=gameT-GH.downAt<.3;
   _hand.copy(cam.position).addScaledVector(camR,.17).addScaledVector(camU,-.15).addScaledVector(camF,.4);
   if(GH.heli){if(!GH.heli.alive)hookRelease(false);else heliToWorld(GH.heli,GH.hloc,GH.a)}
-  if(GH.state==='fly'){GH.t+=dt;const s=GH.t*HOOK_SPEED;if(GH.heli)GH.hit.copy(GH.a);
+  if(GH.state==='fly'&&GH.prey)spearFly(dt);
+  else if(GH.state==='fly'){GH.t+=dt;const s=GH.t*HOOK_SPEED;if(GH.heli)GH.hit.copy(GH.a);
     if(s>=GH.maxT||GH.heli&&s>=cam.position.distanceTo(GH.a)){if(GH.hit){GH.state='on';GH.a.copy(GH.hit);GH.p.copy(GH.hit);const to=GH.a.clone().sub(pl.p).sub(new V3(0,1,0)),L=to.length();GH.len=Math.max(2.5,L*.88);
         /* a yank as it bites: off the ground and towards the anchor */
         if(!pl.car){pl.v.addScaledVector(to.divideScalar(L||1),10);if(pl.v.y<6)pl.v.y=6;pl.ground=false}clunk(.3)}else GH.state='back'}
@@ -3162,14 +3177,14 @@ function wantSwitch(fn){const a=realPlay();if(a){WSAVE.on=WANT.stars>0;if(WSAVE.
   if(a&&!b){WANT.heat=0;WANT.stars=0;WANT.seenT=99;policeReset()}
   if(!a&&b&&WSAVE.on){WSAVE.on=false;if(pl.car)exitCar();if(pl.heli)leaveHeli(false);pl.p.copy(WSAVE.p);pl.v.set(0,0,0);pl.yaw=WSAVE.yaw;
     WANT.heat=WSAVE.heat;WANT.stars=WSAVE.stars;WANT.calmT=WSAVE.calmT;WANT.seenT=0;WANT.last.copy(pl.p);toast('The police are still after you',`${WSAVE.stars} star${WSAVE.stars>1?'s':''} · right where you left off`)}}
-function setMode(m){if(NET.on&&m!=='free'){toast('Online play is free roam','Leave the room to play story or creative');document.querySelectorAll('.modeb').forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));return}wantSwitch(()=>setMode_(m))}
+function setMode(m){if((NET.on||PUB.on)&&m!=='free'){toast('Online play is free roam','Leave the server to play story or creative');document.querySelectorAll('.modeb').forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));return}wantSwitch(()=>setMode_(m))}
 function setMode_(m){if(MODE==='story'&&m!=='story')endMission();MODE=m;CREATIVE=m==='creative';GOD=CREATIVE;CR.fly=false;applyWrap();
   if(Q.act)questEnd(false);for(const o of Q.offers)unmark(o.mk);Q.offers.length=0;
   document.querySelectorAll('.modeb').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   if(!has(W[cur])){W[cur].model.visible=false;cur=0;swTo=-1;swT=1;W[0].model.visible=true;hudWeapon()}
   if(m!=='story')hubClear();if(m==='story'&&GAR.ready&&mapName==='city'&&WANT.stars===0){if(pl.car)exitCar();if(pl.heli)leaveHeli(false);pl.p.copy(GAR.door);pl.v.set(0,0,0)}}
 document.querySelectorAll('.modeb').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.mode===MODE)return;setMode(b.dataset.mode);
-  if(mapName!=='city'){applyMap('city')}play.textContent='Play'}));
+  if(mapName!=='city'){applyMap('city')}GAMEON=false;srvUI()}));
 /* flying: straight where you look, Space up, C down, Shift fast, nothing in the way */
 function creativeFly(dt){const sp=keys.ShiftLeft||keys.ShiftRight?75:24,f=camF,r=camR,ix=(keys.KeyD?1:0)-(keys.KeyA?1:0),iz=(keys.KeyW?1:0)-(keys.KeyS?1:0),iy=(keys.Space?1:0)-(keys.KeyC?1:0);
   const w=_hq.set(f.x*iz+r.x*ix,f.y*iz+iy,f.z*iz+r.z*ix);if(w.lengthSq()>1)w.normalize();pl.v.lerp(w.multiplyScalar(sp),1-Math.exp(-dt*6));pl.p.addScaledVector(pl.v,dt);pl.ground=false;
@@ -3287,7 +3302,7 @@ function houseBuild(world,b,door,RTB){const G=new THREE.Group(),e=door.e,N=new V
   HOME.bed.copy(toW((bu0+bu1)/2,(bv0+bv1)/2));HOME.door.copy(toW(du,hv+2.5));HOME.ready=true;
   const el=document.createElement('div');el.className='hud shoptag';el.style.color='#ffd27a';el.style.borderColor='#ffd27a';document.body.append(el);HOME.el=el}
 const nearBed=()=>HOME.ready&&mapName==='city'&&!pl.car&&!pl.heli&&pl.downT<=0&&Math.hypot(pl.p.x-HOME.bed.x,pl.p.z-HOME.bed.z)<2.3&&pl.p.y<2.5;
-function sleepNow(){if(gameT-HOME.last<3)return;HOME.last=gameT;const s=WANT.stars;if(NET.on){if(NET.host)netSend({t:'want',h:0});else netSend({t:'clear'})}
+function sleepNow(){if(gameT-HOME.last<3)return;HOME.last=gameT;const s=WANT.stars;if(NET.on&&!NET.pub){if(NET.host)netSend({t:'want',h:0});else netSend({t:'clear'})}
   WANT.heat=0;WANT.stars=0;WANT.calmT=0;WANT.seenT=99;policeReset();pl.hp=pl.maxHp;
   const el=$('#sleep');el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
   if(AC){const t=AC.currentTime;[392,330,262].forEach((f,k)=>tone(t+k*.28,{f,f2:f*.99,d:.5,type:'sine',v:.06}))}
@@ -3614,30 +3629,30 @@ function updPlaceTags(){for(const[el,pos,txt,max]of[[HOME.el,HOME.door,WANT.star
    Players connect straight to each other over WebRTC; PeerJS's free public broker only introduces them.
    Each player's own city, people and police run on their own machine. */
 const NET={on:false,host:false,peer:null,conns:[],code:'',me:'',name:'',rp:new Map(),sendT:0,wantT:0,fireN:0,fireT:0};
-const NETPRE='baseplate13-';
+const NETPRE='baseplate13-',PVP=.25;   /* what a player's shot or blast does to another player, against what it would do to anybody else */
 const netSay=s=>{const e=$('#netStatus');if(e)e.textContent=s};
 function netName(){const v=($('#netName').value||'').replace(/[^\w \-.]/g,'').trim().slice(0,16);return v||'Player '+Math.floor(Math.random()*900+100)}
 function netSend(d,except){for(const c of NET.conns)if(c!==except&&c.open)try{c.send(d)}catch(e){}}
 function netReady(){return typeof Peer!=='undefined'}
-function netStop(){if(NET.peer){netSend({t:'bye',id:NET.me});try{NET.peer.destroy()}catch(e){}}NET.peer=null;NET.conns=[];NET.on=false;NET.host=false;for(const r of NET.rp.values())remRemote(r);NET.rp.clear();$('#netHud').classList.remove('on');$('#netCode').textContent=''}
+function netStop(){PUB.on=false;PUB.tok++;netClear();NET.pub=false;NET.st='';NET.code='';$('#netHud').classList.remove('on');srvUI()}
 function netCode(){return Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('')}
 function netHost(){if(!netReady()){netSay(netWhy());return}
-  netStop();NET.name=netName();const code=netCode();netSay('Creating a room…');const peer=new Peer(NETPRE+code,{debug:0});NET.peer=peer;
-  peer.on('open',id=>{NET.on=true;NET.host=true;NET.code=code;NET.me=id;netSay(`Hosting room ${code}. Friends press Join and type ${code}.`);$('#netCode').textContent=code;netOnline()});
+  netStop();NET.name=netName();const code=netCode();netSay('Creating your server…');const peer=new Peer(NETPRE+code,{debug:0});NET.peer=peer;
+  peer.on('open',id=>{NET.on=true;NET.host=true;NET.code=code;NET.me=id;netSay('Your server is open. Send your friends the code: they pick Private server and type it in.');netOnline()});
   peer.on('connection',conn=>{conn.on('open',()=>{NET.conns.push(conn);conn.send({t:'hello',id:NET.me,n:NET.name});for(const r of NET.rp.values())conn.send({t:'hello',id:r.id,n:r.n});conn.send({t:'want',h:WANT.heat})});
-    conn.on('data',d=>netRecv(d,conn));const gone=()=>{const i=NET.conns.indexOf(conn);if(i>=0)NET.conns.splice(i,1);if(conn.pid){const r=NET.rp.get(conn.pid);if(r){toast(`${r.n} left`,'');chatLine('',`${r.n} left the room`,'',true);remRemote(r);NET.rp.delete(conn.pid)}netSend({t:'bye',id:conn.pid})}};conn.on('close',gone);conn.on('error',gone)});
+    conn.on('data',d=>netRecv(d,conn));const gone=()=>{const i=NET.conns.indexOf(conn);if(i>=0)NET.conns.splice(i,1);if(conn.pid){dropRemote(conn.pid);netSend({t:'bye',id:conn.pid})}};conn.on('close',gone);conn.on('error',gone)});
   peer.on('error',e=>{if(e.type==='unavailable-id'){netSay('That code was taken, trying another…');setTimeout(netHost,400)}else netSay(netErr(e))});
   peer.on('disconnected',()=>{if(NET.peer===peer)try{peer.reconnect()}catch(e){}})}
 function netJoin(){if(!netReady()){netSay(netWhy());return}
-  const code=($('#netJoinCode').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==5){netSay('Type the 5-letter room code first');return}
-  netStop();NET.name=netName();netSay(`Joining room ${code}…`);const peer=new Peer({debug:0});NET.peer=peer;
+  const code=($('#netJoinCode').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==5){netSay('Type the 5-letter join code first');return}
+  netStop();NET.name=netName();netSay(`Joining ${code}…`);const peer=new Peer({debug:0});NET.peer=peer;
   peer.on('open',id=>{NET.me=id;const conn=peer.connect(NETPRE+code,{reliable:true,serialization:'json'});
-    conn.on('open',()=>{NET.on=true;NET.host=false;NET.code=code;NET.conns=[conn];netSay(`In room ${code}.`);$('#netCode').textContent=code;conn.send({t:'hello',id:NET.me,n:NET.name});netOnline()});
-    conn.on('data',d=>netRecv(d,conn));conn.on('close',()=>{if(NET.peer===peer){netSay('The host closed the room.');toast('Disconnected','The host closed the room');netStop()}});
-    setTimeout(()=>{if(NET.peer===peer&&!NET.on)netSay(`Couldn't reach room ${code}. Check the code; the host must keep the game open.`)},9000)});
-  peer.on('error',e=>netSay(e.type==='peer-unavailable'?`No room called ${code} right now.`:netErr(e)))}
+    conn.on('open',()=>{NET.on=true;NET.host=false;NET.code=code;NET.conns=[conn];netSay('You are in. Press Start playing.');conn.send({t:'hello',id:NET.me,n:NET.name});netOnline()});
+    conn.on('data',d=>netRecv(d,conn));conn.on('close',()=>{if(NET.peer===peer){toast('Disconnected','The server was closed');netStop();netSay('The server was closed by whoever created it.')}});
+    setTimeout(()=>{if(NET.peer===peer&&!NET.on)netSay(`Couldn't reach ${code}. Check the code; whoever created the server must keep the game open.`)},9000)});
+  peer.on('error',e=>netSay(e.type==='peer-unavailable'?`There is no server with the code ${code} right now.`:netErr(e)))}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='28';
+const BUILD='29';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -3646,8 +3661,8 @@ const netErr=e=>{const t=e.type,c=window.__csp||[];if(c.length)return netWhy();
   if(t==='browser-incompatible')return'This browser can\'t do online play (no WebRTC). Use Chrome or Edge.';
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return`Can't reach the online server (0.peerjs.com) from here (${t}). The network or the app showing the game blocks it: try Chrome or Edge, or another network.`;
   return'Online error: '+t+(e.message?' · '+String(e.message).slice(0,80):'')};
-function netOnline(){if(MODE!=='free')setMode('free');if(mapName!=='city')applyMap('city');$('#netHud').classList.add('on');toast('You\'re online',`Room ${NET.code} · stars are shared by everyone`);chatLine('','You\'re in the room. Press Enter to chat with everyone in it.','',true);netHud()}
-function netHud(){const names=[NET.name+' (you)',...[...NET.rp.values()].map(r=>r.n)];$('#netHud').innerHTML=`<b>Room ${NET.code}</b>${NET.host?' · you host':''}<br>${names.map(n=>n.replace(/[&<>]/g,'')).join('<br>')}`}
+function netOnline(){if(MODE!=='free')setMode('free');if(mapName!=='city')applyMap('city');$('#netHud').classList.add('on');toast('Private server',`Join code ${NET.code} · stars are shared by everyone`);chatLine('','You\'re on a private server. Press Enter to chat with everyone on it.','',true);netHud()}
+function netHud(){const e=$('#netHud'),rs=[...NET.rp.values()],add=(t,b)=>{const d=document.createElement(b?'b':'div');if(b)d.style.display='block';d.textContent=t;e.append(d)};e.textContent='';add(NET.pub?(NET.on?`Public server · ${rs.length+1} playing`:'Public server'):`Private server ${NET.code}`,1);if(NET.pub&&!NET.on)add(NET.st||'Connecting…');else{add(NET.name+' (you)');for(const r of rs.slice(0,9))add(r.n);if(rs.length>9)add(`and ${rs.length-9} more`);if(!rs.length)add(NET.pub?'Waiting for others to join':'Nobody has joined yet')}if(!running)srvUI()}
 /* other players */
 const RCOL=[0x2f7fd9,0xd9472f,0x2fae5a,0xd9a32f,0x8a3fd9,0x2fbfbf,0xd93f8a,0xe0e0e0];
 function addRemote(id,n){if(NET.rp.has(id)||id===NET.me)return NET.rp.get(id);const h=[...id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7),col=RCOL[Math.abs(h)%RCOL.length];
@@ -3658,18 +3673,23 @@ function addRemote(id,n){if(NET.rp.has(id)||id===NET.me)return NET.rp.get(id);co
   const rope=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(),new V3()]),new THREE.LineBasicMaterial({color:0x1b1b1b}));rope.frustumCulled=false;rope.visible=false;cityG.add(rope);
   const r={id,n,g,body,gun,shield:shd,tag,bubble,rope,el,ph:0,spd:0,tp:new V3(),ty:0,s:null,car:null,carKey:'',heli:null,heliKey:'',seen:false};NET.rp.set(id,r);netHud();return r}
 function remRemote(r){cityG.remove(r.g);if(r.tank)cityG.remove(r.tank.g);if(r.rope)cityG.remove(r.rope);if(r.car)cityG.remove(r.car);if(r.heli)cityG.remove(r.heli.g);r.el.remove()}
-function netRecv(d,conn){if(!d||typeof d!=='object')return;
-  if(d.t==='chat'){if(NET.host){if(!conn||!conn.pid)return;d={t:'chat',id:conn.pid,m:String(d.m??'').slice(0,160)};netSend(d,conn)}chatRecv(d);return}
-  if(NET.host&&d.t!=='hello'&&d.t!=='crime'&&d.t!=='clear')netSend(d,conn);   /* the host passes everything on */
-  if(d.t==='hello'){if(NET.host&&conn&&!conn.pid){conn.pid=d.id;netSend({t:'hello',id:d.id,n:d.n},conn)}if(!NET.rp.has(d.id)&&d.id!==NET.me){addRemote(d.id,String(d.n||'Player').slice(0,16));toast(`${String(d.n||'Player').slice(0,16)} joined`,'Press Enter to chat');chatLine('',`${String(d.n||'Player').slice(0,16)} joined the room`,'',true)}}
-  else if(d.t==='bye'){const r=NET.rp.get(d.id);if(r){toast(`${r.n} left`,'');chatLine('',`${r.n} left the room`,'',true);remRemote(r);NET.rp.delete(d.id);netHud()}}
-  else if(d.t==='s'){const r=NET.rp.get(d.id)||addRemote(d.id,d.n||'Player');const now=performance.now()/1000;if(r.lp){const q=now-r.lt;if(q>.01){const v=Math.min(40,Math.hypot(d.p[0]-r.lp[0],d.p[2]-r.lp[2])/q);r.spd=r.spd==null?v:r.spd*.55+v*.45}}r.lp=d.p;r.lt=now;r.s=d;r.tp.set(d.p[0],d.p[1],d.p[2]);r.ty=d.y;if(!r.seen){r.seen=true;r.g.position.copy(r.tp)}}
+function netApply(d){const r=NET.rp.get(d.id)||addRemote(d.id,d.n||'Player');const now=performance.now()/1000;if(r.lp){const q=now-r.lt;if(q>.01){const v=Math.min(40,Math.hypot(d.p[0]-r.lp[0],d.p[2]-r.lp[2])/q);r.spd=r.spd==null?v:r.spd*.55+v*.45}}r.lp=d.p;r.lt=now;r.s=d;r.tp.set(d.p[0],d.p[1],d.p[2]);r.ty=d.y;if(!r.seen){r.seen=true;r.g.position.copy(r.tp)}}
+function netRecv(d,conn){try{netRecv1(d,conn)}catch(e){}}
+function netRecv1(raw,conn){const d=netClean(raw,conn);if(!d)return;
+  if(NET.host){/* pass it on: aimed messages to the one they are for, positions together, the rest to everybody else */
+    if(d.t==='h'||d.t==='pk'){if(d.to!==NET.me){const c=NET.conns.find(c=>c.pid===d.to);if(c&&c.open)c.send(d);return}}
+    else if(d.t==='s'&&NET.pub){PUB.latest.set(d.id,d);pubFlush()}
+    else if(d.t!=='hello'&&d.t!=='crime'&&d.t!=='clear')netSend(d,conn)}
+  if(d.t==='chat'){chatRecv(d);return}if(d.t==='ss'){for(const x of d.a)if(x.id!==NET.me)netApply(x);return}if(d.t==='pk'){if(d.to===NET.me)speared(d.from);return}
+  if(d.t==='hello'){if(NET.host&&conn&&!conn.pid){conn.pid=conn.peer||d.id;d.id=conn.pid;netSend({t:'hello',id:d.id,n:d.n},conn)}if(!NET.rp.has(d.id)&&d.id&&d.id!==NET.me){addRemote(d.id,d.n);if(!NET.pub)toast(`${d.n} joined`,'Press Enter to chat');chatLine('',`${d.n} joined the ${NET.pub?'server':'room'}`,'',true)}}
+  else if(d.t==='bye')dropRemote(d.id);
+  else if(d.t==='s')netApply(d);
   else if(d.t==='f'){const a=new V3(...d.a),b=new V3(...d.b);tracer(a,b,.012);const dd=a.distanceTo(pl.p);const w=W.find(x=>x.id===d.w)||W[0];gunSound({...w.snd,v:w.snd.v*clamp(1.4/(1+dd*.06),.03,.8)})}
   else if(d.t==='x'){if(mapName==='city')explode(new V3(...d.p),{enemy:true,remote:true})}
-  else if(d.t==='h'){if(d.to===NET.me){const r=NET.rp.get(d.from);hurtPlayer(d.dmg,r?r.g.position:null);if(r&&pl.hp<=0)toast(`${r.n} got you`,'')}}
-  else if(d.t==='crime'){if(NET.host)crime(d.x/1.5,pl.p,true)}
-  else if(d.t==='clear'){if(NET.host){WANT.heat=0;WANT.stars=0;WANT.calmT=0;policeReset();netSend({t:'want',h:0})}}
-  else if(d.t==='want'){if(!NET.host)wantSet(d.h)}}
+  else if(d.t==='h'){if(d.to===NET.me){const r=NET.rp.get(d.from);hurtPlayer(d.dmg*PVP,r?r.g.position:null);if(r&&pl.hp<=0)toast(`${r.n} got you`,'')}}
+  else if(d.t==='crime'){if(NET.host&&!NET.pub)crime(d.x/1.5,pl.p,true)}
+  else if(d.t==='clear'){if(NET.host&&!NET.pub){WANT.heat=0;WANT.stars=0;WANT.calmT=0;policeReset();netSend({t:'want',h:0})}}
+  else if(d.t==='want'){if(!NET.host&&!NET.pub)wantSet(d.h)}}
 function wantSet(h){const was=WANT.stars;WANT.heat=h;WANT.stars=starsFor(h);if(WANT.stars>was){WANT.flashT=1.2;WANT.seenT=0;WANT.calmT=0;WANT.last.copy(pl.p);starSound();starTokens(was,WANT.stars)}else if(WANT.stars===0&&was>0){WANT.seenT=99;policeReset()}}
 function netFire(a,b,w){if(!NET.on)return;if(gameT-NET.fireT<.05&&NET.fireN>2)return;if(gameT-NET.fireT>=.05){NET.fireT=gameT;NET.fireN=0}NET.fireN++;
   netSend({t:'f',a:[+a.x.toFixed(2),+a.y.toFixed(2),+a.z.toFixed(2)],b:[+b.x.toFixed(2),+b.y.toFixed(2),+b.z.toFixed(2)],w:w.id})}
@@ -3695,10 +3715,10 @@ function ragFall(r,dt){let f=r.fall;if(!f){f=r.fall={th:.08,w:rand(1,2),dir:r.hi
   const pr=f.th/(PI/2),flop=Math.sin(f.t*9)*Math.exp(-f.t*2.5)*.35;r.g.rotation.y=f.dir+PI;r.body.rotation.set(-f.th,0,f.roll*pr);r.body.position.y=.12*pr;limbPose(r.body,.25+1.05*pr+flop,.28*pr+flop*.4)}
 function updNet(dt){if(!NET.on)return;
   if((NET.sendT-=dt)<=0){NET.sendT=1/15;const r2=v=>+v.toFixed(2),c=pl.car,h=pl.heli;
-    netSend({t:'s',id:NET.me,n:NET.name,p:[r2(pl.p.x),r2(pl.p.y),r2(pl.p.z)],y:r2(pl.yaw),w:W[cur].id,cr:pl.crouch?1:0,d:pl.downT>0?1:0,im:pl.immune>0?1:0,gr:pl.ground?1:0,ai:adsT>.5?1:0,sp:sprinting?1:0,hk:GH.state==='on'&&GH.a?[r2(GH.a.x),r2(GH.a.y),r2(GH.a.z)]:0,
+    netState({t:'s',id:NET.me,n:NET.name,p:[r2(pl.p.x),r2(pl.p.y),r2(pl.p.z)],y:r2(pl.yaw),w:W[cur].id,cr:pl.crouch?1:0,d:pl.downT>0?1:0,im:pl.immune>0?1:0,gr:pl.ground?1:0,ai:adsT>.5?1:0,sp:sprinting?1:0,hk:GH.state==='on'&&GH.a?[r2(GH.a.x),r2(GH.a.y),r2(GH.a.z)]:0,
       c:c?{ty:c.type,co:c.col||0x888888,p:[r2(c.pos.x),r2(c.pos.y),r2(c.pos.z)],y:r2(c.yaw),pt:r2(c.pitch),r:r2(c.roll),f:c.flip?1:0}:null,h:h?{k:h.kind,p:[r2(h.pos.x),r2(h.pos.y),r2(h.pos.z)],y:r2(h.yaw),pt:r2(h.pitch),r:r2(h.roll)}:null,tk:pl.tank?{p:[r2(pl.tank.pos.x),r2(pl.tank.pos.y),r2(pl.tank.pos.z)],y:r2(pl.tank.yaw),u:r2(pl.tank.tur.rotation.y),b:r2(pl.tank.bar.rotation.z)}:null,sd:pl.shield&&pl.shield.up&&!pl.car&&!pl.heli&&!pl.tank?1:0})}
-  if(NET.host&&(NET.wantT-=dt)<=0){NET.wantT=.5;netSend({t:'want',h:WANT.heat})}
-  for(const r of NET.rp.values()){const s=r.s;if(!s)continue;const k=1-Math.exp(-dt*12);r.g.visible=mapName==='city'&&!s.c&&!s.h&&!s.tk;if(r.g.position.distanceTo(r.tp)>25)r.g.position.copy(r.tp);else r.g.position.lerp(r.tp,k);
+  if(NET.host&&!NET.pub&&(NET.wantT-=dt)<=0){NET.wantT=.5;netSend({t:'want',h:WANT.heat})}
+  for(const r of NET.rp.values()){const s=r.s;if(!s)continue;const k=1-Math.exp(-dt*12);r.g.visible=mapName==='city'&&!s.c&&!s.h&&!s.tk&&!(NET.pub&&performance.now()/1000-r.lt>9);if(r.g.position.distanceTo(r.tp)>25)r.g.position.copy(r.tp);else r.g.position.lerp(r.tp,k);
     let dy=((r.ty+PI-r.g.rotation.y)%TAU+TAU+PI)%TAU-PI;if(s.d)ragFall(r,dt);else{if(r.fall){r.fall=null;limbPose(r.body,0,0);r.body.rotation.set(0,0,0);r.body.position.y=0;if(r.gun)r.gun.visible=true}r.g.rotation.y+=dy*k}r.body.scale.y=s.cr&&!s.d?.7:1;r.bubble.visible=!!s.im&&!s.d;
     if(!s.d&&!s.c&&!s.h){const spd=r.spd||0;r.ph+=dt*Math.min(spd,10)*1.9;
       if(s.hk)animPerson(r.body,r.ph,0,{reach:1});else if(!s.gr)animPerson(r.body,r.ph,0,{air:1,lean:clamp(spd/40,0,.4)});else animPerson(r.body,r.ph,clamp(spd/6,0,1),{aim:s.ai,lean:s.sp&&spd>7?.2:0})}
@@ -3722,8 +3742,8 @@ async function verCheck(first){if(!/(^|\.)(github\.io|localhost)$/.test(location
     const b=$('#updBtn'),t=$('#updTag');b.style.display='';b.textContent=`Update to version ${v}`;t.style.display='block';t.textContent=`New version ${v} is out · press U to update`}catch(_){}}
 $('#updBtn').addEventListener('click',updGo);setTimeout(()=>verCheck(true),50);setInterval(verCheck,120000,false);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck(false)});
 $('#netVer').textContent=`Version ${BUILD} · ${location.protocol==='file:'?'file copy':location.protocol==='http:'||location.protocol==='https:'?location.hostname:location.protocol.replace(':','')+' page'}`;
-$('#netHostB').addEventListener('click',()=>{audioInit();netHost()});$('#netJoinB').addEventListener('click',()=>{audioInit();netJoin()});$('#netLeaveB').addEventListener('click',()=>{netStop();netSay('You left the room.')});
-addEventListener('beforeunload',()=>{if(NET.on)netSend({t:'bye',id:NET.me})});
+$('#netHostB').addEventListener('click',()=>{audioInit();saveName();netHost()});$('#netJoinB').addEventListener('click',()=>{audioInit();saveName();netJoin()});$('#netJoinCode').addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='NumpadEnter'){audioInit();saveName();netJoin()}});
+addEventListener('pagehide',()=>{if(NET.peer){if(NET.on)netSend({t:'bye',id:NET.me});try{NET.peer.destroy()}catch(e){}}});
 function gfxApply(){if(PALM.hi){for(const s of[...PALM.hi,...PALM.lo]){s.t.visible=s.c.visible=GFX.trees}PALM.at.set(1e9,0,0)}for(const P of PALM.list)if(P.sol)P.sol.y1=GFX.trees?P.h:-1;MTNB.value=GFX.bump?1:0;
   const a=$('#gTrees'),b=$('#gBump');a.textContent='Trees: '+(GFX.trees?'on':'off');a.classList.toggle('on',GFX.trees);b.textContent='Mountain detail: '+(GFX.bump?'fine':'plain');b.classList.toggle('on',GFX.bump);const ch=$('#gChat');ch.textContent='Chat: '+(GFX.chat?'on':'off');ch.classList.toggle('on',GFX.chat)}
 const gfxSave=()=>{try{localStorage.setItem('bp-gfx',JSON.stringify(GFX))}catch(e){}};
@@ -5294,15 +5314,15 @@ const chBlip=f=>{if(AC)tone(AC.currentTime,{f,f2:f*1.25,d:.09,type:'sine',v:.05}
 /* ---------- opening, closing, sending ---------- */
 function chatOpen(){if(CHAT.open||!GFX.chat||!running||panelOpen||LAB.on||LP.on||BRK.on)return false;CHAT.open=true;for(const k in keys)keys[k]=false;mouseL=mouseR=false;closeWheel();chIn.value='';chBox.classList.add('on');CHAT.who=pl.downT>0?null:personNear();if(CHAT.who)holdStill(CHAT.who,40);chatLabel();chIn.focus({preventScroll:true});return true}
 function chatClose(){if(!CHAT.open)return;CHAT.open=false;chBox.classList.remove('on');chIn.blur();for(const k in keys)keys[k]=false;for(const l of CHAT.log)if(performance.now()-l.t<9000)l.d.classList.remove('old');if(CHAT.who)holdStill(CHAT.who,3)}
-function chatLabel(){const n=NET.on?NET.rp.size:0,w=CHAT.who;chTo.textContent=w&&n?`${nameOf(w)} + room`:w?`To ${nameOf(w)}`:NET.on?`Room ${NET.code}`:'Say'}
+function chatLabel(){const n=NET.on?NET.rp.size:0,w=CHAT.who;chTo.textContent=w&&n?`${nameOf(w)} + ${NET.pub?'everyone':'server'}`:w?`To ${nameOf(w)}`:NET.on?(NET.pub?'Everyone':'Server'):'Say'}
 chIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing)return;if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();const t=chIn.value;chatSend(t);chatClose()}else if(e.code==='Escape'||e.code==='Tab'){e.preventDefault();chatClose()}});
 chIn.addEventListener('keyup',e=>e.stopPropagation());chIn.addEventListener('blur',()=>setTimeout(()=>{if(CHAT.open&&document.activeElement!==chIn)chatClose()},0));
-function chatSend(raw){const m=chClean(raw);if(!m)return;const now=performance.now();CHAT.sent=CHAT.sent.filter(t=>now-t<8000);if(CHAT.sent.length>=6){chatLine('','Slow down a little: wait a few seconds before the next message.','',true);return}CHAT.sent.push(now);
-  chatLine(NET.on?NET.name:'You',m,'#7dff8f');chBlip(620);const others=NET.on&&NET.rp.size>0;if(others)netSend({t:'chat',id:NET.me,m});let w=CHAT.who;if(w&&!canHear(w))w=null;
+function chatSend(raw){let m=chClean(raw);if(!m)return;const now=performance.now();CHAT.sent=CHAT.sent.filter(t=>now-t<8000);if(CHAT.sent.length>=6){chatLine('','Slow down a little: wait a few seconds before the next message.','',true);return}CHAT.sent.push(now);
+  if(NET.pub)m=pubText(m);chatLine(NET.on?NET.name:'You',m,'#7dff8f');chBlip(620);const others=NET.on&&NET.rp.size>0;if(others)netSend({t:'chat',id:NET.me,m});let w=CHAT.who;if(w&&!canHear(w))w=null;
   if(w){const o=w.o;holdStill(w,30);const a=answer(w,m);if(a)pend.push({t:clamp(.55+a.length*.012,.6,1.7),f:()=>{if(!stillThere(w))return;chatLine(nameOf(w),a,'#ffd27a');chatBubble(o,()=>headOf(w),a);chBlip(w.k==='p2'?300:250+(o.tk.v*140));holdStill(w,7);const f=o.tk.then;o.tk.then=null;if(f)f()}})}
-  else if(!others)chatLine('',NET.on?'Nobody else is in the room yet.':mapName==='city'?'Nobody is close enough to hear you. Walk up to someone first.':'There is nobody here to talk to.','',true)}
+  else if(!others)chatLine('',NET.on?'Nobody else is on the server yet.':mapName==='city'?'Nobody is close enough to hear you. Walk up to someone first.':'There is nobody here to talk to.','',true)}
 /* from another player */
-function chatRecv(d){if(!GFX.chat||d.id===NET.me)return;const r=NET.rp.get(d.id),m=chClean(d.m);if(!r||!m)return;const now=performance.now(),q=(CHAT.got.get(d.id)||[]).filter(t=>now-t<10000);if(q.length>=10)return;q.push(now);CHAT.got.set(d.id,q);
+function chatRecv(d){if(!GFX.chat||d.id===NET.me)return;const r=NET.rp.get(d.id);let m=chClean(d.m);if(NET.pub)m=pubText(m);if(!r||!m||MUTED.has(d.id))return;const now=performance.now(),q=(CHAT.got.get(d.id)||[]).filter(t=>now-t<10000);if(q.length>=10)return;q.push(now);CHAT.got.set(d.id,q);
   chatLine(r.n,m,'#7fd4ff');chatBubble(r,()=>{const s=r.s;return s&&(s.c||s.h||s.tk)?r.tp.clone().setY(r.tp.y+2.6):r.g.position.clone().setY(r.g.position.y+2.55)},m,'pl');chBlip(880)}
 /* ---------- who is listening ---------- */
 const TNAMES=['Alex','Sam','Jordan','Robin','Casey','Morgan','Riley','Jamie','Taylor','Quinn','Avery','Drew','Frankie','Kai','Reese','Skyler','Charlie','Dana','Jesse','Lee','Max','Noel','Pat','Remy','Sasha','Toni','Val','Wren','Ash','Blake','Cameron','Ellis','Harper','Indigo','Marlowe','Nico','Ollie','Parker','Rowan','Sage'];
@@ -5378,10 +5398,97 @@ function answer(w,msg){const o=w.o,T=talker(o),s=msg.toLowerCase().replace(/[‘
   if(/\?\s*$|^(what|why|when|who|how|can|do|does|is|are|will|did)\b/.test(s))return one(T,['Good question. No idea.','You\'d have to ask someone smarter than me.','Hmm. I honestly don\'t know.','Why do you ask?','I know streets, not answers. Try me on directions.']);
   return one(T,[['Oh, interesting!','I see. And then?','Huh, really?','That\'s one way to look at it.'],['If you say so.','Is this going somewhere?','Mm-hm.'],['Oh. Okay. Um.','Right... sure.','If you think so...'],['No way! Tell me everything.','Ha, I love this city.','You should write that down.']][T.mood])}
 /* ---------- every frame: fade old lines, keep bubbles over heads ---------- */
-function updChat(dt){const now=performance.now();if(CHAT.open&&!running)chatClose();if((CHAT.tick-=dt)<0){CHAT.tick=.25;for(const l of CHAT.log)if(now-l.t>9000)l.d.classList.add('old');if(CHAT.open){if(!CHAT.who||!canHear(CHAT.who)){CHAT.who=pl.downT>0?null:personNear();if(CHAT.who)holdStill(CHAT.who,40)}chatLabel()}}
+function updChat(dt){const now=performance.now();chBox.style.visibility=running?'':'hidden';if(CHAT.open&&!running)chatClose();if((CHAT.tick-=dt)<0){CHAT.tick=.25;for(const l of CHAT.log)if(now-l.t>9000)l.d.classList.add('old');if(CHAT.open){if(!CHAT.who||!canHear(CHAT.who)){CHAT.who=pl.downT>0?null:personNear();if(CHAT.who)holdStill(CHAT.who,40)}chatLabel()}}
   for(const[k,b]of CHAT.bub){const p=b.pos();if(gameT>b.t||k.state==='dead'||k.state==='off'||k.id&&k.seen!==undefined&&!NET.rp.has(k.id)){b.el.remove();CHAT.bub.delete(k);continue}
     const d=p.distanceTo(cam.position);_tp.copy(p).project(cam);if(_tp.z>1||d>60||!running||panelOpen){b.el.style.opacity=0;continue}const x=(_tp.x*.5+.5)*innerWidth,y=(-_tp.y*.5+.5)*innerHeight;b.el.style.opacity=clamp((b.t-gameT)*3,0,1);b.el.style.transform=`translate(${clamp(x,130,innerWidth-130).toFixed(0)}px,${clamp(y,60,innerHeight-40).toFixed(0)}px) translate(-50%,-100%)`}
   for(const p of P2)if(p.tk&&p.state==='idle'&&p.role!=='butler'&&p.role!=='thug'&&CHAT.bub.has(p))p.g.rotation.y=p.yaw=dampA(p.yaw,Math.atan2(pl.p.x-p.pos.x,pl.p.z-p.pos.z),5,dt)}
+
+/* ---------- public servers: pick Public and you are in with everyone else who did ----------
+   There is no server computer: players connect straight to each other, and one of them passes everything on. Public rooms have
+   fixed names, so nobody needs a code. The first to arrive claims the name and becomes that room's host without noticing; everyone
+   after finds the name taken and joins. When a room is full the next one is used, and when a host leaves, whoever is quickest
+   claims the name again and the rest follow. Somebody hosting alone looks round now and then for a busier room to move to. */
+const PUB={on:false,tok:0,slot:0,again:0,fl:0,last:0,latest:new Map(),peek:0},PUBCAP=12,PUBSLOTS=8,PUBPRE=`gtc-public-${BUILD}-`,pnow=()=>performance.now();
+const pubSay=s=>{NET.st=s;netSay(s);netHud()};
+function netClear(){if(NET.peer){netSend({t:'bye',id:NET.me});const p=NET.peer;NET.peer=null;try{p.destroy()}catch(e){}}NET.conns=[];NET.on=false;NET.host=false;for(const r of NET.rp.values())remRemote(r);NET.rp.clear();PUB.latest.clear()}
+function netPublic(){if(!netReady()){netSay(netWhy());toast('Can\'t go online right now','The reason is on the menu');return false}netStop();NET.name=netName();PUB.on=NET.pub=true;PUB.again=0;if(MODE!=='free')setMode('free');if(mapName!=='city')applyMap('city');pubTry(1);return true}
+/* claim this room's name; if somebody has it, join them */
+function pubTry(slot){netClear();const tok=++PUB.tok,live=()=>PUB.on&&tok===PUB.tok;if(slot>PUBSLOTS){pubSay('Public servers are full or out of reach · trying again soon');setTimeout(()=>{if(live())pubTry(1)},9000);return}
+  PUB.slot=slot;pubSay('Joining a public server…');const id=PUBPRE+slot,peer=NET.peer=new Peer(id,{debug:0});
+  peer.on('open',()=>{if(NET.on&&NET.peer===peer)return;if(live())pubHost(peer,id);else try{peer.destroy()}catch(e){}});
+  peer.on('error',e=>{if(!live()||NET.on)return;if(e.type==='unavailable-id')pubJoin(slot,tok);else if(e.type!=='peer-unavailable'){pubSay(netErr(e));setTimeout(()=>{if(live()&&!NET.on)pubTry(1)},7000)}});
+  peer.on('disconnected',()=>{if(live()&&NET.peer===peer&&!peer.destroyed)try{peer.reconnect()}catch(e){}})}
+function pubHost(peer,id){Object.assign(NET,{on:true,host:true,me:id,code:''});PUB.again=0;
+  peer.on('connection',conn=>{conn.lt=pnow();
+    conn.on('data',d=>{if(!d||typeof d!=='object'||NET.peer!==peer)return;conn.lt=pnow();
+      if(d.t==='ask'){conn.send({t:'room',n:NET.conns.length+1,cap:PUBCAP});return}
+      if(conn.pid){netRecv(d,conn);return}if(d.t!=='hello')return;
+      if(NET.conns.length+1>=PUBCAP){conn.send({t:'full'});return}conn.pid=conn.peer;const n=safeName(d.n);
+      conn.send({t:'hello',id:NET.me,n:NET.name});for(const r of NET.rp.values())conn.send({t:'hello',id:r.id,n:r.n});netSend({t:'hello',id:conn.pid,n});NET.conns.push(conn);addRemote(conn.pid,n);chatLine('',`${n} joined the server`,'',true);netHud()});
+    const gone=()=>{const i=NET.conns.indexOf(conn);if(i<0)return;NET.conns.splice(i,1);PUB.latest.delete(conn.pid);dropRemote(conn.pid);netSend({t:'bye',id:conn.pid})};conn.on('close',gone);conn.on('error',gone)});
+  pubIn();setTimeout(pubLook,400)}
+function pubJoin(slot,tok){const live=()=>PUB.on&&tok===PUB.tok;const old=NET.peer;NET.peer=null;try{old&&old.destroy()}catch(e){}
+  const peer=NET.peer=new Peer({debug:0});let done=false;const fail=again=>{if(done||!live()||NET.on)return;done=true;if(again&&PUB.again<2){PUB.again++;setTimeout(()=>{if(live())pubTry(slot)},rand(200,900))}else{PUB.again=0;pubTry(slot+1)}};
+  const timer=setTimeout(()=>fail(false),8000);
+  peer.on('open',id=>{if(!live())return;NET.me=id;const conn=peer.connect(PUBPRE+slot,{reliable:true,serialization:'json'});conn.on('open',()=>conn.send({t:'hello',n:NET.name}));
+    conn.on('data',d=>{if(!live()||!d||typeof d!=='object')return;PUB.last=pnow();if(d.t==='full'){fail(false);return}
+      if(!NET.on&&d.t==='hello'){done=true;clearTimeout(timer);Object.assign(NET,{on:true,host:false,code:'',conns:[conn]});PUB.slot=slot;PUB.again=0;pubIn()}if(NET.on)netRecv(d,conn)});
+    const gone=()=>{if(!live())return;if(NET.on)pubLost();else fail(true)};conn.on('close',gone);conn.on('error',gone)});
+  peer.on('error',e=>{if(!live()||NET.on)return;fail(e.type==='peer-unavailable')})}
+/* the one who passed everything on has gone: everybody looks for the room again, at slightly different moments */
+function pubLost(){const tok=PUB.tok;netClear();pubSay('The server moved · reconnecting…');setTimeout(()=>{if(PUB.on&&tok===PUB.tok)pubTry(1)},rand(150,1600))}
+function pubIn(){PUB.last=pnow();$('#netHud').classList.add('on');NET.st='';netSay('You are on the public server.');netHud();if(!PUB.said){PUB.said=true;chatLine('','You\'re on the public server. Anyone playing can read this chat, so never share your real name, address or passwords.','',true)}}
+/* alone here: is there a busier room? */
+function pubLook(){if(!PUB.on||!NET.host||NET.conns.length||!NET.peer)return;const peer=NET.peer,mine=PUB.slot,tok=PUB.tok;for(let n=1;n<=4;n++){if(n===mine)continue;let c;try{c=peer.connect(PUBPRE+n,{reliable:true,serialization:'json'})}catch(e){continue}if(!c)continue;c.on('open',()=>c.send({t:'ask'}));
+    c.on('data',d=>{if(d&&d.t==='room'&&PUB.on&&tok===PUB.tok&&!NET.conns.length&&d.n<d.cap&&(n<mine||d.n>=2)){const t=++PUB.tok;netClear();PUB.slot=n;pubSay('Joining a public server…');pubJoin(n,t)}else try{c.close()}catch(e){}});setTimeout(()=>{try{c.close()}catch(e){}},9000)}}
+setInterval(()=>{if(!PUB.on||!NET.on)return;netSend({t:'hb'});const t=pnow();if(NET.host){for(const c of NET.conns.slice())if(t-c.lt>25000)try{c.close()}catch(e){}if(!NET.conns.length&&(PUB.peek=(PUB.peek+1)%6)===0)pubLook()}else if(t-PUB.last>16000)pubLost()},4000);
+/* everyone's positions go out together, at most 12 times a second */
+function netState(d){if(NET.pub&&NET.host){PUB.latest.set(NET.me,d);pubFlush()}else netSend(d)}
+function pubFlush(){const t=pnow();if(t-PUB.fl<80)return;PUB.fl=t;if(NET.conns.length&&PUB.latest.size)netSend({t:'ss',a:[...PUB.latest.values()]});PUB.latest.clear()}
+/* ---------- nothing from outside is trusted: whatever comes in is measured, trimmed and stamped with who really sent it ---------- */
+const nNum=(v,m=1e4)=>typeof v==='number'&&isFinite(v)?clamp(v,-m,m):0,nV3=a=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(v=>typeof v==='number'&&isFinite(v))?a.slice(0,3).map(v=>clamp(v,-9000,9000)):null;
+const safeName=n=>{const s=String(n??'').replace(/[^\w \-.]/g,'').replace(/\s+/g,' ').trim().slice(0,16);return s&&cleanWords(s)===s?s:'Player'};
+function cleanState(d){const p=nV3(d.p);if(!p||typeof d.id!=='string'||!d.id)return null;const c=d.c&&typeof d.c==='object'&&CDEF[d.c.ty]&&nV3(d.c.p),h=d.h&&typeof d.h==='object'&&nV3(d.h.p),k=d.tk&&typeof d.tk==='object'&&nV3(d.tk.p),f=v=>v?1:0;
+  return{t:'s',id:String(d.id).slice(0,64),n:safeName(d.n),p,y:nNum(d.y),w:String(d.w).slice(0,12),cr:f(d.cr),d:f(d.d),im:f(d.im),gr:f(d.gr),ai:f(d.ai),sp:f(d.sp),hk:nV3(d.hk)||0,sd:f(d.sd),c:c?{ty:d.c.ty,co:Math.max(0,Math.round(nNum(d.c.co,0xffffff))),p:c,y:nNum(d.c.y),pt:nNum(d.c.pt,7),r:nNum(d.c.r,7),f:f(d.c.f)}:null,h:h?{k:d.h.k==='police'?'police':'civ',p:h,y:nNum(d.h.y),pt:nNum(d.h.pt,7),r:nNum(d.h.r,7)}:null,tk:k?{p:k,y:nNum(d.tk.y),u:nNum(d.tk.u),b:nNum(d.tk.b,7)}:null}}
+/* returns the message made safe, or null to drop it */
+function netClean(d,conn){if(!d||typeof d!=='object'||Array.isArray(d))return null;
+  if(NET.host&&conn){if(!conn.pid&&d.t!=='hello')return null;const t=pnow();if(t-(conn.ft||0)>1000){conn.ft=t;conn.fn=conn.fx=0}if(++conn.fn>90)return null;if(d.t==='x'&&++conn.fx>4)return null;if(conn.pid){if(d.t==='s'||d.t==='bye'||d.t==='chat'||d.t==='hello')d.id=conn.pid;else if(d.t==='h'||d.t==='pk')d.from=conn.pid}}
+  switch(d.t){case's':return cleanState(d);case'ss':return NET.host||!Array.isArray(d.a)?null:{t:'ss',a:d.a.slice(0,24).map(x=>x&&typeof x==='object'?cleanState(x):null).filter(Boolean)};
+    case'hello':return{t:'hello',id:String(d.id??'').slice(0,64),n:safeName(d.n)};case'bye':return{t:'bye',id:String(d.id??'').slice(0,64)};
+    case'f':{const a=nV3(d.a),b=nV3(d.b);return a&&b?{t:'f',a,b,w:String(d.w).slice(0,12)}:null}case'x':{const p=nV3(d.p);return p?{t:'x',p}:null}
+    case'h':return{t:'h',to:String(d.to).slice(0,64),from:String(d.from).slice(0,64),dmg:clamp(nNum(d.dmg),0,250)};case'pk':return{t:'pk',to:String(d.to).slice(0,64),from:String(d.from).slice(0,64)};
+    case'crime':return{t:'crime',x:clamp(nNum(d.x),0,1e4)};case'clear':return{t:'clear'};case'want':return NET.host?null:{t:'want',h:Math.max(0,nNum(d.h,1e9))};case'chat':return{t:'chat',id:String(d.id??'').slice(0,64),m:String(d.m??'').slice(0,160)}}return null}
+function dropRemote(id,quiet){const r=NET.rp.get(id);if(!r)return;if(!NET.pub)toast(`${r.n} left`,'');chatLine('',`${r.n} left the ${NET.pub?'server':'room'}`,'',true);remRemote(r);NET.rp.delete(id);netHud()}
+/* ---------- public chat: swear words, links, phone numbers and addresses are blanked; anyone can be muted ---------- */
+const BADW='shpx fuvg ovgpu phag nffubyr qvpx chffl pbpx juber fyhg onfgneq avttre avttn snttbg snt ergneq encr cbea ahqr ahqrf frkl xlf phz qvyqb cravf intvan gvgf obbof'.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97)).split(' ').sort((a,b)=>b.length-a.length);
+const BADR=new RegExp(`\\b(?:mother)?(?:${BADW.join('|')})(?:s|ed|er|ers|ing|in|y|es|head|face)?\\b`,'g');
+function cleanWords(s){const n=s.toLowerCase().replace(/[013457@$!]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t','@':'a',$:'s','!':'i'})[c]);let o=s,m;BADR.lastIndex=0;while((m=BADR.exec(n)))o=o.slice(0,m.index)+'*'.repeat(m[0].length)+o.slice(m.index+m[0].length);return o}
+const pubText=s=>cleanWords(s.replace(/\S+@\S+\.\S+/g,'[removed]').replace(/\b(?:https?:\/\/|www\.)\S+|\b[\w-]+\.(?:com|net|org|io|gg|me|tv|co|xyz|ru|app|link)\b\S*/gi,'[link]').replace(/(?:\+?\d[\s().-]?){7,}/g,'[number]'));
+const MUTED=new Set();
+/* ---------- the menu: public, private or alone ---------- */
+function srvUI(){const box=$('#srvNow'),on=PUB.on||NET.on,pk=$('#srvPick');pk.style.display=on?'none':'';$('#privBox').style.display=!on&&NET.priv?'':'none';$('#privB').classList.toggle('on',!!NET.priv);box.style.display=on?'':'none';
+  play.textContent=play.disabled?play.textContent:GAMEON?'Resume':on?'Start playing':MODE==='story'?'Play story':MODE==='creative'?'Play creative':'Play alone';if(!on)return;
+  box.textContent='';const h=document.createElement('div');h.className='srvH';h.textContent=NET.pub?`Public server${NET.on?` · ${NET.rp.size+1} playing`:''}`:`Private server · join code `;if(!NET.pub){const c=document.createElement('b');c.textContent=NET.code;h.append(c)}box.append(h);
+  for(const r of NET.rp.values()){const d=document.createElement('div');d.className='srvP';const n=document.createElement('span');n.textContent=r.n;const b=document.createElement('button');b.className='gfxb';b.textContent=MUTED.has(r.id)?'Unmute':'Mute';b.addEventListener('click',()=>{MUTED.has(r.id)?MUTED.delete(r.id):MUTED.add(r.id);srvUI()});d.append(n,b);box.append(d)}
+  const l=document.createElement('button');l.className='gfxb';l.textContent='Leave server';l.addEventListener('click',()=>{const p=NET.pub;netStop();netSay(p?'You left the public server.':'You left the private server.');srvUI()});box.append(l)}
+let GAMEON=false;
+$('#pubB').addEventListener('click',()=>{audioInit();saveName();if(netPublic()){GAMEON=true;start()}srvUI()});$('#privB').addEventListener('click',()=>{NET.priv=!NET.priv;saveName();srvUI();if(NET.priv)netSay('Create a server and send your friends the code, or type the code you were given.')});
+const saveName=()=>{try{localStorage.setItem('bp-name',$('#netName').value.trim())}catch(_){}};$('#netName').addEventListener('change',saveName);try{$('#netName').value=localStorage.getItem('bp-name')||''}catch(_){}
+/* ---------- the grappler as a spear ----------
+   With the grappler out, a player in your sights within 110 m can be speared, and the target is generous: about 3 m round anybody who
+   is swinging or in the air, half that on the ground, and a little more with distance. The hook follows them once it is away. */
+const PIERCE=62,JAM=15,_pv=new V3();
+function hookPrey(){if(!NET.on||mapName!=='city'||pl.downT>0)return null;let best=null,bs=1e9;const o=cam.position;for(const r of NET.rp.values()){const s=r.s;if(!s||s.c||s.h||s.tk||s.d||!r.g.visible)continue;_pv.copy(r.g.position);_pv.y+=1;_pv.sub(o);const d=_pv.length();if(d>110||d<1.4)continue;const al=_pv.dot(camF);if(al<=0)continue;
+    const off=Math.sqrt(Math.max(0,d*d-al*al)),R=s.hk||!s.gr?3.2+al*.035:1.5+al*.015;if(off>R)continue;const sc=off/R+d*.004;if(sc>=bs)continue;const h=raycast(o,_pv.clone().divideScalar(d),Math.max(.1,d-1.5),{noCars:true,noThin:true});if(h)continue;bs=sc;best=r}return best}
+function spearFire(w,r){if(GH.state==='on')hookRelease(false);w.next=gameT+.5;Object.assign(GH,{state:'fly',prey:r,t:0,hit:null,heli:null,maxT:1e9,downAt:gameT,tap:null});GH.piv.length=0;w.P.head.visible=false;loseImmune();
+  if(AC){const t=AC.currentTime;nz(t,.22,{type:'bandpass',f:1900,f2:700,v:.28});tone(t,{f:330,f2:120,d:.14,v:.13})}}
+function spearFly(dt){const r=GH.prey,s=r.s;GH.t+=dt;if(!NET.rp.has(r.id)||!s||s.c||s.h||s.tk||s.d){GH.prey=null;GH.state='back';return}const p=r.g.position.clone();p.y+=1.15;const to=p.clone().sub(cam.position),d=to.length(),go=GH.t*HOOK_SPEED*.6;to.divideScalar(d||1);if(go<d){GH.p.copy(cam.position).addScaledVector(to,go);return}
+  GH.p.copy(p);GH.prey=null;GH.state='back';if(s.im){shieldSpark(p,to);toast(`${r.n} is protected`,'They just came back');return}bloodHit(p,to,14,1);r.hitDir=Math.atan2(to.x,to.z);netSend({t:'pk',to:r.id,from:NET.me});toast(`You speared ${r.n}`,`No grappler for them for ${JAM} seconds`);if(AC){const t=AC.currentTime;nz(t,.16,{type:'lowpass',f:900,f2:200,v:.4});tone(t,{f:150,f2:60,d:.18,v:.2});tone(t+.05,{f:1250,f2:900,d:.2,type:'triangle',v:.07})}}
+/* somebody's hook has gone through you */
+function speared(from){const r=NET.rp.get(from);if(!r||r.tp.distanceTo(pl.p)>160||pl.car||pl.heli||pl.tank||pl.downT>0||pl.god||pl.immune>0||gameT<(GH.grace||0))return;GH.grace=gameT+2.5;if(GH.state==='on'||GH.state==='fly')hookRelease(false);GH.jam=gameT+JAM;GH.prey=null;pl.v.multiplyScalar(.3);pl.v.y=Math.min(pl.v.y,0);const a=pl.armor;pl.armor=0;hurtPlayer(PIERCE,r.g.position);pl.armor=a;shake=Math.max(shake,.03);rollKick=(Math.random()<.5?-1:1)*.16;
+  const n=r.n;toast(pl.hp<=0?`${n} speared you`:`Speared by ${n}`,`Your grappler is jammed for ${JAM} seconds`);if(AC){const t=AC.currentTime;nz(t,.25,{type:'lowpass',f:1100,f2:180,v:.5});tone(t,{f:120,f2:45,d:.3,v:.25})}bloodDecal(pl.p.clone().add(new V3(0,.1,0)),1,UP)}
+const jamEl=document.createElement('div');jamEl.className='hud';jamEl.style.cssText='left:50%;top:calc(50% + 74px);transform:translateX(-50%);font:700 14px "Chakra Petch",sans-serif;color:#ff8f86;background:rgba(40,8,8,.72);border:1px solid #ff5a4a;border-radius:999px;padding:4px 14px;opacity:0;transition:opacity .25s';document.body.append(jamEl);
+function updJam(){const l=(GH.jam||0)-gameT,on=l>0&&running&&pl.downT<=0;jamEl.style.opacity=on?1:0;if(on)jamEl.textContent=`Grappler jammed · ${Math.ceil(l)} s`;else if(GH.jam&&l<=0){GH.jam=0;if(running&&pl.downT<=0){click(1800,.2,.05);toast('Grappler ready again','')}}}
 
 /* ---------- HUD ---------- */
 const hud={an:$('#an'),am:$('#am'),aw:$('#aw'),icon:$('#aicon'),spd:$('#spd'),hgt:$('#hgt'),toast:$('#toast'),xh:$('#xh'),scope:$('#scope'),flash:$('#flash'),vign:$('#vign'),rl:$('#reload'),hint:$('#hint'),prompt:$('#prompt'),rts:$('#rts'),ammo:$('#ammo'),car:$('#carhud'),mph:$('#mph'),cname:$('#cname')};
@@ -5489,11 +5596,11 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 document.addEventListener('pointerlockerror',()=>{noLock=true;$('#note').textContent='Mouse lock is blocked here, so look by moving the mouse. Esc pauses.'});
 const menu=$('#menu'),play=$('#play');
 const menuHidden=()=>menu.classList.contains('off');
-function pause(){chatClose();running=false;wheelOpen=false;$('#wheel').classList.remove('on');mouseL=mouseR=false;menu.classList.remove('off');play.textContent='Resume'}
+function pause(){chatClose();running=false;wheelOpen=false;$('#wheel').classList.remove('on');mouseL=mouseR=false;menu.classList.remove('off');GAMEON=true;srvUI()}
 function start(){audioInit();if(AC&&AC.state==='suspended')AC.resume();menu.classList.add('off');running=true;
   if(!noLock){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{noLock=true;$('#note').textContent='Mouse lock is blocked here, so look by moving the mouse. Esc pauses.'})}catch(e){noLock=true}}}
-play.addEventListener('click',start);
-document.querySelectorAll('.mapb').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.map!==mapName){applyMap(b.dataset.map);play.textContent='Play'}}));
+play.addEventListener('click',()=>{GAMEON=true;start()});
+document.querySelectorAll('.mapb').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.map!==mapName){applyMap(b.dataset.map);GAMEON=false;srvUI()}}));
 canvas.addEventListener('click',()=>{if(running&&!locked&&!noLock){try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}});
 $('#sens').addEventListener('input',e=>{sens=+e.target.value;$('#senso').textContent=sens.toFixed(2);try{localStorage.setItem('bp-sens',sens)}catch(_){}});
 try{const s=+localStorage.getItem('bp-sens');if(s>0){sens=s;$('#sens').value=s;$('#senso').textContent=s.toFixed(2)}}catch(_){}
@@ -5581,10 +5688,10 @@ function explode1(e,o){KILLSRC='blast';blastP2(e,!o.enemy);KILLSRC='';if(NET.on&
   if(!pl.car&&!pl.heli&&!pl.tank){const c=pl.p.clone().add(new V3(0,.9,0)),dd=c.distanceTo(e),R=9.5;
     if(dd<R){const f=1-dd/R;const dir=c.clone().sub(e).normalize();dir.y+=.3;dir.normalize();
       const imp=33*Math.pow(f,.6);pl.v.addScaledVector(dir,imp);if(pl.v.y<imp*.4)pl.v.y=imp*.4;if(pl.v.length()>62)pl.v.setLength(62);pl.ground=false;pl.blasted=true;pl.start.copy(pl.p);pl.peak=pl.p.y;
-      flashA=Math.max(flashA,f*.7);vignA=Math.max(vignA,f);rollKick=(Math.random()<.5?-1:1)*f*.12;deafen(f);if(o.enemy)hurtPlayer(85*f*PERK.blast)}}
+      flashA=Math.max(flashA,f*.7);vignA=Math.max(vignA,f);rollKick=(Math.random()<.5?-1:1)*f*.12;deafen(f);if(o.enemy)hurtPlayer(85*f*PERK.blast*(o.remote?PVP:1))}}
   for(const c of cars){if(c===o.car||!c.g.visible)continue;const cc=c.pos.clone().add(new V3(0,c.H*.5,0)),dd=cc.distanceTo(e);if(dd>10)continue;const f=1-dd/10;
     const dir=cc.sub(e).normalize();dir.y+=.6;dir.normalize();c.vel.addScaledVector(dir,18*f);c.air=true;c.sleep=false;c.spinP+=rand(-3,3)*f;c.spinR+=rand(-4,4)*f;damageCar(c,150*f);
-    if(pl.car===c){shake=Math.max(shake,.06*f);flashA=Math.max(flashA,f*.5);deafen(f*.7);if(o.enemy)hurtPlayer(55*f)}}
+    if(pl.car===c){shake=Math.max(shake,.06*f);flashA=Math.max(flashA,f*.5);deafen(f*.7);if(o.enemy)hurtPlayer(55*f*(o.remote?PVP:1))}}
   for(const q of helis){if(q===o.car||q.dead)continue;const dd=q.pos.clone().add(new V3(0,1.5,0)).distanceTo(e);if(dd>11)continue;const f=1-dd/11;damageHeli(q,260*f);q.vel.addScaledVector(q.pos.clone().sub(e).normalize(),10*f)}
   for(const q of tanks){if(q===o.car||!q.alive)continue;const dd=q.pos.clone().add(new V3(0,1.2,0)).distanceTo(e);if(dd>9)continue;damageTank(q,420*(1-dd/9))}
   if(mapName==='city'){KILLSRC='blast';knockNPCs(e,9,16,!o.enemy);KILLSRC=''}
@@ -5731,7 +5838,7 @@ function updateCamera(dt){
   const focus=snapShadow(pl.car?pl.car.pos:pl.p);sun.position.copy(focus).addScaledVector(SUN,200);sun.target.position.copy(focus);
   const inv=cam.quaternion.clone().invert();vmSun.position.copy(SUN).applyQuaternion(inv);vmHemi.position.copy(UP).applyQuaternion(inv);
   if(mapName==='city'){const sh=raycast(cam.position,SUN,2500,{noCars:true});vmSun.intensity=damp(vmSun.intensity,sh?MAPS.city.sunI*.08:MAPS.city.sunI,10,dt)}}
-function updateWorld(dt){SM.pr='';updNet(dt);updChat(dt);if(pl.immune>0)pl.immune=Math.max(0,pl.immune-dt);
+function updateWorld(dt){SM.pr='';try{updNet(dt)}catch(e){for(const r of NET.rp.values())r.s=null}updChat(dt);updJam();if(pl.immune>0)pl.immune=Math.max(0,pl.immune-dt);
   for(let i=pend.length-1;i>=0;i--){pend[i].t-=dt;if(pend[i].t<=0){const f=pend[i].f;pend.splice(i,1);f()}}
   for(let i=rockets.length-1;i>=0&&running;i--){const r=rockets[i];r.t+=dt;
     const sp=r.v.length(),vm=r.vmax||110;if(r.t>.12&&sp<vm)r.v.addScaledVector(r.dir,Math.min(140*dt,vm-sp));r.v.y-=1.5*dt;
@@ -5810,11 +5917,11 @@ setTimeout(()=>{
   W[cur].model.visible=true;hudWeapon();applyMap('city');
   renderer.compile(scene,cam);renderer.compile(vmScene,vmCam);renderer.compile(bgScene,bgCam);
   requestAnimationFrame(frame);
-  play.disabled=false;play.textContent='Play';
+  play.disabled=false;$('#pubB').disabled=false;srvUI();
   if(!RT_OK)$('#note').textContent='Ray tracing is unavailable with this version of the 3D engine.';
 },30);
 profShow(false);
-window.__bp={CHAT,chatOpen,chatClose,chatSend,chatRecv,personNear,answer,talker,NET,netRecv,netHost,netJoin,TALK,whereIs,VIPS,LIFT,liftGo,updLifts,openTower,stackOf,shaftOf,stopBuild,LOUNGE,CHILL,EAT,FOODS,eatStart,BUFF,chillStart,chillEnd,OPEN,IA,P2s:P2,buyVip,openPanelB:openPanel,closePanelB:closePanel,crossOK,cvx,cvz,get LIFTR(){return LIFTR},RX,RZ,CLOSED,BLOCKS,noRoad,onRoad,blockAt,HOUSES,YARDB,FLATS,BALCD,genFloors,footAt,PALM,updYards,LABG,openB:openBuilding,closeB:closeBuilding,CITYBf:()=>CITYB,edgeBlocked,nextWp,breakFences,HOMEc:HOME,worlds,skinOf,setSkin,artFor,wrapOf,setWrap,setWrapBy,allWraps,wrapsOwned,drawCreative,setMode_,get CREATIVE(){return CREATIVE},UPD,verCheck,verNum,KC,questOn,addKills,BL,multiKill,explodeB:explode,STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
+window.__bp={PUB,netPublic,netStop,hookPrey,spearFire,speared,GH,MUTED,pubText,safeName,netClean,srvUI,PUBPRE,fireHookB:fireHook,CHAT,chatOpen,chatClose,chatSend,chatRecv,personNear,answer,talker,NET,netRecv,netHost,netJoin,TALK,whereIs,VIPS,LIFT,liftGo,updLifts,openTower,stackOf,shaftOf,stopBuild,LOUNGE,CHILL,EAT,FOODS,eatStart,BUFF,chillStart,chillEnd,OPEN,IA,P2s:P2,buyVip,openPanelB:openPanel,closePanelB:closePanel,crossOK,cvx,cvz,get LIFTR(){return LIFTR},RX,RZ,CLOSED,BLOCKS,noRoad,onRoad,blockAt,HOUSES,YARDB,FLATS,BALCD,genFloors,footAt,PALM,updYards,LABG,openB:openBuilding,closeB:closeBuilding,CITYBf:()=>CITYB,edgeBlocked,nextWp,breakFences,HOMEc:HOME,worlds,skinOf,setSkin,artFor,wrapOf,setWrap,setWrapBy,allWraps,wrapsOwned,drawCreative,setMode_,get CREATIVE(){return CREATIVE},UPD,verCheck,verNum,KC,questOn,addKills,BL,multiKill,explodeB:explode,STRONG,RAID,raidEnter,raidEnd,crateAct,crateLabel,shLeft,shOpen,shDone,PREM,GRADES,qName,qOf,grOf,withG,kitN,labGrade,drawStrong,headBurst,pedHeadOff,bodyHeadOff,insideD:insideB,TRAILS,trailMat,trailTex,trailStart,trailTo,TRU,HS,headshot,deeds,deed,profOf,PROF,PR,woundPed,pedShot,pedKill,killKind,WANTc:crime,colaStart,colaAcid,colaPress,colaAlt,colaKeep,splitBrick,bagPrice,brickVal,streetDeal,twStash,stashList,colaMiss,updCola,labActs,maimPed,blastGore,burnPed,knockNPCs,CONTRACT,creditKill,LASTW,openWrapBox,mythicSet,applyWrap,WRAPS,WRAPDEF,WRAP_NOVA,labSize,TW,twTalk,twPush,twDeal,drawInv,ING,BUYERS,ALLEYS,sellTo,buyerMake,methPrice,LAB,HB,LABG,labStart,labPress,labEnd,hbTalk,QD,Q,questEnd,helis,SHV,tanks,takeTank,leaveTank,nearTank,placeTank,KITS,dropKit,takeKit,nearKit,heliCrash,HC,VG,vehAim,partyGather,shieldBlock,get TANK(){return pl.tank},animPerson,loseImmune,respawn,caught,ragFall,limbPose,GFX,gfxApply,MTNB,NET,netHost,netJoin,netStop,addP2,openBJ,startMission,SVs:()=>SV,DOORS,OPEN,openBuilding,closeBuilding,P2,IA,LP,lockTry,BJ,CASINO,bjDeal,bjHit,bjStand,insideB,get CITYB(){return CITYB},HOME,PALM,PERK,BP,nearBed,sleepNow,WSAVE,cam,camF,fireHook,hookRelease,BRK,updateHUD,GAR,ROOFCAM,SIDE,WIRE,openWire,hubBuild,GH,findAnchor,PARK,parkable,moreCars,Q,SM,STORY,startMission,setMode,CR,BANKS,MK,get MODE(){return MODE},SHOPS,SHOP_:SHOP,openShop,deliverCar,helis,tanks,makeHeli,makeTank,takeHeli,leaveHeli,damageHeli,SV,LOOT,GH,BP,SHOP,openPanel,closePanel,has,bpCheck,addTokens,save,WANT,POL,PCARS,BRK,crime,openBreak,chooseBreak,setPin,hurtPlayer,starNeed,updPolice,npcs,hitPeople,pedShot,bloods,get camF(){return camF},sim:(n=1,ms=33)=>{const dt=ms/1000;for(let i=0;i<n;i++){gameT+=dt;updatePlayer(dt);updateWeapon(dt);updateWorld(dt);updateCamera(dt)}},tick:(n=1,ms=16)=>{for(let i=0;i<n;i++)tick(last+ms)},set dbg(v){dbg=v},W,pl,cars,explode,fire,switchTo,get cur(){return cur},set adsT(v){adsT=v},start,startReload,keys,applyMap,setRT,enterCar,exitCar,RTU,worlds,raycast};
 }
 </script>
 </body>
