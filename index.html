@@ -6375,7 +6375,7 @@ function joinTry(code,n,back){netClear();const tok=++NJ.tok,live=()=>tok===NJ.to
     conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t+modeAlone())}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
   peer.on('error',fail)}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='73';
+const BUILD='74';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -14173,7 +14173,7 @@ function updateCamera(dt){coLate(dt);
     const base=75+sprintT*5+clamp((s-9)*.35,0,14);const tf=lerp(base,w.adsFov,ae);cam.fov=damp(cam.fov,tf,14,dt);cam.near=.12;cam.updateProjectionMatrix();
     const amt=pl.ground&&!pl.car?clamp(Math.hypot(pl.v.x,pl.v.z)/7,0,1.5)*(1-ae*.9):0;
     rollKick=damp(rollKick,0,3,dt);shake=damp(shake,0,6,dt);
-    if(pl.carAim){const c=pl.car,rx=Math.sin(c.yaw),rz=Math.cos(c.yaw),fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw),o=-(c.W/2+.38);cam.position.set(c.pos.x+rx*o+fx*.15,c.pos.y+c.H*.86+.2,c.pos.z+rz*o+fz*.15)}
+    if(pl.carAim&&pl.car){const c=pl.car,rx=Math.sin(c.yaw),rz=Math.cos(c.yaw),fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw),o=-(c.W/2+.38);cam.position.set(c.pos.x+rx*o+fx*.15,c.pos.y+c.H*.86+.2,c.pos.z+rz*o+fz*.15)}
     else{pl.eye=COV.on?damp(pl.eye||1.62,covEye(ss(COV.k)),COV.k>0?40:10,dt):damp(pl.eye||1.62,CHILL.on?CHILL.eyeN||CHILL.eye:HLP.on?.4:DZ.trip>0?.55:pl.crouch?.98:1.62,CHILL.on?4:10,dt);cam.position.set(pl.p.x+COV.ox,pl.p.y+pl.eye-Math.abs(Math.cos(bobPh))*.035*amt-land*.6,pl.p.z+COV.oz)}
     cam.rotation.set(pl.pitch+rand(-1,1)*shake,pl.yaw+rand(-1,1)*shake,rollKick+Math.sin(bobPh)*.004*amt+(HLP.tilt=damp(HLP.tilt,HLP.on?.42:0,4,dt)))}
   cam.updateMatrixWorld();
