@@ -5738,7 +5738,7 @@ function netStop(){PUB.on=false;PUB.tok++;NJ.tok++;netClear();NET.pub=false;NET.
 function netCode(){return Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('')}
 function netHost(){if(!netReady()){netSay(netWhy());return}
   netStop();NET.name=netName();const code=netCode();netSay('Creating your server…');const peer=new NPeer(NETPRE+code);NET.peer=peer;
-  peer.on('open',id=>{NET.on=true;NET.host=true;NET.code=code;NET.me=id;netSay('Your server is open. Send your friends the code: they pick Private server and type it in.');netOnline()});
+  peer.on('open',id=>{NET.on=true;NET.host=true;NET.code=code;NET.me=id;netSay('Your server is open. Send your friends the link, or the code: they pick Private server and type it in.');shareStart();netOnline()});
   peer.on('connection',conn=>{conn.lt=pnow();conn.on('open',()=>{NET.conns.push(conn);conn.send({t:'hello',id:NET.me,n:NET.name});for(const r of NET.rp.values())conn.send({t:'hello',id:r.id,n:r.n});conn.send({t:'want',h:WANT.heat})});
     conn.on('data',d=>{if(conn.left)return;conn.lt=pnow();if(d&&d.t==='hb')conn.hb=1;/* back after a broken link: their old self goes */if(d&&d.t==='hello'&&typeof d.k==='string'&&d.k.length>15&&!conn.key){conn.key=d.k;if(ADM.ban.has(d.k)){conn.send({t:'kick'});setTimeout(()=>{try{conn.close()}catch(e){}},400);return}for(const c of NET.conns.slice())if(c!==conn&&c.key===d.k)try{c.close()}catch(e){}}netRecv(d,conn)});const gone=()=>{conn.left=true;const i=NET.conns.indexOf(conn);if(i>=0)NET.conns.splice(i,1);if(conn.pid){dropRemote(conn.pid);netSend({t:'bye',id:conn.pid})}};conn.on('close',gone);conn.on('error',gone)});
   peer.on('error',e=>{if(e.type==='unavailable-id'){netSay('That code was taken, trying another…');setTimeout(netHost,400)}else{netSay(netErr(e));netDiag()}});
@@ -5753,12 +5753,12 @@ function joinTry(code,n,back){netClear();const tok=++NJ.tok,live=()=>tok===NJ.to
   let out=false;const peer=NET.peer=new NPeer(),fail=e=>{if(over||!live())return;over=true;clearTimeout(tm);const none=e.type==='peer-unavailable';if(none&&!back||n+1>=max){const t=back?'The server was closed, or your internet is gone.':none?`There is no server with the code ${code} right now. Check the code; whoever created it must keep the game open.`:netErr(e);netStop();netSay(t);if(!none)netDiag();if(back)toast('Disconnected',t);return}
       setTimeout(()=>{if(live())joinTry(code,n+1,back)},back?Math.min(5000,900*(n+1)):900)},tm=setTimeout(()=>fail({type:'unreachable'}),16000);
   peer.on('open',id=>{if(!live())return;NET.me=id;const conn=peer.connect(NETPRE+code,{reliable:true,serialization:'json'});conn.lt=pnow();
-    conn.on('open',()=>{if(!live()||over)return;over=true;clearTimeout(tm);Object.assign(NET,{on:true,host:false,code,conns:[conn],st:''});netSay(conn.relayed?'You are in, through the relay: this network blocks direct connections. Press Start playing.':'You are in. Press Start playing.');conn.send({t:'hello',id:NET.me,n:NET.name,k:NJ.key});if(back){toast('You are back in',`Private server ${code}`);netHud()}else netOnline()});
+    conn.on('open',()=>{if(!live()||over)return;over=true;clearTimeout(tm);Object.assign(NET,{on:true,host:false,code,conns:[conn],st:''});ARR.back=back;setTimeout(()=>{if(NET.on&&NET.conns[0]===conn)shareStart()},0);netSay(conn.relayed?'You are in, through the relay: this network blocks direct connections. Press Start playing.':'You are in. Press Start playing.');conn.send({t:'hello',id:NET.me,n:NET.name,k:NJ.key});if(back){toast('You are back in',`Private server ${code}`);netHud()}else netOnline()});
     conn.on('data',d=>{conn.lt=pnow();if(d&&d.t==='hb')conn.hb=1;if(d&&d.t==='kick'){bye=out=true;return}if(d&&d.t==='bye'&&d.id===NETPRE+code)bye=true;netRecv(d,conn)});
     conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t)}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
   peer.on('error',fail)}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='56';
+const BUILD='57';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -5776,13 +5776,13 @@ function addRemote(id,n){if(NET.rp.has(id)||id===NET.me)return NET.rp.get(id);co
   const look={shirt:col,skin:SKIN[Math.abs(h>>3)%SKIN.length],hair:HAIR[Math.abs(h>>5)%HAIR.length],legs:0x23262b},g=new THREE.Group(),body=personModel(look);g.add(body);
   const gun=mesh(new THREE.BoxGeometry(.06,.11,.34),M.dark);gun.position.set(.27,1.05,.22);body.add(gun);const shd=mesh(new THREE.BoxGeometry(.62,1.18,.05),std({color:0x2a3038,roughness:.45,metalness:.35}));shd.position.set(-.04,1.1,.46);shd.visible=false;body.add(shd);
   const tag=tagMesh();g.add(tag);const bubble=mesh(new THREE.SphereGeometry(1.15,20,14),new THREE.MeshBasicMaterial({color:0x7dff8f,transparent:true,opacity:.18,depthWrite:false,toneMapped:false}));bubble.position.y=1;bubble.visible=false;g.add(bubble);cityG.add(g);
-  const el=document.createElement('div');el.className='hud shoptag';el.style.color='#7fd4ff';el.style.borderColor='#7fd4ff';el.dataset.c='player';document.body.append(el);
+  const el=ptMake();
   const rope=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(),new V3()]),new THREE.LineBasicMaterial({color:0x1b1b1b}));rope.frustumCulled=false;rope.visible=false;cityG.add(rope);
-  const r={id,n,g,body,look,fitS:'||||',gun,shield:shd,tag,bubble,rope,el,ph:0,spd:0,tp:new V3(),ty:0,s:null,car:null,carKey:'',heli:null,heliKey:'',seen:false};NET.rp.set(id,r);tagDraw(r);netHud();netBags();return r}
-function remRemote(r){netBagGone(r.id);rcDrop(r.id);cityG.remove(r.g);if(r.tank)cityG.remove(r.tank.g);if(r.rope)cityG.remove(r.rope);if(r.car)cityG.remove(r.car);if(r.heli){cityG.remove(r.heli.g);remotePlaneGone(r.heli)}r.el.remove()}
-function netApply(d){const r=NET.rp.get(d.id)||addRemote(d.id,d.n||'Player');const now=performance.now()/1000;if(r.lp){const q=now-r.lt;if(q>.01){const v=Math.min(40,Math.hypot(d.p[0]-r.lp[0],d.p[2]-r.lp[2])/q);r.spd=r.spd==null?v:r.spd*.55+v*.45}}r.lp=d.p;r.lt=now;r.s=d;r.tp.set(d.p[0],d.p[1],d.p[2]);r.ty=d.y;if(!r.seen){r.seen=true;r.g.position.copy(r.tp)}}
-function netRecv(d,conn){try{netRecv1(d,conn)}catch(e){}}
-function netRecv1(raw,conn){const d=netClean(raw,conn);if(!d)return;
+  const r={id,n,g,body,look,fitS:'||||',gun,shield:shd,tag,bubble,rope,el,ph:0,spd:0,tp:new V3(),ty:0,s:null,car:null,carKey:'',heli:null,heliKey:'',seen:false};NET.rp.set(id,r);tagDraw(r);netHud();netBags();shareHi(r);return r}
+function remRemote(r){netBagGone(r.id);rcDrop(r.id);shareGone(r);cityG.remove(r.g);if(r.tank)cityG.remove(r.tank.g);if(r.rope)cityG.remove(r.rope);if(r.car)cityG.remove(r.car);if(r.heli){cityG.remove(r.heli.g);remotePlaneGone(r.heli)}r.el.remove()}
+function netApply(d){const r=NET.rp.get(d.id)||addRemote(d.id,d.n||'Player');if(d.n&&d.n!==r.n&&d.n!=='Player'){r.n=d.n;netHud()}const now=performance.now()/1000;if(r.lp){const q=now-r.lt;if(q>.01){const v=Math.min(40,Math.hypot(d.p[0]-r.lp[0],d.p[2]-r.lp[2])/q);r.spd=r.spd==null?v:r.spd*.55+v*.45}}r.lp=d.p;r.lt=now;r.s=d;r.tp.set(d.p[0],d.p[1],d.p[2]);r.ty=d.y;if(!r.seen){r.seen=true;r.g.position.copy(r.tp)}}
+let netBad=0;function netRecv(d,conn){try{netRecv1(d,conn)}catch(e){if(netBad++<5)console.warn('net',d&&d.t,e)}}
+function netRecv1(raw,conn){const d=netClean(raw,conn);if(!d)return;if(d.t==='n'){shareGot(d,conn);return}
   if(NET.host){/* pass it on: aimed messages to the one they are for, positions together, the rest to everybody else */
     if(NAIM.has(d.t)){if(d.to!==NET.me){const c=NET.conns.find(c=>c.pid===d.to);if(c&&c.open)c.send(d);return}}
     else if(d.t==='s'&&NET.pub){PUB.latest.set(d.id,d);pubFlush()}
@@ -5823,12 +5823,12 @@ function animPerson(body,ph,amt,o={}){const sw=Math.sin(ph)*amt;
 function ragFall(r,dt){let f=r.fall;if(!f){f=r.fall={th:.08,w:rand(1,2),dir:r.hitDir??rand(0,TAU),roll:rand(-.35,.35),t:0};if(r.gun)r.gun.visible=false;r.hitDir=null}
   f.t+=dt;if(f.th<PI/2-.001||Math.abs(f.w)>.01){f.w+=15.5*Math.sin(Math.min(f.th,PI/2))*dt;f.th+=f.w*dt;if(f.th>=PI/2){f.th=PI/2;f.w=f.w>1.2?-f.w*.3:0}}
   const pr=f.th/(PI/2),flop=Math.sin(f.t*9)*Math.exp(-f.t*2.5)*.35;r.g.rotation.y=f.dir+PI;r.body.rotation.set(-f.th,0,f.roll*pr);r.body.position.y=.12*pr;limbPose(r.body,.25+1.05*pr+flop,.28*pr+flop*.4)}
-function updNet(dt){if(!NET.on)return;
+function updNet(dt){if(!NET.on)return;shareTick(dt);
   if((NET.sendT-=dt)<=0){NET.sendT=1/15;const r2=v=>+v.toFixed(2),c=pl.car,h=pl.heli;
-    netState({t:'s',id:NET.me,n:NET.name,sy:synState(),o:fitStr(),p:[r2(pl.p.x),r2(pl.p.y),r2(pl.p.z)],y:r2(pl.yaw),w:W[cur].id,cr:pl.crouch?1:0,d:pl.downT>0?1:0,im:pl.immune>0?1:0,gr:pl.ground?1:0,ai:adsT>.5?1:0,sp:sprinting?1:0,hk:GH.state==='on'&&GH.a?[r2(GH.a.x),r2(GH.a.y),r2(GH.a.z)]:0,
+    netState({t:'s',id:NET.me,n:NET.name,x:shareMine(),sy:synState(),o:fitStr(),p:[r2(pl.p.x),r2(pl.p.y),r2(pl.p.z)],y:r2(pl.yaw),w:W[cur].id,cr:pl.crouch?1:0,d:pl.downT>0?1:0,im:pl.immune>0?1:0,gr:pl.ground?1:0,ai:adsT>.5?1:0,sp:sprinting?1:0,hk:GH.state==='on'&&GH.a?[r2(GH.a.x),r2(GH.a.y),r2(GH.a.z)]:0,
       c:c?{ty:c.type,co:c.col||0x888888,p:[r2(c.pos.x),r2(c.pos.y),r2(c.pos.z)],y:r2(c.yaw),pt:r2(c.pitch),r:r2(c.roll),f:c.flip?1:0}:null,h:h?h.plane?{k:h.plane.id,p:[r2(h.pos.x),r2(h.pos.y),r2(h.pos.z)],y:r2(wrapA(h.yaw)),pt:r2(h.pitch),r:r2(h.roll),s:r2(h.spd),b:h.bo>.4?1:0,f:gameT-h.flareT<.4?1:0,g:h.ground?1:0,w:SV.plWrap===0?'':wrapOf('')||''}:{k:h.kind,p:[r2(h.pos.x),r2(h.pos.y),r2(h.pos.z)],y:r2(h.yaw),pt:r2(h.pitch),r:r2(h.roll)}:null,hp:Math.ceil(h&&h.plane?h.hp:pl.hp),mh:h&&h.plane?h.hpMax:pl.maxHp,ca:Math.round(SV.cash),tk:pl.tank?{p:[r2(pl.tank.pos.x),r2(pl.tank.pos.y),r2(pl.tank.pos.z)],y:r2(pl.tank.yaw),u:r2(pl.tank.tur.rotation.y),b:r2(pl.tank.bar.rotation.z)}:null,sd:pl.shield&&pl.shield.up&&!pl.car&&!pl.heli&&!pl.tank?1:0})}
   if(NET.host&&!NET.pub&&(NET.wantT-=dt)<=0){NET.wantT=.5;netSend({t:'want',h:WANT.heat})}
-  for(const r of NET.rp.values()){const s=r.s;if(!s)continue;if(s.o!==r.fitS&&!s.d)refit(r,s.o);const k=1-Math.exp(-dt*(viaRelay()?7:12));r.g.visible=mapName==='city'&&!s.c&&!s.h&&!s.tk&&!(NET.pub&&performance.now()/1000-r.lt>9);if(r.g.position.distanceTo(r.tp)>25)r.g.position.copy(r.tp);else r.g.position.lerp(r.tp,k);
+  for(const r of NET.rp.values())try{const s=r.s;if(!s)continue;if(s.o!==r.fitS&&!s.d)refit(r,s.o);const k=1-Math.exp(-dt*(viaRelay()?7:12));r.g.visible=mapName==='city'&&!s.c&&!s.h&&!s.tk&&!(NET.pub&&performance.now()/1000-r.lt>9);if(r.g.position.distanceTo(r.tp)>25)r.g.position.copy(r.tp);else r.g.position.lerp(r.tp,k);
     let dy=((r.ty+PI-r.g.rotation.y)%TAU+TAU+PI)%TAU-PI;if(s.d)ragFall(r,dt);else{if(r.fall){r.fall=null;limbPose(r.body,0,0);r.body.rotation.set(0,0,0);r.body.position.y=0;if(r.gun)r.gun.visible=true}r.g.rotation.y+=dy*k}r.body.scale.y=s.cr&&!s.d?.7:1;r.bubble.visible=!!s.im&&!s.d;
     if(!s.d&&!s.c&&!s.h){const spd=r.spd||0;r.ph+=dt*Math.min(spd,10)*1.9;
       if(s.hk)animPerson(r.body,r.ph,0,{reach:1});else if(!s.gr)animPerson(r.body,r.ph,0,{air:1,lean:clamp(spd/40,0,.4)});else animPerson(r.body,r.ph,clamp(spd/6,0,1),{aim:s.ai,lean:s.sp&&spd>7?.2:0})}
@@ -5840,9 +5840,65 @@ function updNet(dt){if(!NET.on)return;
     if(r.heli&&r.heli.P)remotePlane(r,dt);else if(r.heli){const h=s.h;r.heli.g.position.lerp(new V3(...h.p),k);r.heli.g.rotation.set(h.r,h.y,h.pt);r.heli.rotor.rotation.y+=dt*30;r.heli.tail.rotation.z+=dt*60;r.heli.g.visible=mapName==='city'}
     const tkk=s.tk?1:0;if(tkk!==(r.tankOn||0)){if(r.tank){cityG.remove(r.tank.g);r.tank=null}r.tankOn=tkk;if(tkk){const m=tankModel();m.g.rotation.order='YZX';cityG.add(m.g);r.tank=m;m.g.position.set(...s.tk.p)}}
     if(r.tank){const T=s.tk;r.tank.g.position.lerp(new V3(...T.p),k);r.tank.g.rotation.set(0,T.y,0);r.tank.tur.rotation.y=T.u;r.tank.bar.rotation.z=T.b;r.tank.g.visible=mapName==='city'}if(r.shield)r.shield.visible=!!s.sd&&!s.d;
-    /* a name tag on screen when they're far away */
-    const P=s.c?r.car.position:s.h?r.heli.g.position:s.tk&&r.tank?r.tank.g.position:r.g.position,dd=Math.hypot(pl.p.x-P.x,pl.p.z-P.z);_tp.set(P.x,P.y+3,P.z).project(cam);
-    if(!running||panelOpen||mapName!=='city'||dd<25&&!(s.c||s.h||s.tk)||_tp.z>1||pl.heli&&pl.heli.plane&&s.h&&PLBY[s.h.k]){r.el.style.opacity=0}else{const x=clamp((_tp.x*.5+.5)*innerWidth,70,innerWidth-70),y=clamp((-_tp.y*.5+.5)*innerHeight,60,innerHeight-90);r.el.style.opacity=.9;r.el.style.transform=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-50%)`;tagLabel(r,dd)}}}
+    shareFar(r,dt,k)}catch(e){farOops(r,e)}farTags()}
+/* ---------- things players share: the one place to hook in something new ----------
+   Whatever friends are to see or do together goes through here. A new thing is one call and needs no change anywhere else:
+
+   shareAdd('lamp',{
+     clean:v=>…         what came in with every field checked, or null to throw it away. Nothing from outside is trusted
+     got:(v,r)=>…       it came from player r (r.n name, r.tp place, r.s all they sent last, r.id)
+     hi:r=>…            somebody new is in: tell them what they have to know, shareTell('lamp',…,r)
+     gone:r=>…          player r left
+     start, stop        this player went online, offline              tick:dt=>…   every picture, only while online
+     mine:()=>…         for what changes all the time: a short value that travels with the position, 15 times a second; 0 for nothing
+     check:v=>…         the same value from somebody else, every field checked, or 0
+     far:(r,v,dt,k)=>…  draws it for player r, every picture; v is 0 while there is none. k: how far to glide this picture (0 to 1)
+     pub:true           also among strangers on the public servers. Without it only on private servers
+   });
+   shareTell('lamp',{on:1})     to everybody            shareTell('lamp',{on:1},r)     only to player r, or to an id
+
+   For what stays as it is until somebody changes it, and what those who join later must find the same way, there is a table:
+
+   const T=shareTable('doors',{clean:(v,key)=>…, set:(key,v,old,by)=>…, cut:(key,old,by)=>…, mine:true, may:(key,v,old,r)=>…, pub:true});
+   T.put('d12',{open:1})   T.cut('d12')   T.get('d12')     set and cut also run for your own changes. mine: goes when the one who put it leaves.
+   may runs at the host and can say no. Everybody writes, the host puts it in order, so all of them end up with the same.
+   Offline the table works as well, only nobody hears of it. */
+const SHARE={},SHQ={in:new Map(),out:[],t:0,on:false},shareOn=o=>!!o&&NET.on&&(!NET.pub||!!o.pub);
+const shareTry=(k,f,...a)=>{const o=SHARE[k];if(o&&o[f])try{return o[f](...a)}catch(e){if((o.err=(o.err||0)+1)<4)console.warn('share '+k+' '+f,e)}};
+function shareAdd(k,o){SHARE[k]=o;return o}
+function shareTell(k,v,to){if(!shareOn(SHARE[k]))return false;const m={t:'n',k,id:NET.me};if(to)m.to=typeof to==='string'?to:to.id;const s=JSON.stringify(v===undefined?0:v);if(s.length<6000){m.d=v;sharePost(m);return true}
+  /* something big goes in pieces, a few at a time */const n=Math.ceil(s.length/6000),q=rid('',6);if(n>80)return false;for(let i=0;i<n;i++)SHQ.out.push({...m,q:[q,i,n],s:s.slice(i*6000,i*6000+6000)});return true}
+function sharePost(m,not){if(!NET.host){netSend(m);return}if(m.to){const c=NET.conns.find(c=>c.pid===m.to);if(c&&c.open)try{c.send(m)}catch(e){}}else netSend(m,not)}
+/* what came in. The host passes it on, unless the kind does that by itself (tables) */
+const shareClean=d=>{const k=String(d.k??'').slice(0,16),m={t:'n',k,id:String(d.id??'').slice(0,64)};if(!k||NET.pub&&!shareOn(SHARE[k]))return null;if(d.to)m.to=String(d.to).slice(0,64);if(d.q){const q=d.q;if(!Array.isArray(q)||typeof d.s!=='string'||d.s.length>6000||!(q[2]>0&&q[2]<=80)||!(q[1]>=0&&q[1]<q[2]))return null;m.q=[String(q[0]).slice(0,8),q[1]|0,q[2]|0];m.s=d.s}else m.d=d.d;return m};
+function shareGot(m,conn){const o=SHARE[m.k];if(NET.host&&(m.to?m.to!==NET.me:!(o&&o.own)))sharePost(m,conn);if(!shareOn(o)||m.id===NET.me||m.to&&m.to!==NET.me)return;const r=NET.rp.get(m.id);if(!r)return;let v=m.d;
+  if(m.q){const[q,i,n]=m.q,id=m.id+q,M=SHQ.in;let e=M.get(id);if(!e){if(M.size>24)M.delete(M.keys().next().value);M.set(id,e={L:[],n:0})}if(e.L[i]===undefined){e.L[i]=m.s;e.n++}if(e.n<n)return;M.delete(id);v=JSON.parse(e.L.join(''))}
+  if(o.clean)v=o.clean(v,r);if(v!=null&&o.got)o.got(v,r)}
+function shareHi(r){for(const k in SHARE)if(SHARE[k].hi&&shareOn(SHARE[k]))shareTry(k,'hi',r)}
+function shareGone(r){for(const k in SHARE)shareTry(k,'gone',r)}
+function shareStart(){if(SHQ.on)return;SHQ.on=true;for(const k in SHARE)if(shareOn(SHARE[k]))shareTry(k,'start')}
+function shareStop(){SHQ.in.clear();SHQ.out.length=0;if(!SHQ.on)return;SHQ.on=false;for(const k in SHARE)shareTry(k,'stop')}
+function shareTick(dt){if((SHQ.t-=dt)<=0&&SHQ.out.length){SHQ.t=.12;for(const m of SHQ.out.splice(0,4))sharePost(m)}for(const k in SHARE)if(SHARE[k].tick&&shareOn(SHARE[k]))shareTry(k,'tick',dt)}
+/* the part of it that travels with the position */
+function shareMine(){let x=0;for(const k in SHARE){const o=SHARE[k];if(!o.mine||!shareOn(o))continue;const v=shareTry(k,'mine');if(v)(x=x||{})[k]=v}return x}
+function shareState(x){let y=0;if(x&&typeof x==='object')for(const k in SHARE){const o=SHARE[k];if(!o.check||!Object.hasOwn(x,k)||!shareOn(o))continue;let v=0;try{v=o.check(x[k])}catch(e){}if(v)(y=y||{})[k]=v}return y}
+function shareFar(r,dt,k){const x=r.s.x;for(const q in SHARE)if(SHARE[q].far&&shareOn(SHARE[q]))shareTry(q,'far',r,x&&x[q]||0,dt,k)}
+function shareTable(k,o){const T={m:new Map(),wait:new Map(),get:q=>{const e=T.m.get(q);return e&&e.v}},okK=q=>typeof q==='string'&&q.length>0&&q.length<=48,call=(f,...a)=>{if(o[f])try{o[f](...a)}catch(e){console.warn('table '+k,e)}};
+  const set=(q,v,by,own)=>{const e=T.m.get(q);if(!e&&T.m.size>=(o.max||250))return false;T.m.set(q,{v,by,own:!!own});call('set',q,v,e&&e.v,by);return true},del=(q,by)=>{const e=T.m.get(q);if(!e)return;T.m.delete(q);call('cut',q,e.v,by)},
+    all=(m,r)=>{for(const c of NET.conns)if(c.open&&c.pid&&c.pid!==r.id)shareTell(k,m,c.pid)},mark=q=>T.wait.set(q,(T.wait.get(q)||0)+1);
+  T.put=(q,v)=>{if(!set(q,v,NET.me||'',true)||!shareOn(SHARE[k]))return;if(NET.host)shareTell(k,{p:[q,v,NET.me]});else{mark(q);shareTell(k,{p:[q,v]})}};
+  T.cut=q=>{if(!T.m.has(q))return;del(q,NET.me||'');if(!shareOn(SHARE[k]))return;if(NET.host)shareTell(k,{c:[q,NET.me]});else{mark(q);shareTell(k,{c:[q]})}};
+  const one=a=>{if(!Array.isArray(a)||!okK(a[0]))return null;const v=o.clean?o.clean(a[1],a[0]):a[1];return v==null?null:[a[0],v,String(a[2]??'').slice(0,64)]};
+  shareAdd(k,{own:true,pub:o.pub,tick:o.tick,clean:d=>{if(!d||typeof d!=='object')return null;if(d.y!==undefined)return{y:String(d.y).slice(0,48)};if(d.a)return Array.isArray(d.a)?{a:d.a.slice(0,250).map(one).filter(Boolean)}:null;if(d.c)return Array.isArray(d.c)&&okK(d.c[0])?{c:[d.c[0],String(d.c[1]??'').slice(0,64)]}:null;const p=one(d.p);return p&&{p}},
+    got(d,r){if(d.y!==undefined){const n=(T.wait.get(d.y)||0)-1;if(n>0)T.wait.set(d.y,n);else T.wait.delete(d.y);return}
+      if(NET.host){const q=(d.p||d.c||[])[0];if(!q)return;const e=T.m.get(q);if(o.may&&!o.may(q,d.p?d.p[1]:null,e&&e.v,r)){shareTell(k,{y:q},r);shareTell(k,e?{p:[q,e.v,e.by]}:{c:[q,NET.me]},r);return}if(d.p){if(set(q,d.p[1],r.id))all({p:[q,d.p[1],r.id]},r)}else{del(q,r.id);all({c:[q,r.id]},r)}shareTell(k,{y:q},r);return}
+      for(const[q,v,by]of d.a||(d.p?[d.p]:[]))if(!T.wait.has(q)&&by!==NET.me)set(q,v,by);if(d.c&&!T.wait.has(d.c[0]))del(d.c[0],d.c[1])},
+    hi(r){if(NET.host&&T.m.size)shareTell(k,{a:[...T.m].map(([q,e])=>[q,e.v,e.by])},r)},
+    gone(r){if(o.mine)for(const[q,e]of[...T.m])if(e.by===r.id)del(q,r.id)},
+    start(){for(const[q,e]of T.m)if(e.own){e.by=NET.me;if(!NET.host){mark(q);shareTell(k,{p:[q,e.v]})}}},
+    stop(){T.wait.clear();for(const[q,e]of[...T.m])if(!e.own||!o.mine)del(q,'')}});return T}
+/* checked fields, for clean and check */
+const shN=(v,a,b,d=2)=>{v=typeof v==='number'&&isFinite(v)?v:0;v=v<a?a:v>b?b:v;return d>5?v:+v.toFixed(d)},shI=(v,a,b)=>Math.round(shN(v,a,b)),shS=(v,n=40)=>typeof v==='string'?v.slice(0,n):'',sh2=v=>+v.toFixed(2),shP=p=>[sh2(p.x),sh2(p.y),sh2(p.z)];
 /* ---------- getting through strict networks ----------
    Players normally connect straight to each other. Many school and office networks only let ordinary web pages through, so that link never
    opens. Then the same messages go through a small database on the web instead (plain https, the kind every web page uses). NPeer looks
@@ -8177,7 +8233,7 @@ function updChat(dt){const now=performance.now();chBox.style.visibility=running?
    claims the name again and the rest follow. Somebody hosting alone looks round now and then for a busier room to move to. */
 const PUB={on:false,tok:0,slot:0,again:0,fl:0,last:0,latest:new Map(),peek:0},PUBCAP=12,PUBSLOTS=8,PUBPRE=`gtc-public-${BUILD}-`,pnow=()=>performance.now();
 const pubSay=s=>{NET.st=s;netSay(s);netHud()};
-function netClear(){if(NET.peer){netSend({t:'bye',id:NET.me});const p=NET.peer;NET.peer=null;try{p.destroy()}catch(e){}}NET.conns=[];NET.on=false;NET.host=false;for(const r of NET.rp.values())remRemote(r);NET.rp.clear();PUB.latest.clear()}
+function netClear(){if(NET.peer){netSend({t:'bye',id:NET.me});const p=NET.peer;NET.peer=null;try{p.destroy()}catch(e){}}NET.conns=[];shareStop();NET.on=false;NET.host=false;for(const r of NET.rp.values())remRemote(r);NET.rp.clear();PUB.latest.clear()}
 function netPublic(){if(!netReady()){netSay(netWhy());toast('Can\'t go online right now','The reason is on the menu');return false}netStop();NET.name=netName();PUB.on=NET.pub=true;PUB.again=0;if(MODE!=='free')setMode('free');if(mapName!=='city')applyMap('city');pubTry(1);return true}
 /* claim this room's name; if somebody has it, join them */
 function pubTry(slot){netClear();const tok=++PUB.tok,live=()=>PUB.on&&tok===PUB.tok;if(slot>PUBSLOTS){pubSay('Public servers are full or out of reach · trying again soon');setTimeout(()=>{if(live())pubTry(1)},9000);return}
@@ -8204,11 +8260,11 @@ function pubJoin(slot,tok){const live=()=>PUB.on&&tok===PUB.tok;const old=NET.pe
   peer.on('error',e=>{if(!live()||NET.on)return;fail(e.type==='peer-unavailable')})}
 /* the one who passed everything on has gone: everybody looks for the room again, at slightly different moments */
 function pubLost(){const tok=PUB.tok;netClear();pubSay('The server moved · reconnecting…');setTimeout(()=>{if(PUB.on&&tok===PUB.tok)pubTry(1)},rand(150,1600))}
-function pubIn(){PUB.last=pnow();$('#netHud').classList.add('on');NET.st='';netSay('You are on the public server.');netHud();if(!PUB.said){PUB.said=true;chatLine('','You\'re on the public server. Anyone playing can read this chat, so never share your real name, address or passwords.','',true)}}
+function pubIn(){ARR.back=!!PUB.said;shareStart();PUB.last=pnow();$('#netHud').classList.add('on');NET.st='';netSay('You are on the public server.');netHud();if(!PUB.said){PUB.said=true;chatLine('','You\'re on the public server. Anyone playing can read this chat, so never share your real name, address or passwords.','',true)}}
 /* alone here: is there a busier room? */
 function pubLook(){if(!PUB.on||!NET.host||NET.conns.length||!NET.peer)return;const peer=NET.peer,mine=PUB.slot,tok=PUB.tok;for(let n=1;n<=4;n++){if(n===mine)continue;let c;try{c=peer.connect(PUBPRE+n,{reliable:true,serialization:'json'})}catch(e){continue}if(!c)continue;c.on('open',()=>c.send({t:'ask'}));
     c.on('data',d=>{if(d&&d.t==='room'&&PUB.on&&tok===PUB.tok&&!NET.conns.length&&d.n<d.cap&&(n<mine||d.n>=2)){const t=++PUB.tok;netClear();PUB.slot=n;pubSay('Joining a public server…');pubJoin(n,t)}else try{c.close()}catch(e){}});setTimeout(()=>{try{c.close()}catch(e){}},9000)}}
-setInterval(()=>{if(NET.on&&!PUB.on){netSend({t:'hb'});const t=pnow();for(const c of NET.conns.slice())if(c.hb&&t-c.lt>75000)try{c.close()}catch(e){}return}if(!PUB.on||!NET.on)return;netSend({t:'hb'});const t=pnow();if(NET.host){for(const c of NET.conns.slice())if(t-c.lt>25000)try{c.close()}catch(e){}if(!NET.conns.length&&(PUB.peek=(PUB.peek+1)%6)===0)pubLook()}else if(t-PUB.last>16000)pubLost()},4000);
+setInterval(()=>{if(NET.on&&!PUB.on){netSend({t:'hb'});if(!NET.host)netSend({t:'hello',id:NET.me,n:NET.name,k:NJ.key});const t=pnow();for(const c of NET.conns.slice())if(c.hb&&t-c.lt>75000)try{c.close()}catch(e){}return}if(!PUB.on||!NET.on)return;netSend({t:'hb'});const t=pnow();if(NET.host){for(const c of NET.conns.slice())if(t-c.lt>25000)try{c.close()}catch(e){}if(!NET.conns.length&&(PUB.peek=(PUB.peek+1)%6)===0)pubLook()}else if(t-PUB.last>16000)pubLost()},4000);
 /* everyone's positions go out together, at most 12 times a second */
 function netState(d){if(NET.pub&&NET.host){PUB.latest.set(NET.me,d);pubFlush()}else netSend(d)}
 function pubFlush(){const t=pnow();if(t-PUB.fl<80)return;PUB.fl=t;if(NET.conns.length&&PUB.latest.size)netSend({t:'ss',a:[...PUB.latest.values()]});PUB.latest.clear()}
@@ -8216,11 +8272,11 @@ function pubFlush(){const t=pnow();if(t-PUB.fl<80)return;PUB.fl=t;if(NET.conns.l
 const nNum=(v,m=1e4)=>typeof v==='number'&&isFinite(v)?clamp(v,-m,m):0,nV3=a=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(v=>typeof v==='number'&&isFinite(v))?a.slice(0,3).map(v=>clamp(v,-9000,9000)):null;
 const safeName=n=>{const s=String(n??'').replace(/[^\w \-.]/g,'').replace(/\s+/g,' ').trim().slice(0,16);return s&&cleanWords(s)===s?s:'Player'};
 function cleanState(d){const p=nV3(d.p);if(!p||typeof d.id!=='string'||!d.id)return null;const c=d.c&&typeof d.c==='object'&&CDEF[d.c.ty]&&nV3(d.c.p),h=d.h&&typeof d.h==='object'&&nV3(d.h.p),k=d.tk&&typeof d.tk==='object'&&nV3(d.tk.p),f=v=>v?1:0;
-  return{t:'s',id:String(d.id).slice(0,64),n:safeName(d.n),sy:synClean(d.sy),o:typeof d.o==='string'?FITK.map(k=>fitParse(d.o)[k]||'').join('|'):'',p,y:nNum(d.y),w:String(d.w).slice(0,12),cr:f(d.cr),d:f(d.d),im:f(d.im),gr:f(d.gr),ai:f(d.ai),sp:f(d.sp),hk:nV3(d.hk)||0,sd:f(d.sd),c:c?{ty:d.c.ty,co:Math.max(0,Math.round(nNum(d.c.co,0xffffff))),p:c,y:nNum(d.c.y),pt:nNum(d.c.pt,7),r:nNum(d.c.r,7),f:f(d.c.f)}:null,hp:clamp(nNum(d.hp),0,1e4),mh:d.mh==null?0:clamp(nNum(d.mh),1,1e4),ca:d.ca==null?null:clamp(Math.round(nNum(d.ca,1e13)),0,1e13),h:h?{k:d.h.k==='police'?'police':Object.hasOwn(PLBY,String(d.h.k))?d.h.k:'civ',p:h,y:nNum(d.h.y),pt:nNum(d.h.pt,7),r:nNum(d.h.r,7),s:clamp(nNum(d.h.s),0,300),b:f(d.h.b),f:f(d.h.f),g:f(d.h.g),w:Object.hasOwn(WRAPDEF,String(d.h.w))?d.h.w:''}:null,tk:k?{p:k,y:nNum(d.tk.y),u:nNum(d.tk.u),b:nNum(d.tk.b,7)}:null}}
+  return{t:'s',id:String(d.id).slice(0,64),n:safeName(d.n),x:shareState(d.x),sy:synClean(d.sy),o:typeof d.o==='string'?FITK.map(k=>fitParse(d.o)[k]||'').join('|'):'',p,y:nNum(d.y),w:String(d.w).slice(0,12),cr:f(d.cr),d:f(d.d),im:f(d.im),gr:f(d.gr),ai:f(d.ai),sp:f(d.sp),hk:nV3(d.hk)||0,sd:f(d.sd),c:c?{ty:d.c.ty,co:Math.max(0,Math.round(nNum(d.c.co,0xffffff))),p:c,y:nNum(d.c.y),pt:nNum(d.c.pt,7),r:nNum(d.c.r,7),f:f(d.c.f)}:null,hp:clamp(nNum(d.hp),0,1e4),mh:d.mh==null?0:clamp(nNum(d.mh),1,1e4),ca:d.ca==null?null:clamp(Math.round(nNum(d.ca,1e13)),0,1e13),h:h?{k:d.h.k==='police'?'police':Object.hasOwn(PLBY,String(d.h.k))?d.h.k:'civ',p:h,y:nNum(d.h.y),pt:nNum(d.h.pt,7),r:nNum(d.h.r,7),s:clamp(nNum(d.h.s),0,300),b:f(d.h.b),f:f(d.h.f),g:f(d.h.g),w:Object.hasOwn(WRAPDEF,String(d.h.w))?d.h.w:''}:null,tk:k?{p:k,y:nNum(d.tk.y),u:nNum(d.tk.u),b:nNum(d.tk.b,7)}:null}}
 /* returns the message made safe, or null to drop it */
 function netClean(d,conn){if(!d||typeof d!=='object'||Array.isArray(d))return null;
-  if(NET.host&&conn){if(!conn.pid&&d.t!=='hello')return null;const t=pnow();if(t-(conn.ft||0)>1000){conn.ft=t;conn.fn=conn.fx=0}if(++conn.fn>90)return null;if(d.t==='x'&&++conn.fx>4)return null;if(conn.pid){if(d.t==='s'||d.t==='bye'||d.t==='chat'||d.t==='hello')d.id=conn.pid;else if(NAIM.has(d.t))d.from=conn.pid;else if(d.t==='mf'||d.t==='kd'||d.t==='gr'||d.t==='cw'||d.t==='tw'||d.t==='dl')d.id=conn.pid}}
-  switch(d.t){case'dl':case'dq':case'da':case'wx':case'aw':return nbMsg(d);case'cw':case'cs':case'cg':case'cr':case'ch':return synNetClean(d);case's':return cleanState(d);case'gr':{const p=nV3(d.p),v=nV3(d.v);return p&&v?{t:'gr',id:String(d.id??'').slice(0,64),p,v:v.map(q=>clamp(q,-45,45))}:null}case'ss':return NET.host||!Array.isArray(d.a)?null:{t:'ss',a:d.a.slice(0,24).map(x=>x&&typeof x==='object'?cleanState(x):null).filter(Boolean)};
+  if(NET.host&&conn){if(!conn.pid&&d.t!=='hello')return null;const t=pnow();if(t-(conn.ft||0)>1000){conn.ft=t;conn.fn=conn.fx=0}if(++conn.fn>90)return null;if(d.t==='x'&&++conn.fx>4)return null;if(conn.pid){if(d.t==='s'||d.t==='n'||d.t==='bye'||d.t==='chat'||d.t==='hello')d.id=conn.pid;else if(NAIM.has(d.t))d.from=conn.pid;else if(d.t==='mf'||d.t==='kd'||d.t==='gr'||d.t==='cw'||d.t==='tw'||d.t==='dl')d.id=conn.pid}}
+  switch(d.t){case'n':return shareClean(d);case'dl':case'dq':case'da':case'wx':case'aw':return nbMsg(d);case'cw':case'cs':case'cg':case'cr':case'ch':return synNetClean(d);case's':return cleanState(d);case'gr':{const p=nV3(d.p),v=nV3(d.v);return p&&v?{t:'gr',id:String(d.id??'').slice(0,64),p,v:v.map(q=>clamp(q,-45,45))}:null}case'ss':return NET.host||!Array.isArray(d.a)?null:{t:'ss',a:d.a.slice(0,24).map(x=>x&&typeof x==='object'?cleanState(x):null).filter(Boolean)};
     case'hello':return{t:'hello',id:String(d.id??'').slice(0,64),n:safeName(d.n)};case'bye':return{t:'bye',id:String(d.id??'').slice(0,64)};
     case'f':{const a=nV3(d.a),b=nV3(d.b);return a&&b?{t:'f',a,b,w:String(d.w).slice(0,12)}:null}case'x':{const p=nV3(d.p);return p?{t:'x',p}:null}
     case'h':return{t:'h',to:String(d.to).slice(0,64),from:String(d.from).slice(0,64),dmg:clamp(nNum(d.dmg),0,250)};case'pk':return{t:'pk',to:String(d.to).slice(0,64),from:String(d.from).slice(0,64)};
@@ -8232,11 +8288,32 @@ const BADR=new RegExp(`\\b(?:mother)?(?:${BADW.join('|')})(?:s|ed|er|ers|ing|in|
 function cleanWords(s){const n=s.toLowerCase().replace(/[013457@$!]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t','@':'a',$:'s','!':'i'})[c]);let o=s,m;BADR.lastIndex=0;while((m=BADR.exec(n)))o=o.slice(0,m.index)+'*'.repeat(m[0].length)+o.slice(m.index+m[0].length);return o}
 const pubText=s=>cleanWords(s.replace(/\S+@\S+\.\S+/g,'[removed]').replace(/\b(?:https?:\/\/|www\.)\S+|\b[\w-]+\.(?:com|net|org|io|gg|me|tv|co|xyz|ru|app|link)\b\S*/gi,'[link]').replace(/(?:\+?\d[\s().-]?){7,}/g,'[number]'));
 const MUTED=new Set();
+/* ---------- coming in next to your friends ----------
+   Everybody used to start on exactly the same spot, one inside the other, and so nobody saw anybody. Whoever joins a private server now stands
+   a few steps in front of a friend, face to face. On a public server nobody is moved to a stranger, only a few steps aside when the spot is taken. */
+const ARR={on:false,t:0},onFoot=()=>!pl.car&&!pl.heli&&!pl.tank&&pl.downT<=0;
+/* one player's trouble must not take all the others away: what goes wrong with somebody is written down, and only they are skipped until they move again */
+function farOops(r,e){r.s=null;if((r.bad=(r.bad||0)+1)<4)console.warn('player '+r.n,e)}
+/* puts you next to player r. False when there is no room */
+function goTo(r){const s=r.s;if(!s||mapName!=='city')return false;const P=r.tp.clone(),fly=s.h||s.x&&s.x.sky;admFoot();let q=null,yaw=null;
+  if(fly){P.y=Math.max(groundAt(P.x,P.z,P.y,.5),landY(P.x,P.z));q=synSpot(P,3,16,{dy:6})}
+  else if(!s.c&&!s.tk){const y0=s.y;for(const a of[0,.45,-.45,.9,-.9,1.5,-1.5,2.3,-2.3,PI])for(const d of[4.2,2.8]){if(q)break;const x=P.x-Math.sin(y0+a)*d,z=P.z-Math.cos(y0+a)*d,y=groundAt(x,z,P.y+.5,.5);if(Math.abs(y-P.y)>1||!synClear(x,y,z)||!losTo(P,1.2,{x,y,z},1.2))continue;q=new V3(x,y,z)}}
+  if(!q)q=synSpot(P,3.2,7,{dy:1.5,los:1})||synSpot(P,2,14,{dy:4});if(!q)return false;yaw=Math.atan2(-(P.x-q.x),-(P.z-q.z));hookRelease(false);pl.p.copy(q);pl.p.y+=.05;pl.v.set(0,0,0);pl.yaw=yaw;pl.pitch=0;pl.ground=false;crewCome();return true}
+function arrTick(dt){if(!ARR.on||!NET.on)return;if((ARR.t-=dt)<=0){ARR.on=false;return}if(NET.host||!onFoot()||mapName!=='city'){ARR.on=false;return}
+  const L=[...NET.rp.values()].filter(r=>r.s);if(!L.length)return;if(NET.pub){if(ARR.t<14){ARR.on=false;if(L.some(r=>r.tp.distanceTo(pl.p)<1.7)){const q=synSpot(pl.p,2.2,7,{los:1});if(q){pl.p.copy(q);pl.v.set(0,0,0)}}}return}
+  const h=L.find(r=>r.id===NETPRE+NET.code)||L[0];ARR.on=false;goTo(h)}
+shareAdd('come',{pub:true,start(){ARR.on=!NET.host&&!ARR.back;ARR.back=false;ARR.t=16},tick:arrTick});
+/* ---------- a link that brings a friend straight in: ?join=ABCDE ---------- */
+const INV={code:(/[?&]join=([A-Za-z]{5})\b/.exec(location.search)||[])[1]||''},invLink=()=>`${location.origin}${location.pathname}?v=${BUILD}&join=${NET.code}`;
+async function invSend(){const u=invLink();if(TC.on&&navigator.share)try{await navigator.share({title:'GTC',text:`Play GTC with me. Join code: ${NET.code}`,url:u});return}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(u);netSay('Link copied. Send it to your friends: they tap it and are in.')}catch(e){netSay('Send your friends this link: '+u)}}
+function invBoot(){if(!INV.code)return;$('#netJoinCode').value=INV.code.toUpperCase();NET.priv=true;srvUI();netJoin()}
+{/* a switch on the map that hid other players for good without anybody remembering it: everybody starts with it on again, once */const h=GFX.hid;if(!GFX.hidP){GFX.hidP=1;if(h&&h.player)delete h.player}}
 /* ---------- the menu: public, private or alone ---------- */
 function srvUI(){const box=$('#srvNow'),on=PUB.on||NET.on,pk=$('#srvPick');pk.style.display=on?'none':'';$('#privBox').style.display=!on&&NET.priv?'':'none';$('#privB').classList.toggle('on',!!NET.priv);box.style.display=on?'':'none';
   play.textContent=play.disabled?play.textContent:GAMEON?'Resume':on?'Start playing':MODE==='story'?'Play story':MODE==='creative'?'Play creative':'Play alone';if(!on)return;
-  box.textContent='';const h=document.createElement('div');h.className='srvH';h.textContent=NET.pub?`Public server${NET.on?` · ${NET.rp.size+1} playing`:''}`:`Private server · join code `;if(!NET.pub){const c=document.createElement('b');c.textContent=NET.code;h.append(c)}box.append(h);
-  for(const r of NET.rp.values()){const d=document.createElement('div');d.className='srvP';const n=document.createElement('span');n.textContent=r.n;const b=document.createElement('button');b.className='gfxb';b.textContent=MUTED.has(r.id)?'Unmute':'Mute';b.addEventListener('click',()=>{MUTED.has(r.id)?MUTED.delete(r.id):MUTED.add(r.id);srvUI()});d.append(n,b);if(admHost()){const k=document.createElement('button');b.style.marginLeft='auto';k.className='gfxb';k.style.marginLeft='6px';k.textContent='Throw out';k.addEventListener('click',()=>{if(k._s){netSay(netKick(r));k.disabled=true}else{k._s=1;k.textContent='Really?'}});d.append(k)}box.append(d)}
+  box.textContent='';const h=document.createElement('div');h.className='srvH';h.textContent=NET.pub?`Public server${NET.on?` · ${NET.rp.size+1} playing`:''}`:`Private server · join code `;if(!NET.pub){const c=document.createElement('b');c.textContent=NET.code;h.append(c)}box.append(h);if(!NET.pub&&NET.on){const i=document.createElement('button');i.className='gfxb invB';i.textContent=TC.on?'Send a friend the link':'Copy the link for friends';i.addEventListener('click',invSend);box.append(i)}
+  for(const r of NET.rp.values()){const d=document.createElement('div');d.className='srvP';const n=document.createElement('span');n.textContent=r.n;const b=document.createElement('button');b.className='gfxb';b.textContent=MUTED.has(r.id)?'Unmute':'Mute';if(!NET.pub&&r.s){const g=document.createElement('button');g.className='gfxb';g.textContent='Go to';g.style.cssText='margin-left:auto;margin-right:6px';g.addEventListener('click',()=>{if(goTo(r)){GAMEON=true;start()}else netSay(`There is no room next to ${r.n} right now.`)});d.append(n,g)}b.addEventListener('click',()=>{MUTED.has(r.id)?MUTED.delete(r.id):MUTED.add(r.id);srvUI()});if(!n.parentNode)d.append(n);d.append(b);if(admHost()){const k=document.createElement('button');b.style.marginLeft='auto';k.className='gfxb';k.style.marginLeft='6px';k.textContent='Throw out';k.addEventListener('click',()=>{if(k._s){netSay(netKick(r));k.disabled=true}else{k._s=1;k.textContent='Really?'}});d.append(k)}box.append(d)}
   const l=document.createElement('button');l.className='gfxb';l.textContent='Leave server';l.addEventListener('click',()=>{const p=NET.pub;netStop();netSay(p?'You left the public server.':'You left the private server.');srvUI()});box.append(l)}
 let GAMEON=false;
 $('#pubB').addEventListener('click',()=>{audioInit();saveName();if(netPublic()){GAMEON=true;start()}srvUI()});$('#privB').addEventListener('click',()=>{NET.priv=!NET.priv;saveName();srvUI();if(NET.priv)netSay('Create a server and send your friends the code, or type the code you were given.')});
@@ -8260,14 +8337,36 @@ function updJam(){const l=(GH.jam||0)-gameT,on=l>0&&running&&pl.downT<=0;jamEl.s
 /* ---------- name tags: name, money and a health bar over every player's head ---------- */
 const cashText=v=>v==null?'':'$'+(v<1e6?Math.floor(v).toLocaleString('en-US'):v<1e9?(Math.floor(v/1e4)/100)+'M':v<1e12?(Math.floor(v/1e7)/100)+'B':'1T+');
 const hpCol=f=>f>.6?'#5fe07a':f>.3?'#ffc24a':'#ff5a4a';
-function tagMesh(r){const c=document.createElement('canvas');c.width=640;c.height=180;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const m=mesh(new THREE.PlaneGeometry(2.5,2.5*180/640),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,depthWrite:false}));m.position.y=2.5;m.userData={c,t,k:''};return m}
+function tagMesh(r){const c=document.createElement('canvas');c.width=640;c.height=180;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const m=mesh(new THREE.PlaneGeometry(2.5,2.5*180/640),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,depthWrite:false,depthTest:false,fog:false}));m.renderOrder=60;m.position.y=2.5;m.userData={c,t,k:''};return m}
 function tagDraw(r){const s=r.s||{},f=s.mh?clamp(s.hp/s.mh,0,1):1,cash=cashText(s.ca),U=r.tag.userData,k=r.n+'|'+cash+'|'+Math.round(f*60)+'|'+(s.d?1:0);if(k===U.k)return;U.k=k;const x=U.c.getContext('2d'),w=640,h=180;x.clearRect(0,0,w,h);x.textBaseline='middle';
   const F=(z,b)=>`${b} ${z}px "Chakra Petch",Arial,sans-serif`;let z=58;x.font=F(z,700);let a=x.measureText(r.n).width,g=cash?24:0,b=cash?x.measureText(cash).width:0;while(a+b+g>w-60&&z>26){z-=4;x.font=F(z,700);a=x.measureText(r.n).width;b=cash?x.measureText(cash).width:0}
   const W2=a+b+g,x0=(w-W2)/2;x.fillStyle='rgba(10,13,18,.72)';x.beginPath();x.roundRect?x.roundRect(x0-24,14,W2+48,86,16):x.rect(x0-24,14,W2+48,86);x.fill();x.textAlign='left';x.fillStyle='#8fd9ff';x.fillText(r.n,x0,60);if(cash){x.fillStyle='#7dff8f';x.fillText(cash,x0+a+g,60)}
   const bw=420,bx=(w-bw)/2,by=116;x.fillStyle='rgba(10,13,18,.8)';x.fillRect(bx-6,by-6,bw+12,36);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(bx,by,bw,24);x.fillStyle=hpCol(f);x.fillRect(bx,by,bw*(s.d?0:f),24);U.t.needsUpdate=true}
-/* the label on screen, for players far away or inside something */
-function tagLabel(r,dd){if(!r.elT){r.el.textContent='';r.elT=document.createElement('span');r.elC=document.createElement('b');r.elC.style.cssText='color:#7dff8f;margin-left:7px';const bar=document.createElement('i');bar.style.cssText='display:block;height:4px;margin-top:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden';r.elB=document.createElement('i');r.elB.style.cssText='display:block;height:100%';bar.append(r.elB);r.el.append(r.elT,r.elC,bar)}
-  const s=r.s,f=s.mh?clamp(s.hp/s.mh,0,1):1,t=`${r.n} · ${dd.toFixed(0)} m`,c=cashText(s.ca),w=(f*100).toFixed(0)+'%';if(r.elT.textContent!==t)r.elT.textContent=t;if(r.elC.textContent!==c)r.elC.textContent=c;if(r.elB.style.width!==w){r.elB.style.width=w;r.elB.style.background=hpCol(f)}}
+/* ---------- name tags you can see from anywhere ----------
+   Close by and in the picture the tag floats over the head and shows through walls (tagMesh). In every other case, far away, in a car, in the air,
+   in the other city or behind your back, a label on the screen says who it is, how far away and which way. It never leaves the screen: for
+   somebody who is not in the picture it waits at the edge, and its arrow turns to where they are, up being straight ahead. */
+const PTG={L:[],B:[]},ptWord=d=>d<995?`${Math.round(d)} m`:`${(d/1000).toFixed(d<9950?1:0)} km`;
+{const st=document.createElement('style');st.textContent=`.ptag{left:0;top:0;z-index:4;display:none;align-items:center;gap:6px;font-size:13.5px;font-weight:700;line-height:1.25;color:#dff3ff;background:rgba(8,26,44,.84);border:1.5px solid #7fd4ff;border-radius:9px;padding:3px 9px 5px;white-space:nowrap;text-shadow:none;box-shadow:0 1px 6px rgba(0,0,0,.45)}.ptag.on{display:flex}
+.ptag b{color:#7dff8f}.ptag em{font-style:normal;font-weight:600;color:#9fd6f2}.ptag u{position:absolute;left:8px;right:8px;bottom:2px;height:2.5px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}.ptag u i{display:block;height:100%}
+.ptag svg{width:13px;height:13px;flex:none;display:none}.ptag.edge svg{display:block}.ptag:not(.edge):after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--pt,#7fd4ff);border-bottom:0}.ptag.mate{border-color:#7dff8f;--pt:#7dff8f;background:rgba(8,38,24,.86)}
+body.tch .ptag{font-size:calc(var(--u)*11.5px);padding:1px 7px 4px;gap:5px}body.tch .ptag svg{width:calc(var(--u)*11px);height:calc(var(--u)*11px)}`;document.head.append(st)}
+function ptMake(){const e=document.createElement('div');e.className='hud ptag';e.dataset.c='player';e.innerHTML='<svg viewBox="0 0 20 20"><path d="M10 1l7 17-7-4.4L3 18z" fill="#fff"/></svg><span></span><em></em><b></b><u><i></i></u>';e._q=[...e.children];e._v={};document.body.append(e);return e}
+const ptSet=(e,k,v,f)=>{if(e._v[k]!==v){e._v[k]=v;f(v)}};
+/* where a player is to be seen, and how high above that their name belongs */
+function farAt(r){const s=r.s;return s.c&&r.car?r.car.position:s.h&&r.heli?r.heli.g.position:s.tk&&r.tank?r.tank.g.position:r.g.position}
+const farUp=r=>{const s=r.s;return s.h?4.4:s.tk?3.5:s.c?2.35:s.d?1:s.cr?1.9:2.35};
+function farTags(){const W=innerWidth,H=innerHeight,u=TC.on?TC.u:1,L=PTG.L,all=running&&!panelOpen&&mapName==='city'&&mapOn('player')&&!BLD.on;L.length=0;
+  /* the free part of the screen: on a phone thumbs and buttons cover the rest */const x0=TC.on?64*u:80,x1=W-(TC.on?64*u:80),y0=TC.on?H*.15:58,y1=TC.on?H*.58:H-150,e0=TC.on?H*.36:H*.28,e1=TC.on?H*.54:H*.62,eR=TC.on?e1:Math.max(e0+40,Math.min(e1,H-366));/* on a computer the small map sits on the right */
+  for(const r of NET.rp.values()){const e=r.el,s=r.s;if(!s||!all){ptSet(e,'on',0,()=>{e.classList.remove('on')});r.tag.visible=true;continue}
+    const P=farAt(r),dx=P.x-pl.p.x,dy=P.y-pl.p.y,dz=P.z-pl.p.z,d=Math.hypot(dx,dy,dz),foot=!(s.c||s.h||s.tk)&&!r.ride;_tp.set(P.x,P.y+farUp(r),P.z).applyMatrix4(cam.matrixWorldInverse);const f=1/Math.tan(cam.fov*PI/360),z=-_tp.z,nx=z>.3?_tp.x/z*f/cam.aspect:0,ny=z>.3?_tp.y/z*f:0,see=z>.3&&Math.abs(nx)<.97&&ny<.96&&ny>-.9;
+    /* near and in front of you: the one over the head is enough */const near=see&&foot&&r.g.visible&&d<(TC.on?9:17);r.tag.visible=near;if(near){ptSet(e,'on',0,()=>e.classList.remove('on'));continue}
+    let x=(nx*.5+.5)*W,y=(-ny*.5+.5)*H,edge=0;if(!see){edge=1;const a=Math.atan2(_tp.x,z);/* 0 ahead, PI behind */if(Math.abs(a)<.5&&z>.3){x=clamp(x,x0,x1);y=ny>0?y0:y1}else{x=a>0?x1:x0;y=lerp(e0,a>0?eR:e1,clamp((Math.abs(a)-.5)/2.4,0,1))}const q=Math.round((Math.abs(a)<.5&&z>.3?ny>0?0:PI:a)*57.3/6)*6;ptSet(e,'a',q,q=>{e._q[0].style.transform=`rotate(${q}deg)`})}
+    x=clamp(x,x0,x1);y=clamp(y,y0,y1);ptSet(e,'edge',edge,v=>{e.classList.toggle('edge',!!v);e._w=0});ptSet(e,'mate',r.mate?1:0,v=>e.classList.toggle('mate',!!v));ptSet(e,'n',r.n,v=>{e._q[1].textContent=v;e._w=0});
+    if((e._t=(e._t||0)-1)<=0||!e._v.on){e._t=8;ptSet(e,'d',ptWord(d),v=>{if((e._q[2].textContent||'').length!==v.length)e._w=0;e._q[2].textContent=v});const fr=s.mh?clamp(s.hp/s.mh,0,1):1;ptSet(e,'c',TC.on&&d>60?'':cashText(s.ca),v=>{e._q[3].textContent=v;e._q[3].style.display=v?'':'none';e._w=0});ptSet(e,'h',Math.round((s.d?0:fr)*40),v=>{const b=e._q[4].firstChild;b.style.width=v*2.5+'%';b.style.background=hpCol(v/40)})}
+    ptSet(e,'on',1,()=>e.classList.add('on'));L.push([e,x,y,d,edge])}
+  /* one above the other where two would cover each other: the nearest keeps its place. Reading the width costs time, so only when the text got longer */
+  L.sort((a,b)=>a[3]-b[3]);const B=PTG.B;B.length=0;for(const q of L){const e=q[0];if(!e._w)e._w=e.offsetWidth||90;const w=e._w/2+3,h=TC.on?11*u:14;q[1]=clamp(q[1],w+4,W-w-4);for(let i=0;i<9;i++){const c=B.find(c=>Math.abs(c[0]-q[1])<c[2]+w&&Math.abs(c[1]-q[2])<c[3]+h);if(!c)break;q[2]=q[4]?c[1]+c[3]+h+1:c[1]-c[3]-h-1}B.push([q[1],q[2],w,h]);const t=`translate(${Math.round(q[1])}px,${Math.round(q[2])}px) translate(-50%,-50%)`;ptSet(e,'t',t,v=>{e.style.transform=v})}}
 /* ---------- private messages: /name and then the message. /r answers the last one ---------- */
 const PM={last:''},pmCol='#e6a8ff';
 function pmParse(t){const b=t.slice(1).replace(/^\s+/,''),l=b.toLowerCase(),L=[...NET.rp.values()].filter(r=>r.s||r.n),near_=r=>r.s?r.tp.distanceTo(pl.p):1e9;let hit=null,len=0;
@@ -11477,7 +11576,7 @@ function updateCamera(dt){
   const focus=snapShadow(pl.car?pl.car.pos:pl.p);sun.position.copy(focus).addScaledVector(SUN,200);sun.target.position.copy(focus);
   const inv=cam.quaternion.clone().invert();vmSun.position.copy(SUN).applyQuaternion(inv);vmHemi.position.copy(UP).applyQuaternion(inv);
   if(mapName==='city'){const sh=raycast(cam.position,SUN,2500,{noCars:true});vmSun.intensity=damp(vmSun.intensity,WX.sI*(sh?.08:1),10,dt)}}
-function updateWorld(dt){SM.pr='';try{updNet(dt)}catch(e){for(const r of NET.rp.values())r.s=null}updChat(dt);updJam();if(pl.immune>0)pl.immune=Math.max(0,pl.immune-dt);
+function updateWorld(dt){SM.pr='';try{updNet(dt)}catch(e){if(netBad++<5)console.warn('net',e)}updChat(dt);updJam();if(pl.immune>0)pl.immune=Math.max(0,pl.immune-dt);
   for(let i=pend.length-1;i>=0;i--){pend[i].t-=dt;if(pend[i].t<=0){const f=pend[i].f;pend.splice(i,1);f()}}
   for(let i=rockets.length-1;i>=0&&running;i--){const r=rockets[i];r.t+=dt;
     const sp=r.v.length(),vm=r.vmax||110;if(r.t>.12&&sp<vm)r.v.addScaledVector(r.dir,Math.min(140*dt,vm-sp));r.v.y-=1.5*dt;
@@ -12374,7 +12473,7 @@ function tcTagsOff(){for(const el of TAGS.L){const n=el._n,t=el.textContent;dele
 function tcTags(){tagsIn();const W=innerWidth,H=innerHeight,off='olxks'.includes(TC.mode)||wheelOpen,Q=[],R=[],u=TC.u,tn=TAGS.t=(TAGS.t||0)+1;if(TAGS.css!==MAP.css){TAGS.css=MAP.css;for(const el of TAGS.L)el._tw=0}
   for(const el of TAGS.L){const n=el._n;if(!(+n.opacity>0)){n.hide();continue}const s=n.transform,t=el.textContent;if(el._tt!==t){el._tt=t;const m=/([\d.,]+) (k?m)\b(?!.*\d (k?m)\b)/.exec(t);el._td=m?parseFloat(m[1].replace(',',''))*(m[2]==='km'?1000:1):0;el._tk=el===MAP.wel||/^(Quest|Mission|Your way|▶)/.test(t)?1:/for sale|\$/.test(t)?2:0}
     const x=parseInt(s.slice(10)),y=parseInt(s.slice(s.indexOf(',')+1)),k=el._tk;if(off||k!==1&&(x<=72||x>=W-72||el._td>(k?150:420)))n.hide();else Q.push([el,x,y,el._td+(k===1?-5000:k?250:0),k])}
-  if(!Q.length)return;R.push([56*u,68*u,60*u,64*u],[190*u,46*u,70*u,42*u],[W-58*u,30*u,56*u,26*u],[W-44*u,H-122*u,46*u,124*u]);if(PR.t>0){if(!PR.box||PR.t>PR.pt)PR.box=PR.el.getBoundingClientRect();PR.pt=PR.t;const r=PR.box;R.push([r.left+r.width/2,r.top+r.height/2,r.width/2,r.height/2+3])}
+  if(!Q.length)return;R.push(...PTG.B,[56*u,68*u,60*u,64*u],[190*u,46*u,70*u,42*u],[W-58*u,30*u,56*u,26*u],[W-44*u,H-122*u,46*u,124*u]);if(PR.t>0){if(!PR.box||PR.t>PR.pt)PR.box=PR.el.getBoundingClientRect();PR.pt=PR.t;const r=PR.box;R.push([r.left+r.width/2,r.top+r.height/2,r.width/2,r.height/2+3])}
   Q.sort((a,b)=>a[3]-b[3]);let c=0;for(const[el,x0,y0,,k]of Q){const n=el._n,t=el.textContent;let ok=k===1||c<6,x=x0,y=clamp(y0,H*.2,H*.56);
     if(ok){/* the distance is written new a few times a second, not for every picture */if(n.t!==t&&(n.o<=0||el._tt.length!==n.t.length||(tn+c)%6===0)){n.t=t;elText.set.call(el,t);if(el._tl!==t.length){el._tl=t.length;el._tw=0}}
       if(!(el._tw>0)&&(!el._tw||tn%10===0))el._tw=el.offsetWidth||-1;if(el._tw<0)ok=false}
@@ -13457,7 +13556,7 @@ const bootRest=()=>new Promise(go=>{if(TEST){setTimeout(go,0);return}const c=new
 /* label: what comes next. Short steps run together */
 async function bootStep(label){const B=BOOT;let now=performance.now();if(B.log){B.log.push([B.l,now-B.t]);B.t=now}const A=B.at,f=Math.min(1,A.length?A[Math.min(B.n,A.length-1)]/(PH?1000:A[53]):B.n/90);B.n++;if(label)B.l=label;
   if(now-B.p<28&&!label)return;bootEl.firstElementChild.firstElementChild.style.transform=`scaleX(${f.toFixed(3)})`;bootEl.lastElementChild.textContent=B.l;play.textContent=`Building the city… ${Math.round(f*100)}%`;await bootRest();B.p=performance.now();if(B.log)B.t=B.p}
-function bootEnd(){BOOT.on=false;$('#menu').classList.remove('boot');bootEl.remove();play.disabled=false;$('#pubB').disabled=false;srvUI()}
+function bootEnd(){BOOT.on=false;$('#menu').classList.remove('boot');bootEl.remove();play.disabled=false;$('#pubB').disabled=false;srvUI();invBoot()}
 function bootFail(e){play.textContent='The city could not be built';bootEl.classList.add('bad');bootEl.lastElementChild.textContent=String(e&&e.message||e).slice(0,160);const b=document.createElement('button');b.className='mapb';b.textContent='Load it again';b.addEventListener('click',()=>location.reload());bootEl.appendChild(b);BOOT.on=false;setTimeout(()=>{throw e})}
 /* nothing in the menu works before the city stands, except your name */
 $('#menu').addEventListener('click',e=>{if(BOOT.on&&e.target.id!=='netName'){e.stopPropagation();e.preventDefault()}},true);
