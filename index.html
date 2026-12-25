@@ -6342,7 +6342,7 @@ function joinTry(code,n,back){netClear();const tok=++NJ.tok,live=()=>tok===NJ.to
     conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t)}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
   peer.on('error',fail)}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='69';
+const BUILD='70';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -12554,7 +12554,7 @@ const bkIn=a=>Object.keys(BIKES)[a],BKK=Object.keys(BIKES);
 /* what stands near the bike, looked up once a picture */
 const BKN={L:[],C:[],q:[]};
 function bkScan(P,r){nearSolids(P.x-r,P.z-r,P.x+r,P.z+r,BKN.q);BKN.L.length=BKN.C.length=0;for(const s of BKN.q)if(s.y1>P.y-4&&s.y0<P.y+5&&s.x1>P.x-r&&s.x0<P.x+r&&s.z1>P.z-r&&s.z0<P.z+r)BKN.L.push(s);
-  for(const c of cars){if(!c.g.visible)continue;const dx=c.pos.x-P.x,dz=c.pos.z-P.z;if(dx*dx+dz*dz<(r+4)*(r+4)&&Math.abs(c.pos.y-P.y)<4)BKN.C.push(c)}}
+  for(const c of ALLC){if(!c.g.visible)continue;const dx=c.pos.x-P.x,dz=c.pos.z-P.z;if(dx*dx+dz*dz<(r+4)*(r+4)&&Math.abs(c.pos.y-P.y)<4)BKN.C.push(c)}}
 /* the ground under a wheel: land, trails, and the tops of low things. Kerbs and steps are taken as a short ramp, that is what a tyre and a bit of skill make of them */
 function bkGround(x,z,y){let g=landY(x,z);const g0=g;for(const s of BKN.L){const d=Math.max(s.x0-x,x-s.x1,s.z0-z,z-s.z1,0);if(d>.55)continue;let t=topAt(s,clamp(x,s.x0,s.x1),clamp(z,s.z0,s.z1));if(t>y+.42||t<=g0||s.y0>y+.42)continue;if(d>0){if(t-g0>.42)continue;t=g0+(t-g0)*(1-d/.55)}if(t>g)g=t}
   for(const c of BKN.C){const dx=x-c.pos.x,dz=z-c.pos.z,f=Math.cos(c.yaw)*dx-Math.sin(c.yaw)*dz,r=Math.sin(c.yaw)*dx+Math.cos(c.yaw)*dz;if(Math.abs(f)<c.L/2&&Math.abs(r)<c.W/2){const t=c.pos.y+c.H*.95;if(t<=y+.5&&t>g)g=t}}return g}
@@ -12564,7 +12564,7 @@ function bkHit(c,h){const P=c.pos,V=c.vel,fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw)
     for(let i=0;i<BKN.L.length;i++){const s=BKN.L[i];if(x+r<=s.x0||x-r>=s.x1||z+r<=s.z0||z-r>=s.z1||s.y0>hi)continue;const cx=clamp(x,s.x0,s.x1),cz=clamp(z,s.z0,s.z1);if(topAt(s,cx,cz)<=lo)continue;let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz),nx,nz,pen;if(d>1e-4){if(d>=r)continue;nx=dx/d;nz=dz/d;pen=r-d}else{if(s.k==='ramp')continue;const a=x-s.x0,b=s.x1-x,e=z-s.z0,f=s.z1-z,m=Math.min(a,b,e,f);nx=m===a?-1:m===b?1:0;nz=nx?0:m===e?-1:1;pen=m+r}
       /* bins, benches and garden fences give way */if((s.prop||s.fence)&&Math.hypot(V.x,V.z)>4.2){if(s.prop&&mcKnock(s,V)){BKN.L.splice(i--,1);V.x*=.72;V.z*=.72;updFlora(true);continue}if(s.fence){breakFences(P,1.1,V);BKN.L.splice(i--,1);V.x*=.6;V.z*=.6;continue}}
       const ox=P.x,oz=P.z;push(nx,nz,pen,0,0);x+=P.x-ox;z+=P.z-oz}
-    for(const k of BKN.C){if(P.y>k.pos.y+k.H*.9-.45||P.y+1.6<k.pos.y)continue;const dx=x-k.pos.x,dz=z-k.pos.z,co=Math.cos(k.yaw),si=Math.sin(k.yaw),f=co*dx-si*dz,s=si*dx+co*dz,a=k.L/2+r-Math.abs(f),b=k.W/2+r-Math.abs(s);if(a<=0||b<=0)continue;let nx,nz,pen;if(a<b){const q2=Math.sign(f)||1;nx=co*q2;nz=-si*q2;pen=a}else{const q2=Math.sign(s)||1;nx=si*q2;nz=co*q2;pen=b}const ox=P.x,oz=P.z;push(nx,nz,pen,k.vel.x,k.vel.z);x+=P.x-ox;z+=P.z-oz}}
+    for(const k of BKN.C){if(P.y>k.pos.y+k.H*.9-.45||P.y+1.6<k.pos.y)continue;const dx=x-k.pos.x,dz=z-k.pos.z,co=Math.cos(k.yaw),si=Math.sin(k.yaw),f=co*dx-si*dz,s=si*dx+co*dz,a=k.L/2+r-Math.abs(f),b=k.W/2+r-Math.abs(s);if(a<=0||b<=0)continue;let nx,nz,pen;if(a<b){const q2=Math.sign(f)||1;nx=co*q2;nz=-si*q2;pen=a}else{const q2=Math.sign(s)||1;nx=si*q2;nz=co*q2;pen=b}const ox=P.x,oz=P.z,/* a friend who drives into you only pushes you aside */m=k.far&&!k.pup&&coTeam(k.far)?0:1;push(nx,nz,pen,k.vel.x*m,k.vel.z*m);x+=P.x-ox;z+=P.z-oz}}
   return hard}
 /* hard ground: streets, pavements, squares. Looked up a few times a second */
 function bkHard(x,z,y){if(y>landY(x,z)+.05)return true;if(x<-880)return false;const e=inEdge(x,z);if(e>-12)return!(blockAt0(x,z)&&kerbGap(x,z)>6);if(x>1090)return hwNear(x,z)[0]<9||valE(x,z)<1&&x>HILLS.x0;return false}
@@ -12718,7 +12718,7 @@ const bkFlo=k=>BKL.F[k]??(BKL.F[k]=flKind('bk'+k,bkParked(k,0xffffff),bkParked(k
 function bkRackG(){const B=partB();for(let i=0;i<4;i++){const x=-1.05+i*.7;B.to(x,.32,0,.34,.025,0x8d9296,PI/2,12)}for(const z of[-.3,.3])B.bx(-1.2,1.2,.0,.03,z-.03,z+.03,0x6a6f73);return B.geo()}
 function bkRack(x,z,yaw,y=0,o={}){const c=Math.cos(yaw),s=Math.sin(yaw),K=['city','city','bmx','city','hard','city','bmx','trail'],r={x,z,y,yaw,rent:o.rent||0,b:[]};for(let i=0;i<3;i++){const q=bkFrac(x,z,i);if(!o.kinds&&q<.16)continue;const k=o.kinds?o.kinds[i]:K[Math.floor(bkFrac(x,z,i+9)*K.length)];if(!k)continue;const col=o.cols?o.cols[i]:BKCOL[Math.floor(bkFrac(x,z,i+5)*BKCOL.length)],u=-.7+i*.7+.12,X=x+c*u,Z=z-s*u,l=lin(col),yw=yaw+(i%2?PI/2:-PI/2),e=flAdd(bkFlo(k),X,Z,1,{yaw:yw,y,tint:l.map(v=>Math.max(.03,v)),mt:1});if(e)r.b.push({kind:k,col,x:X,z:Z,y,yaw:yw,e,off:false,t:0})}BKL.R.push(r);return r}
 /* pulled out of the rack: beside you, clear of everything, with nothing in front of the wheel */
-function bkClear(x,z,y,r=.45){nearSolids(x-r,z-r,x+r,z+r,BKN.q);for(const s of BKN.q)if(s.x1>x-r&&s.x0<x+r&&s.z1>z-r&&s.z0<z+r&&s.y1>y+.42&&s.y0<y+1.6)return false;for(const c of cars)if(c.g.visible&&Math.hypot(c.pos.x-x,c.pos.z-z)<c.L*.5+r)return false;return true}
+function bkClear(x,z,y,r=.45){nearSolids(x-r,z-r,x+r,z+r,BKN.q);for(const s of BKN.q)if(s.x1>x-r&&s.x0<x+r&&s.z1>z-r&&s.z0<z+r&&s.y1>y+.42&&s.y0<y+1.6)return false;for(const c of ALLC)if(c.g.visible&&Math.hypot(c.pos.x-x,c.pos.z-z)<c.L*.5+r)return false;return true}
 function bkOut(b){const p=pl.p,c=Math.cos(b.yaw),s=-Math.sin(b.yaw),q=(p.x-b.x)*c+(p.z-b.z)*s<0?-1:1;let w=null;for(const[u,v]of[[q,0],[-q,0],[q,1.1],[q,-1.1],[-q,1.1],[-q,-1.1],[0,2.4],[0,-2.4]]){const x=b.x+c*u*1.75-s*v,z=b.z+s*u*1.75+c*v;if(!bkClear(x,z,b.y,.5))continue;for(const t of[0,.5,-.5,1,-1,1.6,-1.6,2.4,3.14]){const yaw=Math.atan2(-s*(u||1),c*(u||1))+t,f=Math.cos(yaw),g=-Math.sin(yaw);let n=0;while(n<7&&bkClear(x+f*(n+1)*.6,z+g*(n+1)*.6,b.y,.35))n++;if(!w||n>w.n)w={x,z,yaw,n};if(n>6)break}if(w&&w.n>6)break}
   return w?{...b,x:w.x,z:w.z,y:groundAt(w.x,w.z,b.y+.4,0),yaw:w.yaw}:{...b,x:p.x,z:p.z,y:p.y,yaw:pl.yaw+PI/2}}
 const bkShow=(b,on)=>{b.off=!on;b.t=gameT;b.e[4]=b.e[5]=on?1:0;updFlora(true)};
