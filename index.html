@@ -284,6 +284,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .sens{display:flex;align-items:center;gap:10px;font-size:14px}
 .sens input{flex:1;accent-color:var(--acc);height:28px}
 #note{display:block;margin-top:12px;font-size:13px;opacity:.75;min-height:1em}
+/* account and friends */
+#accRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.accB{display:flex;flex-direction:column;justify-content:center;text-align:left;min-width:0;font:500 12.5px/1.3 "Chakra Petch",sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:8px 14px;min-height:50px;cursor:pointer}.accB b{font-size:16px;overflow-wrap:anywhere}.accB span{opacity:.8}.accB.new{border-color:#7dff8f}.accB.new span{color:#7dff8f;opacity:1;font-weight:700}.accB:hover{background:rgba(255,255,255,.14)}
+#accp,#frp{z-index:32}#accp .pc{width:min(490px,94vw)}#frp .pc{width:min(650px,94vw)}#accp button:not(.close),#frp button:not(.close){font:600 14px "Chakra Petch",sans-serif;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:6px;padding:9px 14px;min-height:40px;cursor:pointer}#accp button.go,#frp button.go{background:#7dff8f!important;border-color:#7dff8f!important;color:#0e2415!important}#accp button:disabled,#frp button:disabled{opacity:.55;cursor:default}
+.acF{display:grid;gap:13px;margin:12px 0}.acF label{display:grid;gap:5px;font-size:15px;font-weight:700}.acF small{font-weight:500;font-size:13px;line-height:1.35;opacity:.78}.acF>.go{justify-self:start;min-width:180px}.acI{display:flex;gap:8px}.acI input{flex:1;min-width:0;box-sizing:border-box;font:600 17px "Chakra Petch",sans-serif;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.32);border-radius:6px;padding:9px 12px;color:#f4f1ea}.acI input:read-only{opacity:.6}.acI input:focus{outline:2px solid #7fd4ff;outline-offset:1px}#accp .eye{min-width:66px}
+#acS:empty,#frMsg:empty{display:none}#acS,#frMsg{font-size:14px;line-height:1.4;color:#7dff8f}#acS.bad{color:#ffa294}#frMsg{margin:10px 0 0}.acK{display:flex;flex-wrap:wrap;gap:4px 18px}#accp .acK button{background:none!important;border:0!important;padding:4px 0;color:#9fd8ff;text-decoration:underline}.acK2{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}#accp p{font-size:15px;line-height:1.45;margin:8px 0}#accp .dim,#frp p.dim{opacity:.72;font-size:13.5px}.acC{font:700 26px/1.2 "Chakra Petch",monospace;letter-spacing:.06em;color:#7dff8f;background:rgba(0,0,0,.35);border:1px dashed rgba(125,255,143,.6);border-radius:8px;padding:14px 16px;text-align:center;user-select:all;-webkit-user-select:all}
+#frB h3{font-size:14px;margin:16px 0 2px;color:#cfd6dc}.frR{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.09)}.frR>i{flex:none;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}.frR>i.on{background:#7dff8f;box-shadow:0 0 7px #7dff8f}.frS{flex:1;min-width:0}.frS b{display:block;font-size:16px;overflow-wrap:anywhere;line-height:1.2}.frS em{font-style:normal;font-weight:500;font-size:12.5px;opacity:.65;margin-left:8px}.frS span{font-size:13px;opacity:.78}#frp .frR button{min-width:78px;background:#7dff8f;color:#0e2415;border-color:#7dff8f}#frp .frR button.dim{background:rgba(255,255,255,.08);color:var(--ink);border-color:rgba(255,255,255,.25)}.frOp{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:16px}.frOp input{width:20px;height:20px;flex:none;accent-color:#7dff8f}#frp .close{display:block}.srvP .mate{color:#7dff8f}
+#frC{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:46;transform:translate(-50%,-160%);transition:transform .22s;display:grid;gap:2px;box-sizing:border-box;max-width:min(400px,62vw);background:rgba(13,20,17,.95);border:1px solid rgba(125,255,143,.75);border-radius:10px;padding:9px 14px;font-size:13px;line-height:1.3;pointer-events:none;visibility:hidden}#frC.on{transform:translate(-50%,0);pointer-events:auto!important;visibility:visible}#frC b{font-size:16px}#frC span{opacity:.8}#frC div{display:flex;gap:8px;margin-top:7px}#frC button{font:600 14px "Chakra Petch",sans-serif;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:8px 14px;min-height:38px;cursor:pointer}#frC button.y{background:#7dff8f;border-color:#7dff8f;color:#0e2415}#frC kbd{font:600 12px "Chakra Petch",sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-right:7px;opacity:.75}
+@media (max-height:560px){body.tch #accp .pc,body.tch #frp .pc{max-width:720px}body.tch .acF{gap:8px;margin:7px 0}body.tch .acF small{font-size:11.5px}body.tch .acF label{font-size:13.5px}body.tch #accp p{font-size:13px;margin:5px 0}body.tch #frB h3{margin:9px 0 0;font-size:12.5px}body.tch .frR{padding:4px 0}body.tch .frS b{font-size:14.5px}body.tch .frS span,body.tch .frS em{font-size:11.5px}body.tch .acC{font-size:21px;padding:9px}body.tch .frOp{margin-top:9px;font-size:12.5px}body.tch #accRow{margin-bottom:9px}body.tch .accB{font-size:11.5px;padding:6px 12px;min-height:44px}body.tch .accB b{font-size:14.5px}}
 @media (max-width:420px){#srvPick{grid-template-columns:1fr}}
 @media (max-width:640px){#menu{background:rgba(14,10,22,.86)}.keys{font-size:13px}}
 
@@ -403,6 +411,8 @@ body.tch #bj .pc button:not(.close),body.tch #slots .pc button:not(.close){font:
 <div id="rot"><i></i><div>Turn your phone on its side</div><button>Play like this</button></div>
 <div id="map" class="panel"><div class="pc"><h2 style="color:#ffd84a">Map</h2><div id="mapW"><div><canvas id="mapB"></canvas><div id="mapT"></div><div style="font-size:12px;opacity:.7">Drag to move · scroll to zoom · point at a dot for its name</div></div><div id="mapL"></div></div><button class="close">Close · M</button></div></div>
 <div id="adm" class="panel"><div class="pc"><h2 style="color:#7fd4ff">Admin commands</h2><div id="admB"></div><button class="close">Close · Esc</button></div></div>
+<div id="accp" class="panel"><div class="pc"><h2 id="acH" style="color:#7fd4ff">Account</h2><div id="acB"></div><button class="close">Close · Esc</button></div></div>
+<div id="frp" class="panel"><div class="pc"><h2 style="color:#7dff8f">Friends</h2><div id="frMe" class="pl"></div><form id="frAdd" class="acI"><input id="frIn" placeholder="Account name of a friend" aria-label="Account name of a friend" maxlength="17" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="go">Add friend</button></form><div id="frMsg" role="status"></div><div id="frB"></div><label class="frOp"><input type="checkbox" id="frOpen"> Friends can see which server I am on and join me</label><button class="close">Close · Esc</button></div></div>
 <div id="rct" class="panel"><div class="pc"><h2 id="rctT" style="color:#ffd84a">Somebody</h2><div class="pl">Cash <b id="rctCash"></b> · sign them for your crew</div><div id="rctB"></div><button class="close">Leave them be · Y</button></div></div>
 <div id="hire" class="panel"><div class="pc"><h2 id="hireT" style="color:#ffd27a">Somebody</h2><div class="pl">Cash <b id="hireCash"></b> · test them, then decide</div><div id="hireB"></div><button class="close">Close · E</button></div></div>
 <div id="bj" class="panel"><div class="pc" style="width:min(640px,94vw)"><h2 style="color:#7dff8f">Blackjack · <span id="bjDealer">The dealer</span></h2><div class="pl">Dealer stands on 17. Blackjack pays 3 to 2. Your cash: <b id="bjCash"></b></div>
@@ -436,7 +446,7 @@ body.tch #bj .pc button:not(.close),body.tch #slots .pc button:not(.close){font:
   <div class="card">
     <h1>Base<span>plate</span></h1>
     <p>A sunny city, a forest, and the Mexican town of Valle Dorado over the mountains. You start with a pistol: loot cash from the people you drop, buy guns at Figueroa Arms (follow the orange beam), earn a Battle-Token for every star, and build your own lab in a warehouse.</p>
-    <div class="net srv"><label class="srvN">Nickname <input id="netName" placeholder="Not your real name" maxlength="16" autocomplete="off"></label>
+    <div class="net srv"><div id="accRow" style="display:none"></div><label class="srvN">Nickname <input id="netName" placeholder="Not your real name" maxlength="16" autocomplete="off"></label>
       <div id="srvPick"><button class="srvB" id="pubB" disabled><b>Public server</b><span>Jump in with everyone else who picks this. No code.</span></button><button class="srvB" id="privB"><b>Private server</b><span>Only you and your friends, with a join code.</span></button></div>
       <div id="privBox" class="row" style="display:none"><button class="gfxb" id="netHostB">Create a server</button><span>or</span><input id="netJoinCode" placeholder="Join code" maxlength="5" autocomplete="off"><button class="gfxb" id="netJoinB">Join</button></div>
       <div id="srvNow" style="display:none"></div><div id="netStatus"></div></div>
@@ -455,6 +465,7 @@ body.tch #bj .pc button:not(.close),body.tch #slots .pc button:not(.close){font:
       <kbd>Space</kbd><span>Jump, or handbrake</span>
       <kbd>Shift</kbd><span>Sprint</span>
       <kbd>Enter</kbd><span>Chat · /name sends it to one player only</span>
+      <kbd>0</kbd><span>Friends: who is online, join them, invite them</span>
       <kbd>E</kbd><span>Break into a car · get out · shop</span>
       <kbd>R</kbd><span>Reload, or flip a car back</span>
       <kbd>Hold Q</kbd><span>Weapon wheel (slows time)</span>
@@ -4389,8 +4400,8 @@ function deliverCar(type,col){const px=pl.p.x,pz=pl.p.z;for(let k=0;k<30;k++){co
 function attMag(w){const a=SV.att&&SV.att[w.id];return a&&a.mag?w.id==='rpg'?2:1.6:1}
 /* ---------- panels (shop, battle pass): the game waits while one is open ---------- */
 let panelOpen='';
-function openPanel(id){panelOpen=id;document.body.classList.add('pan');running=false;mouseL=mouseR=false;closeBreak();$('#immune').style.opacity=0;if(document.pointerLockElement)document.exitPointerLock();$('#'+id).classList.add('on');({shop:drawShop,bp:drawBP,story:drawStory,creative:drawCreative,wire:drawWire,bj:drawBJ,slots:drawSlots,tw:drawTw,gf:drawGf,inv:drawInv,lift:drawLift,hangar:drawHangar,wh:drawWh,mach:drawMach,hire:drawHire,biz:drawBiz,fit:drawFitShop,cases:drawSkins,hotel:drawHotel,emp:drawEmp,rct:drawRct,adm:drawAdm,map:drawMap,more:drawMore})[id]();if(id==='fit'||id==='inv')FITC.from=fitStr()}
-function closePanel(){if(!panelOpen)return;const was=panelOpen;$('#'+panelOpen).classList.remove('on');panelOpen='';document.body.classList.remove('pan');start();if(was==='fit'||was==='inv')fitDone()}
+function openPanel(id){panelOpen=id;document.body.classList.add('pan');running=false;mouseL=mouseR=false;closeBreak();$('#immune').style.opacity=0;if(document.pointerLockElement)document.exitPointerLock();$('#'+id).classList.add('on');({shop:drawShop,bp:drawBP,story:drawStory,creative:drawCreative,wire:drawWire,bj:drawBJ,slots:drawSlots,tw:drawTw,gf:drawGf,inv:drawInv,lift:drawLift,hangar:drawHangar,wh:drawWh,mach:drawMach,hire:drawHire,biz:drawBiz,fit:drawFitShop,cases:drawSkins,hotel:drawHotel,emp:drawEmp,rct:drawRct,adm:drawAdm,map:drawMap,more:drawMore,frp:drawFr,accp:drawAcc})[id]();if(id==='fit'||id==='inv')FITC.from=fitStr()}
+function closePanel(){if(!panelOpen||accShut())return;const was=panelOpen;$('#'+panelOpen).classList.remove('on');panelOpen='';document.body.classList.remove('pan');start();if(was==='fit'||was==='inv')fitDone()}
 document.querySelectorAll('.panel .close').forEach(b=>b.addEventListener('click',closePanel));
 let SHOPK='guns';
 function openShop(k){SHOPK=k;openPanel('shop')}
@@ -5826,7 +5837,7 @@ function joinTry(code,n,back){netClear();const tok=++NJ.tok,live=()=>tok===NJ.to
     conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t)}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
   peer.on('error',fail)}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='60';
+const BUILD='61';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -8485,7 +8496,7 @@ function updChat(dt){const now=performance.now();chBox.style.visibility=running?
 const PUB={on:false,tok:0,slot:0,again:0,fl:0,last:0,latest:new Map(),peek:0},PUBCAP=12,PUBSLOTS=8,PUBPRE=`gtc-public-${BUILD}-`,pnow=()=>performance.now();
 const pubSay=s=>{NET.st=s;netSay(s);netHud()};
 function netClear(){if(NET.peer){netSend({t:'bye',id:NET.me});const p=NET.peer;NET.peer=null;try{p.destroy()}catch(e){}}NET.conns=[];shareStop();NET.on=false;NET.host=false;for(const r of NET.rp.values())remRemote(r);NET.rp.clear();PUB.latest.clear()}
-function netPublic(){if(!netReady()){netSay(netWhy());toast('Can\'t go online right now','The reason is on the menu');return false}netStop();NET.name=netName();PUB.on=NET.pub=true;PUB.again=0;if(MODE!=='free')setMode('free');if(mapName!=='city')applyMap('city');pubTry(1);return true}
+function netPublic(slot){if(!netReady()){netSay(netWhy());toast('Can\'t go online right now','The reason is on the menu');return false}netStop();NET.name=netName();PUB.on=NET.pub=true;PUB.again=0;if(MODE!=='free')setMode('free');if(mapName!=='city')applyMap('city');pubTry(slot||1);return true}
 /* claim this room's name; if somebody has it, join them */
 function pubTry(slot){netClear();const tok=++PUB.tok,live=()=>PUB.on&&tok===PUB.tok;if(slot>PUBSLOTS){pubSay('Public servers are full or out of reach · trying again soon');setTimeout(()=>{if(live())pubTry(1)},9000);return}
   PUB.slot=slot;pubSay('Joining a public server…');const id=PUBPRE+slot,peer=NET.peer=new NPeer(id);
@@ -8550,10 +8561,11 @@ function goTo(r){const s=r.s;if(!s||mapName!=='city')return false;/* they sit in
   if(fly){P.y=Math.max(groundAt(P.x,P.z,P.y,.5),landY(P.x,P.z));q=synSpot(P,3,16,{dy:6})}
   else if(!s.c&&!s.tk){const y0=s.y;for(const a of[0,.45,-.45,.9,-.9,1.5,-1.5,2.3,-2.3,PI])for(const d of[4.2,2.8]){if(q)break;const x=P.x-Math.sin(y0+a)*d,z=P.z-Math.cos(y0+a)*d,y=groundAt(x,z,P.y+.5,.5);if(Math.abs(y-P.y)>1||!synClear(x,y,z)||!losTo(P,1.2,{x,y,z},1.2))continue;q=new V3(x,y,z)}}
   if(!q)q=synSpot(P,3.2,7,{dy:1.5,los:1})||synSpot(P,2,14,{dy:4});if(!q)return false;yaw=Math.atan2(-(P.x-q.x),-(P.z-q.z));hookRelease(false);pl.p.copy(q);pl.p.y+=.05;pl.v.set(0,0,0);pl.yaw=yaw;pl.pitch=0;pl.ground=false;crewCome();return true}
-function arrTick(dt){if(!ARR.on||!NET.on)return;if((ARR.t-=dt)<=0){ARR.on=false;return}if(NET.host||!onFoot()||mapName!=='city'){ARR.on=false;return}
-  const L=[...NET.rp.values()].filter(r=>r.s);if(!L.length)return;if(NET.pub){if(ARR.t<14){ARR.on=false;if(L.some(r=>r.tp.distanceTo(pl.p)<1.7)){const q=synSpot(pl.p,2.2,7,{los:1});if(q){pl.p.copy(q);pl.v.set(0,0,0)}}}return}
+function arrTick(dt){if(!ARR.on||!NET.on)return;if((ARR.t-=dt)<=0||NET.host||mapName!=='city'){ARR.on=false;ARR.who='';return}
+  const L=[...NET.rp.values()].filter(r=>r.s);if(!L.length)return;/* you came for somebody: next to them, as soon as it is clear who they are */if(ARR.who&&pl.downT<=0){const r=L.find(r=>r.acc&&r.acc.n===ARR.who);if(!r&&ARR.t>6)return;ARR.who='';if(r&&goTo(r)){ARR.on=false;toast(`With ${r.n}`,'');return}}
+  if(!onFoot()){ARR.on=false;return}if(NET.pub){if(ARR.t<14){ARR.on=false;if(L.some(r=>r.tp.distanceTo(pl.p)<1.7)){const q=synSpot(pl.p,2.2,7,{los:1});if(q){pl.p.copy(q);pl.v.set(0,0,0)}}}return}
   const h=L.find(r=>r.id===NETPRE+NET.code)||L[0];ARR.on=false;goTo(h)}
-shareAdd('come',{pub:true,start(){ARR.on=!NET.host&&!ARR.back;ARR.back=false;ARR.t=16},tick:arrTick});
+shareAdd('come',{pub:true,start(){ARR.on=!NET.host&&(!ARR.back||!!ARR.who);ARR.back=false;ARR.t=16},tick:arrTick});
 /* ---------- a link that brings a friend straight in: ?join=ABCDE ---------- */
 const INV={code:(/[?&]join=([A-Za-z]{5})\b/.exec(location.search)||[])[1]||''},invLink=()=>`${location.origin}${location.pathname}?v=${BUILD}&join=${NET.code}`;
 async function invSend(){const u=invLink();if(TC.on&&navigator.share)try{await navigator.share({title:'GTC',text:`Play GTC with me. Join code: ${NET.code}`,url:u});return}catch(e){if(e&&e.name==='AbortError')return}
@@ -8564,11 +8576,218 @@ function invBoot(){if(!INV.code)return;$('#netJoinCode').value=INV.code.toUpperC
 function srvUI(){const box=$('#srvNow'),on=PUB.on||NET.on,pk=$('#srvPick');pk.style.display=on?'none':'';$('#privBox').style.display=!on&&NET.priv?'':'none';$('#privB').classList.toggle('on',!!NET.priv);box.style.display=on?'':'none';
   play.textContent=play.disabled?play.textContent:GAMEON?'Resume':on?'Start playing':MODE==='story'?'Play story':MODE==='creative'?'Play creative':'Play alone';if(!on)return;
   box.textContent='';const h=document.createElement('div');h.className='srvH';h.textContent=NET.pub?`Public server${NET.on?` · ${NET.rp.size+1} playing`:''}`:`Private server · join code `;if(!NET.pub){const c=document.createElement('b');c.textContent=NET.code;h.append(c)}box.append(h);if(!NET.pub&&NET.on){const i=document.createElement('button');i.className='gfxb invB';i.textContent=TC.on?'Send a friend the link':'Copy the link for friends';i.addEventListener('click',invSend);box.append(i)}
-  for(const r of NET.rp.values()){const d=document.createElement('div');d.className='srvP';const n=document.createElement('span');n.textContent=r.n;const b=document.createElement('button');b.className='gfxb';b.textContent=MUTED.has(r.id)?'Unmute':'Mute';if(!NET.pub&&r.s){const g=document.createElement('button');g.className='gfxb';g.textContent='Go to';g.style.cssText='margin-left:auto;margin-right:6px';g.addEventListener('click',()=>{if(goTo(r)){GAMEON=true;start()}else netSay(`There is no room next to ${r.n} right now.`)});d.append(n,g)}b.addEventListener('click',()=>{MUTED.has(r.id)?MUTED.delete(r.id):MUTED.add(r.id);srvUI()});if(!n.parentNode)d.append(n);d.append(b);if(admHost()){const k=document.createElement('button');b.style.marginLeft='auto';k.className='gfxb';k.style.marginLeft='6px';k.textContent='Throw out';k.addEventListener('click',()=>{if(k._s){netSay(netKick(r));k.disabled=true}else{k._s=1;k.textContent='Really?'}});d.append(k)}box.append(d)}
+  for(const r of NET.rp.values()){const d=document.createElement('div');d.className='srvP';const n=document.createElement('span');n.textContent=r.n;if(r.mate)n.className='mate';const b=document.createElement('button');b.className='gfxb';b.textContent=MUTED.has(r.id)?'Unmute':'Mute';if((!NET.pub||r.mate)&&r.s){const g=document.createElement('button');g.className='gfxb';g.textContent='Go to';g.style.cssText='margin-left:auto;margin-right:6px';g.addEventListener('click',()=>{if(goTo(r)){GAMEON=true;start()}else netSay(`There is no room next to ${r.n} right now.`)});d.append(n,g)}b.addEventListener('click',()=>{MUTED.has(r.id)?MUTED.delete(r.id):MUTED.add(r.id);srvUI()});if(!n.parentNode)d.append(n);if(ACC.me&&r.acc&&!FRD.L[r.acc.n]&&r.acc.n!==ACC.me.n){const q=acBtn('Add friend',()=>{q.disabled=true;frAsk(r.acc.n).then(netSay,e=>netSay(acWhy(e)))},'gfxb');q.style.cssText=n.nextSibling?'margin-right:6px':'margin-left:auto;margin-right:6px';d.append(q)}d.append(b);if(admHost()){const k=document.createElement('button');b.style.marginLeft='auto';k.className='gfxb';k.style.marginLeft='6px';k.textContent='Throw out';k.addEventListener('click',()=>{if(k._s){netSay(netKick(r));k.disabled=true}else{k._s=1;k.textContent='Really?'}});d.append(k)}box.append(d)}
   const l=document.createElement('button');l.className='gfxb';l.textContent='Leave server';l.addEventListener('click',()=>{const p=NET.pub;netStop();netSay(p?'You left the public server.':'You left the private server.');srvUI()});box.append(l)}
 let GAMEON=false;
 $('#pubB').addEventListener('click',()=>{audioInit();saveName();if(netPublic()){GAMEON=true;start()}srvUI()});$('#privB').addEventListener('click',()=>{NET.priv=!NET.priv;saveName();srvUI();if(NET.priv)netSay('Create a server and send your friends the code, or type the code you were given.')});
 const saveName=()=>{try{localStorage.setItem('bp-name',$('#netName').value.trim())}catch(_){}};$('#netName').addEventListener('change',saveName);try{$('#netName').value=localStorage.getItem('bp-name')||''}catch(_){}
+/* ---------- accounts ----------
+   A name nobody else can have and that never changes, a nickname you change whenever you like, and a password. There is no server of our own: accounts
+   live in the small web database that the relay uses as well (RDB), and the rules in there decide who may do what, not this page.
+   a/<name>          the card everybody may read: the name, the nickname, a number, the public half of a key pair, the letter box
+   l/<name>/<proof>  the account's secrets, encrypted. The proof and the key for it are worked out from name and password on your own device, slowly on
+                     purpose. The password itself never leaves the device, and nobody gets back to it from the proof. It can be read for ten
+                     seconds after knocking with the right proof (g/<name>), and whoever knocks with wrong ones has to wait longer and longer
+   w/<name>          the right to change the account. Nobody can read it
+   u/<secret>        your own things: friends, progress. The address is the key, and only the encrypted part above holds it
+   m/Q…              your letter box: anybody can drop a letter, only you can read them
+   Whatever you tell your friends is signed with the private half of the key pair, so nobody can write in your name.
+   A new password only changes what is under l/. The recovery code is a second way in and works like another password. */
+const ACC={ok:null,me:null,cards:new Map(),say:''},ACN=/^[a-z0-9_-]{3,16}$/,ACT={'.sv':'timestamp'},ACR=6e5;
+const acB=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),acU=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),acT=s=>new TextEncoder().encode(s);
+const acErr=(k,t)=>Object.assign(new Error(t),{k});
+/* what went wrong, in words somebody can do something with */
+const acWhy=e=>e&&e.k?e.message:'No answer from the internet. Try again in a moment.';
+async function acGet(p){const r=await fetch(`${RDB}/${p}.json`,{cache:'no-store'});if(r.status===401)return undefined;if(!r.ok)throw r.status;return r.json()}
+async function acPatch(o){const r=await rsend('','PATCH',o);if(r.status===401)return false;if(!r.ok)throw r.status;return true}
+/* proof and key: 600 000 rounds, about a second. That is what makes guessing passwords expensive */
+async function acKeys(n,pw){const k=await crypto.subtle.importKey('raw',acT(pw.normalize('NFKC')),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:acT('gtc-acc|'+n),iterations:ACR},k,512);return{h:acB(b.slice(0,32)),k:await crypto.subtle.importKey('raw',b.slice(32),'AES-GCM',false,['encrypt','decrypt'])}}
+async function acLock(k,o){const iv=crypto.getRandomValues(new Uint8Array(12));return acB(iv)+'.'+acB(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,acT(JSON.stringify(o))))}
+async function acOpen(k,s){const[a,b]=s.split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:acU(a)},k,acU(b))))}
+/* a recovery code: 16 signs that cannot be mixed up */
+const ACCS='ABCDEFGHJKMNPQRSTVWXYZ23456789',acCode=()=>{let s='';while(s.length<16){const b=crypto.getRandomValues(new Uint8Array(1))[0];if(b<240)s+=ACCS[b%30]}return s.replace(/(.{4})(?=.)/g,'$1-')},acCodeN=s=>'code '+String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const acBox=m=>({v:1,K:m.K,S:m.S,A:m.A,sk:m.sk});
+function acSave(){const m=ACC.me;try{if(m)localStorage.setItem('gtc-acc',JSON.stringify({...m,key:undefined}));else{localStorage.removeItem('gtc-acc');localStorage.removeItem('gtc-frd')}}catch(e){}}
+/* cards: whatever comes out of the database is checked like anything else from outside */
+function acCardOf(n,v){if(!v||typeof v!=='object'||typeof v.d!=='string'||v.d.toLowerCase()!==n||!/^I[A-Za-z0-9]{19}$/.test(v.i)||!/^Q[A-Za-z0-9]{23}$/.test(v.b)||typeof v.k!=='string'||v.k.length>200)return null;return{n,d:v.d,nick:safeName(v.n),i:v.i,b:v.b,k:v.k,at:Date.now()}}
+async function acCard(n,fresh){if(!ACN.test(n))return null;const c=ACC.cards.get(n);if(c&&(!fresh||Date.now()-c.at<20000))return c;const v=acCardOf(n,await acGet('a/'+n));if(v)ACC.cards.set(n,v);return v}
+async function acSign(s){const m=ACC.me;if(!m)throw acErr('out','Log in first.');if(!m.key)m.key=await crypto.subtle.importKey('pkcs8',acU(m.sk),{name:'ECDSA',namedCurve:'P-256'},false,['sign']);return acB(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},m.key,acT(s)))}
+async function acTrue(c,s,sig){try{if(!c.key||c.kk!==c.k){c.key=await crypto.subtle.importKey('raw',acU(c.k),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);c.kk=c.k}return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},c.key,acU(sig),acT(s))}catch(e){return false}}
+/* is this name, this password fit for an account? Says what is wrong, or nothing */
+const acBadName=d=>!d?'Type the name you want.':!/^[A-Za-z0-9_-]{3,16}$/.test(d)?'A name has 3 to 16 letters, numbers, _ or -, and no spaces.':cleanWords(d.replace(/[_-]/g,' '))!==d.replace(/[_-]/g,' ')||cleanWords(d.replace(/[_-]/g,''))!==d.replace(/[_-]/g,'')?'Please pick another name.':d.toLowerCase()==='ping'?'Please pick another name.':'';
+const acBadPw=(p,d)=>p.length<6?'The password needs at least 6 characters.':p.length>200?'That password is too long.':d&&p.toLowerCase()===d.toLowerCase()?'The password must not be your name.':/^(.)\1+$/.test(p)||/^(123456|password|qwerty|abcdef|654321|111111)/i.test(p)?'That password is one of the first anybody would guess. Pick another one.':'';
+async function acNew(d,nick,pw){const n=d.toLowerCase();if(await acGet('a/'+n))throw acErr('taken',`Somebody already has the name ${d}. Try another one.`);
+  const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']),code=acCode(),me={n,d,nick:safeName(nick||d),i:rid('I',19),K:rid('K',31),S:rid('S',31),Q:rid('Q',23),A:rid('A',23),pub:acB(await crypto.subtle.exportKey('raw',kp.publicKey)),sk:acB(await crypto.subtle.exportKey('pkcs8',kp.privateKey))},[a,b]=await Promise.all([acKeys(n,pw),acKeys(n,acCodeN(code))]);
+  if(!await acPatch({['a/'+n]:{d,n:me.nick,i:me.i,k:me.pub,b:me.Q,c:ACT},['w/'+n]:{k:me.K,t:ACT},[`l/${n}/${a.h}`]:await acLock(a.k,acBox(me)),[`l/${n}/${b.h}`]:await acLock(b.k,acBox(me)),['k/'+me.Q]:me.A,[`u/${me.S}/h`]:a.h,[`u/${me.S}/r`]:b.h}))throw acErr('taken',`Somebody already has the name ${d}. Try another one.`);
+  return{me,code}}
+/* with a password, or with the recovery code */
+async function acIn(d,pw){const n=d.trim().toLowerCase();if(!ACN.test(n))throw acErr('name','There is no account with that name.');const card=acCardOf(n,await acGet('a/'+n));if(!card)throw acErr('name',`There is no account called ${d.trim()}. This is the account name, not the nickname.`);
+  const a=await acKeys(n,pw),knock=async(h,c)=>{const r=await rsend('g/'+n,'PUT',{h,t:ACT,c});if(r.ok)return true;if(r.status===401||r.status===400)return false;throw r.status},go=async h=>await knock(h,1)||await knock(h,{'.sv':{increment:1}});
+  if(!await go(a.h))throw acErr('wait','Too many tries for this account. Wait a minute, then try again.');const s=await acGet(`l/${n}/${a.h}`);if(typeof s!=='string')throw acErr('pw','That is not the right password.');let o;try{o=await acOpen(a.k,s)}catch(e){throw acErr('pw','That is not the right password.')}
+  const me={n,d:card.d,nick:card.nick,i:card.i,Q:card.b,pub:card.k,K:o.K,S:o.S,A:o.A,sk:o.sk};/* shut it again */knock(rid('',43),1).catch(()=>{});return me}
+/* another password, or another recovery code: a new locked copy, and the old one goes */
+async function acPass(m,pw,code){const a=await acKeys(m.n,pw),w=code?'r':'h',old=await acGet(`u/${m.S}/${w}`),o={['w/'+m.n]:{k:m.K,t:ACT},[`l/${m.n}/${a.h}`]:await acLock(a.k,acBox(m)),[`u/${m.S}/${w}`]:a.h};if(typeof old==='string'&&/^[\w-]{43}$/.test(old)&&old!==a.h)o[`l/${m.n}/${old}`]=null;if(!await acPatch(o))throw acErr('no','The account did not take the change. Log out and in again.')}
+async function acNick(v){const m=ACC.me,s=safeName(v);if(!m||s===m.nick||!s||s==='Player'&&v.trim()!=='Player')return m&&m.nick;if(!await acPatch({[`a/${m.n}/n`]:s,['w/'+m.n]:{k:m.K,t:ACT}}))throw acErr('no','The account did not take the change. Log out and in again.');m.nick=s;acSave();return s}
+/* are accounts switched on in the database, and is somebody logged in on this device? */
+async function acBoot(){let m=null;try{m=JSON.parse(localStorage.getItem('gtc-acc')||'null')}catch(e){}if(m&&ACN.test(m.n)&&m.K&&m.S&&m.sk)ACC.me=m;if(!(window.crypto&&crypto.subtle)||typeof EventSource==='undefined'){ACC.ok=false;accUI();return}
+  if(ACC.me)acOn();accUI();for(let i=0;i<4;i++){try{ACC.ok=await acGet('a/ping')!==undefined;break}catch(e){ACC.ok=false;await new Promise(r=>setTimeout(r,4000*(i+1)))}}accUI();
+  /* the nickname may have changed on another device */if(ACC.ok&&ACC.me)try{const m=ACC.me,c=await acCard(m.n,true);if(ACC.me!==m)return;if(!c||c.i!==m.i){acOut();ACC.say=`The account ${m.d} is gone.`;accUI()}else if(c.nick!==m.nick){m.nick=c.nick;acSave();acName();accUI()}}catch(e){}}
+/* logged in: the name field shows the account's nickname, friends are called up, everybody on the server hears who you are */
+function acName(){const m=ACC.me,e=$('#netName');if(m&&e){e.value=m.nick;saveName()}if(NET.on&&m)NET.name=m.nick;if(typeof netHud==='function'&&NET.on)netHud()}
+function acOn(){acName();frStart();acHere();accUI()}
+function acOut(){frStop();ACC.me=null;ACC.cards.clear();acSave();for(const r of NET.rp.values()){r.acc=null;r.mate=false;tagDraw(r)}accUI()}
+/* on a server: who is who? Everybody asks everybody with a random word, and the answer is that word, signed by the account */
+function acWho(r){if(!ACC.me||!shareOn(SHARE.acc))return;r.acq=rid('',15);shareTell('acc',{q:r.acq},r)}
+function acHere(){if(!ACC.me||!shareOn(SHARE.acc))return;shareTell('acc',{w:1});for(const r of NET.rp.values())acWho(r)}
+function acMate(r){const m=!!r.acc&&frIs(r.acc.n)&&FRD.L[r.acc.n].i===r.acc.i;if(m!==!!r.mate){r.mate=m;tagDraw(r);netHud()}}
+shareAdd('acc',{pub:true,hi:acWho,clean:v=>!v||typeof v!=='object'?null:v.w?{w:1}:typeof v.q==='string'?/^\w{15}$/.test(v.q)?{q:v.q}:null:typeof v.n==='string'&&ACN.test(v.n)&&typeof v.s==='string'&&v.s.length<120?{n:v.n,s:v.s}:null,
+  async got(v,r){const m=ACC.me,t=performance.now();if(v.w){acWho(r);return}if(v.q){if(!m||t-(r.aca||-9e3)<700)return;r.aca=t;const s=await acSign(`gtc-here|${NET.me}|${r.id}|${v.q}`);shareTell('acc',{n:m.n,s},r);return}
+    const q=r.acq;if(!q||!m)return;r.acq='';let c=null;try{c=await acCard(v.n)}catch(e){}if(!c||!await acTrue(c,`gtc-here|${r.id}|${NET.me}|${q}`,v.s)||NET.rp.get(r.id)!==r)return;r.acc=c;acMate(r);frUI();if(!running)srvUI()}});
+/* ---------- friends ----------
+   Two accounts are friends once both have said yes. Everybody keeps their own list in their own place (u/<secret>/f). What friends tell each other
+   goes through their letter boxes: asking, saying yes, an invitation (letters, thrown away once read), and once a minute "I am here, on this server"
+   (one slot for each friend, always overwritten). Everything is signed by whoever wrote it. What does not fit the account it says it comes from
+   is thrown away, and so is anything about servers from somebody who is not a friend. */
+const FRD={L:{},on:new Map(),box:null,work:Promise.resolve(),open:true,tt:0,bye:null,wh:'',cards:[],want:null,said:new Map()},FRMAX=120;
+try{FRD.open=localStorage.getItem('gtc-frj')!=='0'}catch(e){}
+const frIs=n=>!!FRD.L[n]&&FRD.L[n].s==='ok',frAll=s=>Object.keys(FRD.L).filter(n=>FRD.L[n].s===s),frNew=()=>frAll('in').sort((a,b)=>FRD.L[b].t-FRD.L[a].t),frNick=n=>{const e=FRD.L[n];return e?e.nick||e.d:n},
+  frOn=n=>{const o=FRD.on.get(n);return!!o&&!!o.o&&performance.now()-o.at<17e4},frHereR=n=>{for(const r of NET.rp.values())if(r.acc&&r.acc.n===n)return r;return null};
+/* one entry of the list, checked: it comes from the device or out of the database */
+function frClean(n,e){return ACN.test(n)&&e&&typeof e==='object'&&['ok','in','out','no'].includes(e.s)&&/^I[A-Za-z0-9]{19}$/.test(e.i)&&/^Q[A-Za-z0-9]{23}$/.test(e.b)&&typeof e.k==='string'&&e.k.length<200&&typeof e.d==='string'&&e.d.toLowerCase()===n?{s:e.s,d:e.d,nick:safeName(e.nick||e.d),i:e.i,b:e.b,k:e.k,t:+e.t||0}:null}
+const frCard=e=>e.c||(e.c={k:e.k});
+function frKeep(){try{localStorage.setItem('gtc-frd',JSON.stringify({n:ACC.me.n,L:Object.fromEntries(Object.entries(FRD.L).map(([n,e])=>[n,{...e,c:undefined}]))}))}catch(x){}}
+/* changes one entry, here and in the account. e: null takes it away */
+async function frPut(n,e){const m=ACC.me;if(!m)return;if(e)FRD.L[n]=e;else{delete FRD.L[n];FRD.on.delete(n)}frKeep();for(const r of NET.rp.values())acMate(r);frUI();for(let i=0;i<3;i++)try{const r=await rsend(`u/${m.S}/f/${n}`,e?'PUT':'DELETE',e?JSON.stringify({...e,c:undefined}):undefined);if(r.ok)return true}catch(x){await new Promise(r=>setTimeout(r,1500*(i+1)))}return false}
+const frEntry=(c,s)=>({s,d:c.d,nick:c.nick,i:c.i,b:c.b,k:c.k,t:Date.now()});
+/* ---------- the letter box ----------
+   While you have friends a line stays open and everything arrives at once. Where a network does not allow that, or nobody could write to you anyway,
+   the box is looked into now and then instead. */
+class FBox{constructor(m){this.url=`${RDB}/m/${m.Q}.json?orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent('"'+m.A+'"')}`;this.first=true;this.no=0;this.go()}
+  go(){clearTimeout(this.tm);if(this.dead)return;if(frAll('ok').length+frAll('out').length&&performance.now()>=this.no)this.line();else this.look()}
+  line(){let open=false;const es=this.es=new EventSource(this.url),take=e=>{open=true;let v;try{v=JSON.parse(e.data)}catch(x){return}if(!v||this.es!==es)return;const k=String(v.path||'/').slice(1);this.take(k?{[k]:v.data}:v.data)},off=()=>{if(this.es!==es)return;es.close();this.es=null;this.no=performance.now()+24e4;this.look()};es.addEventListener('put',take);es.addEventListener('patch',take);es.addEventListener('cancel',off);es.onerror=()=>{if(es.readyState===2)off()};this.tm=setTimeout(()=>{if(!open)off()},7000)}
+  look(){if(this.dead)return;fetch(this.url,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(o=>this.take(o),()=>{}).finally(()=>{if(!this.dead)this.tm=setTimeout(()=>this.go(),frAll('ok').length?8000:panelOpen==='frp'||frAll('out').length?4000:12000)})}
+  /* somebody is looking at the list: look into the box now */now(){if(!this.es&&!this.dead){clearTimeout(this.tm);this.look()}}
+  /* somebody said yes just now: open the line */up(){if(!this.es&&!this.dead){clearTimeout(this.tm);this.no=0;this.tm=setTimeout(()=>this.go(),50)}}
+  take(o){const first=this.first;this.first=false;if(this.dead)return;if(o&&typeof o==='object')for(const k of Object.keys(o).sort()){const v=o[k];if(typeof v==='string')FRD.work=FRD.work.then(()=>this.dead?0:frGot(k,v,first)).catch(e=>console.warn('letter',e))}if(first)FRD.work=FRD.work.then(()=>frUI())}
+  end(){this.dead=true;clearTimeout(this.tm);if(this.es)this.es.close()}}
+/* ---------- writing ---------- */
+const frText=(to,from,t,k,d)=>`gtc|${to}|${from}|${t}|${k}|${JSON.stringify(d)}`;
+async function frPost(e,to,k,d=0){const m=ACC.me,t=Date.now(),s=await acSign(frText(to,m.n,t,k,d)),r=await rsend(`m/${e.b}/e${t.toString(36)}${rid('',6)}`,'PUT',JSON.stringify({f:m.n,k,t,d,s}));if(!r.ok)throw r.status}
+/* where I am, for friends only: p and the join code, or u and the number of the public room */
+const frWhere=()=>!FRD.open||!NET.on?'':NET.pub?PUB.slot?'u'+PUB.slot:'':'p'+NET.code;
+/* tells friends that I am here. To those who are online too, or to everybody (all), or to some (to). The goodbye for when the page closes is signed in advance */
+async function frHere(all,to){const m=ACC.me;if(!m)return;if(!frAll('ok').length){FRD.wh=frWhere();FRD.bye=null;return}const L=(to||frAll('ok')).filter(n=>frIs(n)&&(all||to||frOn(n)));FRD.wh=frWhere();const one=async(o,w)=>{const t=FRD.tt=Math.max(Date.now(),FRD.tt+1),d={o,n:m.nick,v:BUILD,w},s=await acSign(frText('*',m.n,t,'on',d));return JSON.stringify({f:m.n,k:'on',t,d,s})},put=(L,j)=>Object.fromEntries(L.map(n=>[`${FRD.L[n].b}/s${m.i}`,j]));
+  const a=await one(1,FRD.wh),b=await one(0,'');if(ACC.me!==m)return;FRD.bye=put(frAll('ok'),b);if(L.length)await rsend('m','PATCH',put(L.filter(frIs),a)).catch(()=>{})}
+function frGone(){const o=FRD.bye;FRD.bye=null;if(o&&Object.keys(o).length)rsend('m','PATCH',o,true).catch(()=>{})}
+/* ---------- reading ---------- */
+const frAway=k=>{const m=ACC.me;if(m)rsend(`m/${m.Q}/${k}`,'DELETE').catch(()=>{})};
+async function frGot(key,raw,first){const m=ACC.me,slot=key[0]==='s',now=Date.now();let x=null;try{x=JSON.parse(raw)}catch(e){}if(!m)return;
+  const ok=x&&typeof x==='object'&&typeof x.f==='string'&&ACN.test(x.f)&&x.f!==m.n&&typeof x.k==='string'&&x.t>0&&typeof x.s==='string'&&x.s.length<120;
+  if(slot){const e=ok&&FRD.L[x.f];if(!e||e.s!=='ok'||x.k!=='on'||key!=='s'+e.i)return;const o=FRD.on.get(x.f);if(o&&o.t>=x.t)return;if(!await acTrue(frCard(e),frText('*',x.f,x.t,'on',x.d),x.s))return;
+    const d=x.d&&typeof x.d==='object'?x.d:{},was=frOn(x.f),w=typeof d.w==='string'&&/^(p[A-Z]{5}|u[1-9])$/.test(d.w)?d.w:'',n={t:x.t,o:d.o?1:0,v:String(d.v||'').slice(0,6),w,at:performance.now()-(first?6e4:0)};
+    /* found in the box when the game opens: somebody may have left it there long ago. Those who are really here answer within a moment */if(first&&now-x.t>13e4)n.o=0;FRD.on.set(x.f,n);const nick=safeName(d.n);if(nick!==e.nick&&d.n){e.nick=nick;frKeep()}
+    if(n.o&&!was&&!first){frHere(false,[x.f]);if(performance.now()-(FRD.said.get(x.f)||-1e6)>9e5){FRD.said.set(x.f,performance.now());frNote({t:'on',n:x.f})}}frUI();return}
+  const drop=()=>frAway(key);if(!ok||x.k==='req'&&FRD.L[x.f]&&FRD.L[x.f].s==='no'){drop();return}
+  let e=FRD.L[x.f],c=e;if(!e&&x.k!=='req'){drop();return}if(x.k==='req'){try{c=await acCard(x.f,true)}catch(z){return/* no answer: the letter stays for next time */}if(!c){drop();return}}
+  if(!await acTrue(e&&e.i===c.i?frCard(e):c,frText(m.n,x.f,x.t,x.k,x.d),x.s)){drop();return}
+  if(x.k==='req'){if(e&&e.i===c.i&&(e.s==='ok'||e.s==='out')){/* both want it, or they lost their list */const nu=e.s!=='ok';if(nu){await frPut(x.f,frEntry(c,'ok'));frNote({t:'yes',n:x.f})}await frPost(c,x.f,'yes').catch(()=>{});if(nu)frHere(false,[x.f])}
+    else if(frAll('in').length<30&&Object.keys(FRD.L).length<FRMAX*2){const nu=!e;await frPut(x.f,{...frEntry(c,'in'),t:x.t});if(nu)frNote({t:'in',n:x.f})}}
+  else if(x.k==='yes'){if(e&&e.s==='out'){await frPut(x.f,{...e,s:'ok',t:now});frNote({t:'yes',n:x.f});if(FRD.box)FRD.box.up();frHere(false,[x.f])}}
+  else if(x.k==='bye'){if(e&&e.s!=='no')await frPut(x.f,null)}
+  else if(x.k==='inv'&&e&&e.s==='ok'){const w=x.d&&typeof x.d.w==='string'&&/^(p[A-Z]{5}|u[1-9])$/.test(x.d.w)?x.d.w:'';if(w&&(!first||Math.abs(now-x.t)<3e5))frNote({t:'inv',n:x.f,w,v:String(x.d.v||'').slice(0,6)})}
+  drop()}
+/* ---------- what you can do ---------- */
+async function frAsk(txt){const m=ACC.me,n=String(txt).trim().replace(/^@/,'').toLowerCase();if(!m)throw acErr('out','Log in first.');if(!n)throw acErr('name','Type the account name of your friend.');if(n===m.n)throw acErr('me','That is you.');if(!ACN.test(n))throw acErr('name','An account name has 3 to 16 letters, numbers, _ or -.');
+  const e=FRD.L[n];if(e&&e.s==='ok')return`You and ${frNick(n)} are friends already.`;if(e&&e.s==='in'){await frYes(n);return`${frNick(n)} is your friend now.`}if(frAll('ok').length+frAll('out').length>=FRMAX)throw acErr('max','Your list is full.');
+  const c=await acCard(n,true);if(!c)throw acErr('name',`There is no account called ${n}. Ask your friend for the exact name: it is on their Friends window.`);await frPost(c,n,'req',{n:m.nick});await frPut(n,frEntry(c,'out'));if(FRD.box)FRD.box.up();return`Your request is on its way to ${c.d}. You are friends as soon as they say yes.`}
+async function frYes(n){const e=FRD.L[n];if(!e||e.s!=='in')return;await frPost(e,n,'yes');await frPut(n,{...e,s:'ok',t:Date.now()});if(FRD.box)FRD.box.up();frHere(false,[n])}
+async function frNo(n,never){const e=FRD.L[n];if(e)await frPut(n,never?{...e,s:'no'}:null)}
+async function frEnd(n){const e=FRD.L[n];if(!e)return;const was=e.s;await frPut(n,null);if(was==='ok'||was==='out')await frPost(e,n,'bye').catch(()=>{})}
+/* brings a friend to me. Without a server of my own there is one first */
+const frWaitGame=()=>play.disabled&&(frSay('One moment, the game is still loading.'),true);
+async function frInvite(n){const e=FRD.L[n];if(!e||!ACC.me||frWaitGame())return;if(!NET.on){if(!netReady()){frSay(netWhy());return}frSay('Opening a private server for the two of you…');saveName();netHost();for(let i=0;i<80&&!NET.on;i++)await new Promise(r=>setTimeout(r,250));if(!NET.on){frSay($('#netStatus').textContent||'That did not work. Try again in a moment.');return}}
+  try{await frPost(e,n,'inv',{w:NET.pub?'u'+PUB.slot:'p'+NET.code,v:BUILD});frSay(`${frNick(n)} has your invitation.`)}catch(x){frSay(acWhy(x))}}
+/* to the server a friend is on, and there next to them */
+function frJoin(n,w,v){if(!w||frWaitGame())return;if(!netReady()){frSay(netWhy());return}const r=frHereR(n);if(r){frClose();if(goTo(r))toast(`With ${r.n}`,'');else toast('No room',`There is no room next to ${r.n} right now`);return}
+  if(w[0]==='u'&&v&&v!==BUILD){frSay(verNum(v)>verNum(BUILD)?`${frNick(n)} plays the newer version ${v}. Update first: reload the page.`:`${frNick(n)} still plays version ${v} and has to reload the page first.`);return}
+  saveName();frClose();ARR.who=n;ARR.whoT=performance.now();toast(`Joining ${frNick(n)}…`,'');if(w[0]==='u')netPublic(+w[1]);else{NET.priv=true;$('#netJoinCode').value=w.slice(1);netJoin()}FRD.want=n;frWait(n)}
+/* joining takes a few seconds: say how it went */
+function frWait(n){const t0=performance.now(),f=()=>{if(FRD.want!==n)return;if(NET.on){FRD.want=null;return}if(!NET.peer&&!PUB.on||performance.now()-t0>7e4){FRD.want=null;ARR.who='';toast(`Could not join ${frNick(n)}`,$('#netStatus').textContent);return}setTimeout(f,400)};setTimeout(f,1500)}
+/* ---------- small cards at the edge of the picture: a request, an invitation, somebody is online ---------- */
+const frEl=document.createElement('div');frEl.id='frC';document.body.append(frEl);
+function frNote(o){if(o.t==='yes')FRD.said.set(o.n,performance.now());if(panelOpen==='frp'&&o.t!=='inv'){if(o.t!=='on')frSay(o.t==='yes'?`${frNick(o.n)} is your friend now.`:'');frUI();return}const L=FRD.cards;for(let i=L.length;i--;)if(L[i].n===o.n&&(L[i].t===o.t||o.t==='yes'&&L[i].t==='in'))L.splice(i,1);o.t0=performance.now();o.d=o.t==='inv'?60:o.t==='in'?25:6;if(L.length>5)L.length=5;L.push(o);frCardUI();frUI()}
+function frCardUI(){const L=FRD.cards,t=performance.now();if(play.disabled){/* still loading */if(L.length)L[0].t0=t;return}while(L.length&&t-L[0].t0>L[0].d*1000||L.length&&!FRD.L[L[0].n]){L.shift();if(L.length)L[0].t0=t}const o=L[0],ask=o&&(o.t==='in'||o.t==='inv'),key=o?`${o.t}|${o.n}|${o.t0}|${frNick(o.n)}|${TC.on}`:'';if(frEl._k===key)return;frEl._k=key;frEl.textContent='';frEl.classList.toggle('on',!!o);if(!o)return;
+  const b=document.createElement('b'),s=document.createElement('span'),n=frNick(o.n);b.textContent=o.t==='in'?`${n} wants to be your friend`:o.t==='inv'?`${n} invites you`:o.t==='yes'?`${n} is your friend now`:`${n} is online`;s.textContent=o.t==='in'?`Account ${FRD.L[o.n].d}`:o.t==='inv'?o.w[0]==='u'?'to a public server':'to a private server':o.t==='yes'?'You can join each other from the Friends window':'';frEl.append(b);if(s.textContent)frEl.append(s);
+  if(ask){const w=document.createElement('div'),go=(t,k,f,c)=>{const q=document.createElement('button');q.textContent=t;if(c)q.className=c;if(!TC.on){const i=document.createElement('kbd');i.textContent=k;q.prepend(i)}q.addEventListener('click',e=>{e.stopPropagation();f()});w.append(q)};go(o.t==='in'?'Accept':'Join','0',()=>frCardDo(true),'y');go('Not now','9',()=>frCardDo(false));frEl.append(w)}else frEl.onclick=null}
+function frCardDo(yes){const o=FRD.cards.shift();if(FRD.cards.length)FRD.cards[0].t0=performance.now();frCardUI();if(!o)return;if(yes){if(o.t==='in')frYes(o.n).then(()=>frNote({t:'yes',n:o.n}),e=>toast('That did not work',acWhy(e)));else if(o.t==='inv')frJoin(o.n,o.w,o.v)}frUI()}
+/* 0: yes, or the Friends window. 9: not now */
+function frKey(e){const k=/^(?:Digit|Numpad)([09])$/.exec(e.code);if(!k)return false;const o=FRD.cards[0],ask=o&&(o.t==='in'||o.t==='inv');if(ask){frCardDo(k[1]==='0');return true}if(k[1]==='0'&&ACC.ok!==false&&!BLD.on&&!LAB.on&&!STR.on&&!LP.on&&!BRK.on&&!PLC.on&&!CON.on&&pl.downT<=0){accOpen(ACC.me?'frp':'accp');return true}return false}
+/* ---------- at log in and log out ---------- */
+async function frStart(){const m=ACC.me;frStop();try{const c=JSON.parse(localStorage.getItem('gtc-frd')||'null');if(c&&c.n===m.n&&c.L)for(const n in c.L){const e=frClean(n,c.L[n]);if(e)FRD.L[n]=e}}catch(e){}frUI();
+  for(let i=0;i<5&&ACC.me===m;i++)try{const o=await acGet(`u/${m.S}/f`);if(ACC.me!==m)return;const L={};for(const n in o||{}){let e=null;try{e=frClean(n,JSON.parse(o[n]))}catch(x){}if(e)L[n]=e}FRD.L=L;frKeep();break}catch(e){await new Promise(r=>setTimeout(r,3000*(i+1)))}
+  if(ACC.me!==m)return;for(const r of NET.rp.values())acMate(r);FRD.box=new FBox(m);frHere(true);clearInterval(FRD.tm);FRD.tm=setInterval(()=>frHere(),6e4);frUI()}
+function frStop(){frGone();clearInterval(FRD.tm);if(FRD.box)FRD.box.end();FRD.box=null;FRD.L={};FRD.on.clear();FRD.cards.length=0;FRD.want=null;FRD.said.clear();frCardUI()}
+/* another server, or none: friends who are online hear of it at once. And what has to be looked at once a second */
+setInterval(()=>{if(!ACC.me){return}if(FRD.box&&frWhere()!==FRD.wh&&!FRD.hq){FRD.hq=1;setTimeout(()=>{FRD.hq=0;frHere()},700)}frCardUI();const k=frAll('ok').map(n=>n+(frOn(n)?FRD.on.get(n).w||'-':'')).join()+NET.on+NET.rp.size;if(k!==FRD.uk){FRD.uk=k;frUI()}},1000);
+addEventListener('pagehide',frGone);addEventListener('pageshow',e=>{if(e.persisted&&ACC.me)frHere(true)});
+/* ---------- the account line in the start menu, and two windows: account and friends ----------
+   Both windows also open from the start menu, without starting the game. Nothing here ever stands in the way of playing without an account. */
+const ACU={v:'in',msg:'',bad:false,busy:false,menu:false,code:'',sure:'',st:0},acE=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},acBtn=(t,f,c)=>{const b=acE('button',t,c);b.type='button';b.addEventListener('click',f);return b};
+function accOpen(id,v){if(id==='accp'){ACU.v=v||(ACC.me?'me':'in');ACU.msg='';ACU.bad=false}else{frSay('');if(FRD.box)FRD.box.now()}if(running||panelOpen&&!ACU.menu){if(panelOpen){$('#'+panelOpen).classList.remove('on');panelOpen=''}openPanel(id);return}
+  if(panelOpen)$('#'+panelOpen).classList.remove('on');ACU.menu=true;panelOpen=id;document.body.classList.add('pan');$('#'+id).classList.add('on');id==='frp'?drawFr():drawAcc()}
+function accShut(){if(!ACU.menu)return false;ACU.menu=false;$('#'+panelOpen).classList.remove('on');panelOpen='';document.body.classList.remove('pan');accUI();return true}
+/* into the game, wherever these windows were opened */
+function frClose(){if(!accShut())closePanel();if(!running){GAMEON=true;start();srvUI()}}
+/* the line in the start menu */
+function accUI(){const e=$('#accRow'),m=ACC.me,on=m?frAll('ok').filter(frOn).length:0,ask=m?frNew().length:0,k=[ACC.ok,m&&m.n,m&&m.nick,on,ask,ACC.say,m&&frAll('ok').length].join('|');if(e._k===k)return;e._k=k;e.textContent='';e.style.display=m||ACC.ok?'':'none';
+  const two=(h,t,f,c)=>{const b=acBtn('',f,'accB'+(c?' '+c:''));b.append(acE('b',h),acE('span',t));e.append(b)};
+  if(m){two(m.d,ACC.ok===false?'out of reach right now':'your account',()=>accOpen('accp'));two('Friends',ask?plu(ask,'request'):on?`${on} online`:frAll('ok').length?'nobody online':'add your friends',()=>accOpen('frp'),ask||on?'new':'')}
+  else{two('Log in',ACC.say||'you have an account',()=>accOpen('accp','in'));two('Create an account','keeps your name and your friends',()=>accOpen('accp','new'))}
+  if(panelOpen==='accp'&&!ACU.busy&&(ACU.v==='me')!==!!m&&ACU.v!=='code')accOpen('accp')}
+/* ---------- the account window ---------- */
+const ACV={
+  in:{h:'Log in',go:'Log in',wait:'Logging in…',f:[['name','Account name','text','username','The name that never changes, not the nickname.'],['pw','Password','password','current-password','']],async do(v){acHello(await acIn(v.name,v.pw))}},
+  new:{h:'Create an account',go:'Create my account',wait:'Creating your account…',f:[['name','Account name','text','username','3 to 16 letters, numbers, _ or -. Friends add you with it, and it can never be changed. Do not use your real name.'],['nick','Nickname','text','nickname','What others see over your head. You can change it whenever you like.'],['pw','Password','password','new-password','At least 6 characters. Use one that you do not use anywhere else.']],
+    async do(v){const d=v.name.trim(),b=acBadName(d)||acBadPw(v.pw,d);if(b)throw acErr('in',b);const nick=v.nick.trim();if(nick&&safeName(nick)==='Player'&&nick!=='Player')throw acErr('in','Please pick another nickname.');const{me,code}=await acNew(d,nick||d,v.pw);ACC.me=me;ACC.say='';acSave();ACU.code=code;ACU.v='code';acOn()}},
+  lost:{h:'Use your recovery code',go:'Set the new password',wait:'Checking the code…',f:[['name','Account name','text','username',''],['code','Recovery code','text','off','The 16 letters and numbers you were shown when you made the account.'],['pw','New password','password','new-password','At least 6 characters.']],
+    async do(v){const b=acBadPw(v.pw,v.name.trim());if(b)throw acErr('in',b);let m;try{m=await acIn(v.name,acCodeN(v.code))}catch(e){throw e&&e.k==='pw'?acErr('in','That is not the right recovery code.'):e}await acPass(m,v.pw);acHello(m)}},
+  pw:{h:'Change the password',go:'Change it',wait:'Changing it…',f:[['name','Account name','text','username','',1],['pw','New password','password','new-password','At least 6 characters. Your other devices stay logged in.']],async do(v){const m=ACC.me,b=acBadPw(v.pw,m.d);if(b)throw acErr('in',b);await acPass(m,v.pw);ACU.v='me';ACU.msg='The new password works from now on.'}}};
+function acHello(m){ACC.me=m;ACC.say='';acSave();acOn();ACU.v='me';if(ACU.menu)accShut();else if(panelOpen==='accp')closePanel();toast(`Hello, ${m.nick}`,'You are logged in')}
+/* runs something that takes a moment, and says what went wrong */
+async function acRun(b,wait,f){if(ACU.busy)return;ACU.busy=true;const t=b.textContent;b.disabled=true;b.textContent=wait;ACU.msg='';ACU.bad=false;const s=$('#acS');if(s)s.textContent='';let ok=false;try{await f();ok=true}catch(e){ACU.bad=true;ACU.msg=acWhy(e);if(!(e&&e.k))console.warn('account',e)}ACU.busy=false;if(ok){if(panelOpen==='accp')drawAcc();accUI()}else{b.disabled=false;b.textContent=t;const s=$('#acS');if(s){s.className='bad';s.textContent=ACU.msg;s.scrollIntoView({block:'nearest'})}}}
+function drawAcc(){const B=$('#acB'),V=ACV[ACU.v],m=ACC.me,H=$('#acH');B.textContent='';if(ACU.v==='pw'&&!m)ACU.v='in';const say=acE('div',ACU.msg,ACU.bad?'bad':'');say.id='acS';say.setAttribute('role','status');
+  if(V){H.textContent=V.h;const F=document.createElement('form');F.className='acF';F.noValidate=true;for(const[id,l,ty,ac,hint,fix]of V.f){const L=acE('label',l),i=document.createElement('input');i.type=ty;i.name=id==='name'?'username':id==='pw'?'password':id;i.id='ac-'+id;i.autocomplete=ac;i.maxLength=ty==='password'?200:id==='code'?24:16;i.autocapitalize='none';i.spellcheck=false;if(fix){i.value=m.d;i.readOnly=true}else if(id==='nick'){i.value=$('#netName').value.trim();i.placeholder='Not your real name'}
+      i.addEventListener('keydown',e=>{if(e.code==='Escape'){e.preventDefault();closePanel()}});const w=acE('span',null,'acI');w.append(i);if(ty==='password')w.append(acBtn('Show',e=>{const s=i.type==='password';i.type=s?'text':'password';e.currentTarget.textContent=s?'Hide':'Show'},'eye'));L.append(w);if(hint)L.append(acE('small',hint));F.append(L)}
+    const go=acE('button',V.go,'go');go.type='submit';F.append(say,go);F.addEventListener('submit',e=>{e.preventDefault();const v={};for(const i of F.querySelectorAll('input'))v[i.id.slice(3)]=i.value;if(TC.on&&document.activeElement)document.activeElement.blur();acRun(go,V.wait,()=>V.do(v))});B.append(F);
+    const L=acE('div',null,'acK');if(ACU.v==='in')L.append(acBtn('Create an account',()=>accOpen('accp','new')),acBtn('I forgot my password',()=>accOpen('accp','lost')));else if(ACU.v==='new')L.append(acBtn('I already have an account',()=>accOpen('accp','in')));else L.append(acBtn('Back',()=>accOpen('accp')));B.append(L);
+    if(!TC.on){const f=F.querySelector('input:not([readonly])');if(f)setTimeout(()=>f.focus(),30)}return}
+  if(ACU.v==='code'){H.textContent='Your recovery code';B.append(acE('p','If you ever forget your password, this code is the only way back into your account. Nobody can look it up for you, and it is shown only now. Write it down or take a picture of it.'));const c=acE('div',ACU.code,'acC');B.append(c);const w=acE('div',null,'acK2'),cp=acBtn('Copy',async()=>{try{await navigator.clipboard.writeText(ACU.code);cp.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='Marked, copy it now'}});w.append(cp,acBtn('I have written it down',()=>{ACU.code='';if(ACU.menu)accShut();else accOpen('accp');toast(`Hello, ${m?m.nick:''}`,'Your account is ready')},'go'));B.append(w);return}
+  H.textContent='Your account';if(!m){accOpen('accp','in');return}const p=acE('p','Account name ');p.append(acE('b',m.d),' · it never changes, and friends add you with it');B.append(p);
+  const F=document.createElement('form');F.className='acF';const L=acE('label','Nickname'),w=acE('span',null,'acI'),i=document.createElement('input');i.value=m.nick;i.maxLength=16;i.autocomplete='off';i.id='ac-nick';i.addEventListener('keydown',e=>{if(e.code==='Escape')closePanel()});const go=acE('button','Save','go');go.type='submit';w.append(i,go);L.append(w,acE('small','What others see over your head. Change it whenever you like.'));F.append(L,say);F.addEventListener('submit',e=>{e.preventDefault();const v=i.value.trim();if(TC.on)i.blur();acRun(go,'Saving…',async()=>{await acNickTo(v)})});B.append(F);
+  const K=acE('div',null,'acK2');K.append(acBtn('Friends',()=>accOpen('frp')),acBtn('Change the password',()=>accOpen('accp','pw')),acBtn(ACU.sure==='code'?'Really? The old code stops working':'New recovery code',e=>{if(!acSure('code'))return;acRun(e.currentTarget,'One moment…',async()=>{const c=acCode();await acPass(ACC.me,acCodeN(c),true);ACU.code=c;ACU.v='code'})}),acBtn(ACU.sure==='out'?'Really log out?':'Log out',()=>{if(!acSure('out'))return;acOut();if(ACU.menu)accShut();else accOpen('accp','in')}));B.append(K,acE('p','Playing on somebody else\'s computer? Log out when you are done.','dim'))}
+/* the second press counts */
+function acSure(k){if(ACU.sure===k&&performance.now()-ACU.st<6000){ACU.sure='';return true}ACU.sure=k;ACU.st=performance.now();const again=()=>{if(panelOpen==='accp')drawAcc();else frUI()};again();setTimeout(()=>{if(ACU.sure===k&&performance.now()-ACU.st>=5900){ACU.sure='';again()}},6000);return false}
+async function acNickTo(v){const m=ACC.me,n=v.trim();if(!n)throw acErr('in','Type a nickname.');if(safeName(n)==='Player'&&n!=='Player')throw acErr('in','Please pick another nickname.');await acNick(n);acName();frHere(true);ACU.msg=`Others now see you as ${m.nick}.`;accUI()}
+$('#netName').addEventListener('change',()=>{const m=ACC.me,v=$('#netName').value.trim();if(!m||v===m.nick)return;acNickTo(v).then(()=>netSay(ACU.msg),e=>{$('#netName').value=m.nick;saveName();netSay(acWhy(e))})});
+/* ---------- the friends window ---------- */
+function frSay(t){const e=$('#frMsg');e.textContent=t;if(t&&panelOpen!=='frp'){if(running)toast(t,'');else netSay(t)}}
+const frAgo=t=>{const m=(Date.now()-t)/6e4;return m<2?'a moment ago':m<60?`${Math.round(m)} minutes ago`:m<2880?plu(Math.round(m/60),'hour')+' ago':m<86400?`${Math.round(m/1440)} days ago`:'a long time ago'};
+function frUI(){accUI();if(panelOpen==='frp')drawFr()}
+function drawFr(){const B=$('#frB'),m=ACC.me;if(!m){accOpen('accp','in');return}const top=$('#frp .pc').scrollTop;$('#frMe').textContent='';$('#frMe').append('Your account name is ',acE('b',m.d),'. Friends add you with it, and you add them with theirs.');$('#frOpen').checked=FRD.open;B.textContent='';
+  const head=t=>B.append(acE('h3',t)),row=(n,sub,on,...b)=>{const e=FRD.L[n],d=acE('div',null,'frR'),i=acE('i',null,on?'on':''),s=acE('div',null,'frS'),nm=e?frNick(n):n.nick,ac=e?e.d:n.d,t=acE('b',nm);if(ac!==nm)t.append(acE('em',ac));s.append(t,acE('span',sub));d.append(i,s,...b.filter(Boolean));B.append(d)},
+    run=(f,ok)=>async ev=>{const b=ev.currentTarget;b.disabled=true;try{await f();if(ok)frSay(ok)}catch(e){frSay(acWhy(e))}b.disabled=false;frUI()},end=(n,t='Remove')=>acBtn(ACU.sure==='x'+n?'Really?':t,()=>{if(!acSure('x'+n))return;frEnd(n).then(()=>frSay(`${n} is off your list.`),e=>frSay(acWhy(e)))},'dim');
+  const req=frNew();if(req.length){head(plu(req.length,'request'));for(const n of req)row(n,'wants to be your friend',frOn(n),acBtn('Accept',run(()=>frYes(n),`You and ${frNick(n)} are friends now.`)),acBtn('No',run(()=>frNo(n)),'dim'),acBtn('Block',run(()=>frNo(n,true),`${frNick(n)} cannot ask you again.`),'dim'))}
+  const near=[...NET.rp.values()].filter(r=>r.acc&&!FRD.L[r.acc.n]&&r.acc.n!==m.n);if(near.length){head('On this server');for(const r of near)row({nick:r.n,d:r.acc.d},'plays here right now',true,acBtn('Add friend',run(async()=>frSay(await frAsk(r.acc.n)))))}
+  const all=frAll('ok').sort((a,b)=>frNick(a).localeCompare(frNick(b))),on=all.filter(frOn),off=all.filter(n=>!frOn(n));
+  if(on.length){head('Online');for(const n of on){const o=FRD.on.get(n),r=frHereR(n);if(r)row(n,'here with you',true,acBtn('Go to',()=>frJoin(n,'p')),end(n));else if(o.w)row(n,o.w[0]==='u'?`on public server ${o.w[1]}`:'on a private server',true,acBtn('Join',()=>frJoin(n,o.w,o.v)),NET.on?acBtn('Invite',run(()=>frInvite(n))):null,end(n));else row(n,'online',true,acBtn('Invite',run(()=>frInvite(n))),end(n))}}
+  if(off.length){head(on.length?'Not online':'Friends');for(const n of off){const o=FRD.on.get(n);row(n,o?`last seen ${frAgo(o.t)}`:'not online',false,end(n))}}
+  const out=frAll('out');if(out.length){head('Waiting for their yes');for(const n of out)row(n,`asked ${frAgo(FRD.L[n].t)}`,false,end(n,'Take back'))}
+  const no=frAll('no');if(no.length){head('Blocked');for(const n of no)row(n,'cannot ask you',false,acBtn('Unblock',run(()=>frPut(n,null)),'dim'))}
+  if(!all.length&&!req.length&&!out.length)B.append(acE('p','Nobody here yet. Type the account name of a friend and press Add friend. When they say yes you see when they are online, and one press brings you to them.','dim'));$('#frp .pc').scrollTop=top}
+$('#frAdd').addEventListener('submit',async e=>{e.preventDefault();const i=$('#frIn'),b=$('#frAdd button'),v=i.value;if(b.disabled)return;if(TC.on)i.blur();b.disabled=true;frSay('One moment…');try{frSay(await frAsk(v));i.value=''}catch(x){frSay(acWhy(x))}b.disabled=false});
+$('#frIn').addEventListener('keydown',e=>{if(e.code==='Escape')closePanel()});
+$('#frOpen').addEventListener('change',e=>{FRD.open=e.target.checked;try{localStorage.setItem('gtc-frj',FRD.open?'1':'0')}catch(_){}frHere()});
+setTimeout(acBoot,0);
 /* ---------- the grappler as a spear ----------
    With the grappler out, a player in your sights within 110 m can be speared, and the target is generous: about 3 m round anybody who
    is swinging or in the air, half that on the ground, and a little more with distance. The hook follows them once it is away. */
@@ -8589,9 +8808,9 @@ function updJam(){const l=(GH.jam||0)-gameT,on=l>0&&running&&pl.downT<=0;jamEl.s
 const cashText=v=>v==null?'':'$'+(v<1e6?Math.floor(v).toLocaleString('en-US'):v<1e9?(Math.floor(v/1e4)/100)+'M':v<1e12?(Math.floor(v/1e7)/100)+'B':'1T+');
 const hpCol=f=>f>.6?'#5fe07a':f>.3?'#ffc24a':'#ff5a4a';
 function tagMesh(r){const c=document.createElement('canvas');c.width=640;c.height=180;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const m=mesh(new THREE.PlaneGeometry(2.5,2.5*180/640),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,depthWrite:false,depthTest:false,fog:false}));m.renderOrder=60;m.position.y=2.5;m.userData={c,t,k:''};return m}
-function tagDraw(r){const s=r.s||{},f=s.mh?clamp(s.hp/s.mh,0,1):1,cash=cashText(s.ca),U=r.tag.userData,k=r.n+'|'+cash+'|'+Math.round(f*60)+'|'+(s.d?1:0);if(k===U.k)return;U.k=k;const x=U.c.getContext('2d'),w=640,h=180;x.clearRect(0,0,w,h);x.textBaseline='middle';
+function tagDraw(r){const s=r.s||{},f=s.mh?clamp(s.hp/s.mh,0,1):1,cash=cashText(s.ca),U=r.tag.userData,k=r.n+'|'+cash+'|'+Math.round(f*60)+'|'+(s.d?1:0)+(r.mate?'m':'');if(k===U.k)return;U.k=k;const x=U.c.getContext('2d'),w=640,h=180;x.clearRect(0,0,w,h);x.textBaseline='middle';
   const F=(z,b)=>`${b} ${z}px "Chakra Petch",Arial,sans-serif`;let z=58;x.font=F(z,700);let a=x.measureText(r.n).width,g=cash?24:0,b=cash?x.measureText(cash).width:0;while(a+b+g>w-60&&z>26){z-=4;x.font=F(z,700);a=x.measureText(r.n).width;b=cash?x.measureText(cash).width:0}
-  const W2=a+b+g,x0=(w-W2)/2;x.fillStyle='rgba(10,13,18,.72)';x.beginPath();x.roundRect?x.roundRect(x0-24,14,W2+48,86,16):x.rect(x0-24,14,W2+48,86);x.fill();x.textAlign='left';x.fillStyle='#8fd9ff';x.fillText(r.n,x0,60);if(cash){x.fillStyle='#7dff8f';x.fillText(cash,x0+a+g,60)}
+  const W2=a+b+g,x0=(w-W2)/2;x.fillStyle='rgba(10,13,18,.72)';x.beginPath();x.roundRect?x.roundRect(x0-24,14,W2+48,86,16):x.rect(x0-24,14,W2+48,86);x.fill();x.textAlign='left';x.fillStyle=r.mate?'#7dff8f':'#8fd9ff';x.fillText(r.n,x0,60);if(cash){x.fillStyle=r.mate?'#ffe27a':'#7dff8f';x.fillText(cash,x0+a+g,60)}
   const bw=420,bx=(w-bw)/2,by=116;x.fillStyle='rgba(10,13,18,.8)';x.fillRect(bx-6,by-6,bw+12,36);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(bx,by,bw,24);x.fillStyle=hpCol(f);x.fillRect(bx,by,bw*(s.d?0:f),24);U.t.needsUpdate=true}
 /* ---------- name tags you can see from anywhere ----------
    Close by and in the picture the tag floats over the head and shows through walls (tagMesh). In every other case, far away, in a car, in the air,
@@ -11360,6 +11579,7 @@ addEventListener('keydown',e=>{
   if(!running){if(panelOpen){if(e.code==='Escape'||e.code==='KeyB'&&panelOpen==='bp'||e.code==='KeyE'&&panelOpen==='shop'||e.code==='KeyG'&&panelOpen==='creative'||e.code==='KeyJ'&&panelOpen==='story'||e.code==='KeyE'&&(panelOpen==='tw'||panelOpen==='gf')||(e.code==='KeyE'||e.code==='KeyP')&&panelOpen==='hangar'||e.code==='KeyE'&&(panelOpen==='wh'||panelOpen==='mach'||panelOpen==='hire'||panelOpen==='biz'||panelOpen==='fit'||panelOpen==='cases'||panelOpen==='hotel')||e.code==='KeyE'&&panelOpen==='lift'||e.code==='KeyK'&&panelOpen==='emp'||e.code==='KeyM'&&panelOpen==='map'||e.code==='KeyY'&&panelOpen==='rct'||e.code==='Tab'&&panelOpen==='inv')closePanel();return}if(e.code==='Escape'&&noLock&&menuHidden())pause();return}
   if((e.code==='Enter'||e.code==='NumpadEnter')&&chatOpen()){e.preventDefault();return}
   if(e.code==='KeyU'&&UPD.v){updGo();return}
+  if(frKey(e))return;
   if(e.code==='KeyI'){const t=performance.now();IT.push(t);while(IT.length&&t-IT[0]>800)IT.shift();if(IT.length>=3){IT.length=0;pl.god=!pl.god;if(pl.god)pl.hp=pl.maxHp;toast(pl.god?'Invincible':'Invincibility off',pl.god?'Nothing can hurt or arrest you · I I I to turn it off':'');starSound()}}
   if(pl.downT>0){if(e.code==='Escape'&&noLock)pause();return}
   if(STR.on){if(e.code==='Space')strPress();else if(e.code==='Escape'&&noLock)pause();return}
@@ -12925,6 +13145,7 @@ function drawMore(){const B=$('#moreB');B.textContent='';const city=mapName==='c
   add('Inventory','clothes, skins, contracts, laundry',pan('inv'));if(city){add('Weather',wxLine()||'what is coming',()=>{INVT='weather';openPanel('inv')});const P=foot?gbPack():[];if(P.length)add('Drop everything',`${plu(P.length,'bag')} onto the ground`,()=>gbFromInv(P));add('Map','and where to go',pan('map'));add('Empire','syndicate, market, supercars, buildings',pan('emp'));if(MODE==='story')add('Journal','the story and side jobs',pan('story'));add('Battle pass','wraps and rewards',pan('bp'));if(foot)add('Planes','air base and dogfights',pan('hangar'))}
   if(CREATIVE){add('Spawn','cars, people, free skins',pan('creative'));if(foot)add(CR.fly?'Stop flying':'Fly','up and down with the arrows',()=>tTap('KeyF'),CR.fly)}
   if(city&&SY.live.size)add(ordAny()?'Crew: come back':'Crew: wait here','the crew button gives other orders',()=>crewCall());if(city&&MODE!=='story')add('Best people to me','with the best guns you have',()=>bestCrew());
+  if(ACC.me)add('Friends',frNew().length?plu(frNew().length,'request'):frAll('ok').filter(frOn).length+' online',()=>accOpen('frp'),frNew().length);else if(ACC.ok)add('Friends','log in, or make an account',()=>accOpen('accp'));
   if(GFX.chat)add('Chat','talk to people near you'+(NET.on?' and online':''),()=>chatOpen());add('Invincible',pl.god?'on':'off',()=>{for(let i=0;i<3;i++){tKey('KeyI',true);tKey('KeyI',false)}},pl.god);
   if(ADM.ok&&city)add('Admin','weather, money, cars: only you have this',()=>{ADM.msg='';admOpen()});add('Pause','back to the menu',()=>pause())}
 {let n=0,t=0;$('#more h2').addEventListener('click',()=>{const q=performance.now();n=q-t<700?n+1:1;t=q;if(n>=5){n=0;closePanel();ADM.msg='';admOpen()}})}
