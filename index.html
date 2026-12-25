@@ -422,8 +422,8 @@ body.tch #bj .pc button:not(.close),body.tch #slots .pc button:not(.close){font:
 <div id="slots" class="panel"><div class="pc" style="width:min(480px,94vw)"><h2 style="color:#ff4fd8">Lucky 7 slots</h2><div class="pl">Three of a kind: 7 ×50 · 💎 ×25 · ⭐ ×12 · 🔔 ×8 · 🍋 ×5 · 🍒 ×4 · two cherries pay $200. Your cash: <b id="slCash"></b></div>
 <div id="slReels" class="reels"></div><div id="slMsg" class="bjmsg"></div><div class="bjctl"><button id="slPull">Pull · $100</button></div><button class="close">Walk away · Esc</button></div></div>
 <div id="wire" class="panel"><div class="pc" style="width:min(520px,94vw)"><h2 style="color:#7fd4ff">Rewire the camera</h2><div class="pl">Connect each wire to the terminal of the same colour: click a wire, then its terminal.</div><svg id="wireSvg" viewBox="0 0 420 300" style="width:100%;display:block;background:#101318;border-radius:8px"></svg><div id="wireMsg" class="pl" style="margin-top:8px"></div><button class="close">Back off · Esc</button></div></div>
-<div id="story" class="panel"><div class="pc"><h2 style="color:#7fd4ff">Story · Downtown Heat</h2><div class="pl">Downtown Heat: Vee, her garage, and the man who owns the city. Chapters unlock in order; side jobs open as the story goes on. J opens this journal.</div><div id="storyList"></div><button class="close">Close · Esc</button></div></div>
-<div id="creative" class="panel"><div class="pc"><h2 style="color:#7dff8f">Creative</h2><div class="pl">Spawns appear where you were aiming. F flies (Space up, C down, Shift fast).</div>
+<div id="story" class="panel"><div class="pc"><h2 style="color:#7fd4ff">Story · Downtown Heat</h2><div class="pl">Downtown Heat: Vee, her garage, and the man who owns the city. Chapters unlock in order; side jobs open as the story goes on. With friends on a private server you play it together. J opens this journal.</div><div id="storyList"></div><button class="close">Close · Esc</button></div></div>
+<div id="creative" class="panel"><div class="pc"><h2 style="color:#7dff8f">Creative</h2><div class="pl">Spawns appear where you were aiming. F flies (Space up, C down, Shift fast). With friends on a private server all of you build in the same world.</div>
   <div class="crrow"><button id="crGod" class="crt">God mode</button><button id="crFly" class="crt">Flying</button><button id="crPol" class="crt">Police</button><label class="crs">Wanted <input id="crStars" type="range" min="0" max="30" step="1" value="0"><output id="crStarsO">0</output></label></div>
   <div id="crList"></div><button id="crClear" class="crt">Clear what I spawned</button><div id="crWraps"></div><button class="close">Close · G</button></div></div>
 <div id="bp" class="panel"><div class="pc bpc">
@@ -5363,12 +5363,12 @@ const QD={
   burgle:{title:'Burglary',text:q=>!q.D?'No house nearby':q.D.open?`Steal $${q.target.toLocaleString()} of valuables · $${q.got.toLocaleString()} so far`:'Pick the lock of the marked house',time:240,cash:1200,tok:2,
     start(q){const D=q.p?rmDoor(Math.round(q.p[0].x*10),Math.round(q.p[0].z*10)):pickHome(pl.p,40,230);q.D=D;q.target=1500;q.got=0;if(!D){if(!q.p)q.time=.1;return}if(!D.open)D.locked=true;D.opts={sleepP:.55,safeP:.5};q.mk=marker(D.pos,'Target house',0xffd84a,'#ffd84a');QB.q=q},
     update(q){if(q.mk&&q.D.open){unmark(q.mk);q.mk=null}},check:q=>q.D&&q.got>=q.target,end(q){if(q.mk)unmark(q.mk);if(q.D)q.D.opts=null;QB.q=null}},
-  race:{title:'Street race',sideOnly:true,text:q=>myCar()?`Checkpoint ${Math.min(q.i+1,q.pts.length)}/${q.pts.length}`:'Get in a car first',time:110,cash:1800,tok:2,
-    start(q){q.i=0;q.pts=[];let i=rdNearK(RX,q.at.x),j=rdNearK(RZ,q.at.z);inCity(cityOf(q.at.x,q.at.z),()=>{i=rdNearK(RX,q.at.x);j=rdNearK(RZ,q.at.z);for(let k=0;k<6;k++){let a=i,b=j;for(let t=0;t<30;t++){const d=[[1,0],[-1,0],[0,1],[0,-1]][Math.random()*4|0],s=1+(Math.random()*2|0);a=clamp(i+d[0]*s,-12,12);b=clamp(j+d[1]*s,-12,12);if((a!==i||b!==j)&&inTown(rdAt(RX,a),rdAt(RZ,b))>30)break}i=a;j=b;q.pts.push(new V3(rdAt(RX,i),0,rdAt(RZ,j)))}});q.mk=marker(q.pts[0],'Checkpoint 1',0x36c5ff,'#36c5ff')},
-    update(q){const c=q.pts[q.i];if(c&&myCar()&&Math.hypot(pl.p.x-c.x,pl.p.z-c.z)<11){q.i++;chaChing();unmark(q.mk);q.mk=q.pts[q.i]?marker(q.pts[q.i],'Checkpoint '+(q.i+1),0x36c5ff,'#36c5ff'):null}},check:q=>q.i>=q.pts.length,end(q){unmark(q.mk)}},
-  wreck3:{title:'Collectors',sideOnly:true,text:q=>`Wreck the black sedans · ${q.cars.filter(c=>c.wreck).length}/${q.cars.length}`,time:160,cash:2000,tok:2,
-    start(q){q.cars=[];q.mks=[];for(let k=0;k<3;k++){const s=parkSpot(25,150,true);if(!s)continue;const c=makeCar('sedan',0x0b0b0c,s.x,s.z,s.yaw);c.keepPark=true;q.cars.push(c);q.mks.push(marker(c.pos,'Collector',0xff4d4d,'#ff4d4d',false))}},
-    update(q){q.cars.forEach((c,i)=>{if(q.mks[i]){q.mks[i].g.position.set(c.pos.x,c.pos.y,c.pos.z);if(c.wreck){unmark(q.mks[i]);q.mks[i]=null}}})},check:q=>q.cars.length&&q.cars.every(c=>c.wreck),end(q){q.mks.forEach(m=>m&&unmark(m));q.cars.forEach(c=>c.keepPark=false)}},
+  race:{title:'Street race',sideOnly:true,text:q=>myCar()||coRide()?`Checkpoint ${Math.min(q.i+1,q.pts.length)}/${q.pts.length}`:'Get in a car first',time:110,cash:1800,tok:2,
+    start(q){q.i=0;q.pts=q.p||[];let i=rdNearK(RX,q.at.x),j=rdNearK(RZ,q.at.z);if(!q.p)inCity(cityOf(q.at.x,q.at.z),()=>{i=rdNearK(RX,q.at.x);j=rdNearK(RZ,q.at.z);for(let k=0;k<6;k++){let a=i,b=j;for(let t=0;t<30;t++){const d=[[1,0],[-1,0],[0,1],[0,-1]][Math.random()*4|0],s=1+(Math.random()*2|0);a=clamp(i+d[0]*s,-12,12);b=clamp(j+d[1]*s,-12,12);if((a!==i||b!==j)&&inTown(rdAt(RX,a),rdAt(RZ,b))>30)break}i=a;j=b;q.pts.push(new V3(rdAt(RX,i),0,rdAt(RZ,j)))}});q.mk=marker(q.pts[0],'Checkpoint 1',0x36c5ff,'#36c5ff')},
+    update(q){const c=q.pts[q.i];if(c&&myCar()&&Math.hypot(pl.p.x-c.x,pl.p.z-c.z)<11)raceGot(q)},check:q=>q.i>=q.pts.length,end(q){unmark(q.mk)}},
+  wreck3:{title:'Collectors',sideOnly:true,text:q=>`Wreck the black sedans · ${q.cars.filter((c,i)=>q.dn>>i&1).length}/${q.cars.length}`,time:160,cash:2000,tok:2,
+    start(q){const P=q.p;q.cars=[];q.mks=[];q.dn=0;for(let k=0;k<(P?P.length:3);k++){let c=null;if(!P){const s=parkSpot(25,150,true);if(!s)continue;c=makeCar('sedan',0x0b0b0c,s.x,s.z,s.yaw);c.keepPark=true}q.cars.push(c);q.mks.push(marker(c?c.pos:P[k],'Collector',0xff4d4d,'#ff4d4d',false))}},
+    update(q){q.cars.forEach((c,i)=>{if(!c)c=q.cars[i]=qCar(q,i);if(c&&c.wreck)q.dn|=1<<i;if(q.mks[i]){if(c)q.mks[i].g.position.set(c.pos.x,c.pos.y,c.pos.z);if(q.dn>>i&1){unmark(q.mks[i]);q.mks[i]=null}}})},check:q=>q.cars.length&&q.dn===(1<<q.cars.length)-1,end(q){q.mks.forEach(m=>m&&unmark(m));q.cars.forEach(c=>{if(c)c.keepPark=false})}},
   tankjob:{title:'Tank joyride',text:q=>qTank(q)?`Flatten cars with the tank · ${q.got}/${q.need}`:q.tk||q.p||q.co?'Get in the army tank (green marker)':'No tank nearby',time:170,cash:2600,tok:2,
     start(q){q.need=5;q.got=0;q.tk=q.p?null:placeTank(q.at.x,q.at.z);if(!q.tk&&!q.p){q.time=.1;return}q.mk=marker(q.p?q.p[0]:q.tk.pos,'Army tank',0x8bc34a,'#8bc34a',false)},
     on(q,ev,c){if(ev==='wreck'&&c&&pl.tank&&qTank(q))q.got++},
@@ -5530,37 +5530,55 @@ function drawWire(){const s=$('#wireSvg');let h='';const ly=i=>55+i*62,ry=j=>55+
     else{WIRE.bad=j;WIRE.sel=null;nz(AC?AC.currentTime:0,.12,{type:'bandpass',f:300,v:.2})}drawWire()}))}
 
 /* ---------- story: Downtown Heat ---------- */
-const SM={gen:null,wait:null,i:-1,clean:[],failing:false,side:null,hub:[]};
+/* a chapter is a list of steps. n, k, j, log, f, men, tr: the same chapter in the games of two or three friends, see "the story together" below */
+const SM={gen:null,wait:null,i:-1,clean:[],failing:false,side:null,hub:[],dt:1/60,n:0,k:0,j:0,log:[],f:new Map(),h:new Map(),fast:false,due:[],men:null,tr:null,ob:null,wf:''};
 const wait=t=>{const e=gameT+t;return()=>gameT>=e};
 const SPK={Teo:'#ffd27a',Rosa:'#ffb3d9',Vee:'#7fd4ff',Kane:'#ff5a5a',Hale:'#8fa8ff',Paco:'#ffb35a',Nia:'#c9a0ff','Dr. Ward':'#ff7a9a',Radio:'#bdbdbd'};
-function* say(who,text,t){t=t||Math.max(3,text.length*.055);showSub(who,text,t);yield wait(t)}
-const obj=(x,t)=>setObj(t||(SM.i>=0?STORY[SM.i].n:'Story'),x,'#7fd4ff');
+function* say(who,text,t){t=t||Math.max(3,text.length*.055);if(!SM.fast)showSub(who,text,t);yield wait(t)}
+const obj=(x,t)=>{SM.ob=[x,t||(SM.i>=0?STORY[SM.i].n:'Story')];SM.wf='';setObj(SM.ob[1]+scTag(),x,'#7fd4ff')};
+/* flags of a chapter: what one of you has done counts for all. smHeat: stars for all of you, called down by one. calm: nobody is after you any more */
+const smGot=q=>SM.f.has(q),smNum=q=>{let n=0;for(const k of SM.f.keys())if(k.startsWith(q))n++;return n};
+function smDid(q,v=1){if(smFlag(q,v))scSay({f:[[q,v]]})}
+function smFlag(q,v){if(SM.f.has(q))return false;SM.f.set(q,v);scMark();if(SM.h.has(q))SM.h.get(q)(v);return true}
+function smOn(q,fn){SM.h.set(q,fn);if(SM.f.has(q))fn(SM.f.get(q))}
+/* the word that they have been called goes round as a flag: should the one who has to do it be gone, the next one does it */
+const smHeat=(st,p)=>{const q='~'+SM.k,P=(p||pl.p).clone();if(SM.fast||smGot(q))return;if(scLead())smCall(q,st,P);else SM.due.push([gameT+1.2+.6*scRank(),q,st,P])},smCall=(q,st,p)=>{smDid(q);crime(Math.max(.01,starNeed(st)-WANT.heat+.01)/(NET.on&&!NET.pub?1.5:1),p)};
+const calm=()=>{const t=gameT;return()=>WANT.stars===0&&(!scMates().length||gameT-t>2.5)};
+function smCool(){if(SM.fast)return;if(NET.on&&!NET.pub){if(NET.host)netSend({t:'want',h:0});else netSend({t:'clear'})}WANT.heat=0;WANT.stars=0;policeReset()}
+/* with friends: everybody has to be there, or out of there. The text says who is missing. Nobody waits longer than half a minute for somebody who went to get a coffee */
+const allOf=(me,them)=>{let w=0;return()=>{const a=me(),L=scMates().filter(r=>scLive(r)&&!them(r.tp,r)),go=a&&L.length;w=go?w+SM.dt:0;const t=go?` · waiting for ${L.map(r=>r.n).join(' and ')}, ${Math.max(0,Math.ceil(30-w))} s`:'';if(SM.ob&&SM.wf!==t){SM.wf=t;setObj(SM.ob[1]+scTag(),SM.ob[0]+t,'#7fd4ff')}return a&&(!L.length||w>30)}};
+const inB=(D,p)=>{const F=D.F,dx=p.x-F.C.x,dz=p.z-F.C.z;return Math.abs(dx*F.T.x+dz*F.T.z)<F.hu&&Math.abs(dx*F.N.x+dz*F.N.z)<F.hv},outB=D=>allOf(()=>!insideB(D),p=>!inB(D,p));
 const near=(p,r)=>Math.hypot(pl.p.x-p.x,pl.p.z-p.z)<r&&Math.abs(pl.p.y-p.y)<4;
-function holdE(at,secs,label){let h=0;return()=>{const nr=near(at,2.6)&&!pl.car&&!pl.heli;if(nr)SM.eNear=gameT;if(nr&&keys.KeyE){h+=1/60;setObjBar(h/secs);SM.pr=`${label} · keep holding<kbd>E</kbd>`}else if(h>0){h=Math.max(0,h-1/30);setObjBar(h/secs)}return h>=secs}}
+function holdE(at,secs,label){let h=0;return()=>{const nr=near(at,2.6)&&!pl.car&&!pl.heli;if(nr)SM.eNear=gameT;if(nr&&keys.KeyE){h+=SM.dt;setObjBar(h/secs);SM.pr=`${label} · keep holding<kbd>E</kbd>`}else if(h>0){h=Math.max(0,h-SM.dt*2);setObjBar(h/secs)}return h>=secs}}
 function mk(p,label){const m=marker(p,label,0x7fd4ff,'#7fd4ff');SM.clean.push(()=>unmark(m));return m}
 const bagMat=std({color:0x2a2a2e,roughness:.8}),bagGeo=new THREE.SphereGeometry(.38,12,9).scale(1,.8,1),ledgerMat=std({color:0x5a1d10,roughness:.5,emissive:0xffb040,emissiveIntensity:.25});
+/* a bag that one of you walks over is taken for everybody */
+const bagTake=(m,q,r,foot)=>{if(!m.visible)return;if(near(m.position,r)&&!(foot&&pl.car))smDid(q);if(smGot(q))m.visible=false};
 function bags(spots){const list=spots.map(p=>{const m=mesh(bagGeo,bagMat);m.position.copy(p).setY(p.y+.32);m.castShadow=true;cityG.add(m);return m});SM.clean.push(()=>list.forEach(m=>cityG.remove(m)));return list}
 const titleEl=$('#title');function showTitle(a,b,t=3.2){titleEl.innerHTML=`<b>${a}</b><span>${b||''}</span>`;titleEl.classList.remove('go');void titleEl.offsetWidth;titleEl.style.setProperty('--t',t+'s');titleEl.classList.add('go')}
 /* the bank job, shared by chapters 3 and 5: back door, laser corridor, vault, bags (and the ledger), alarm */
-function* heist(bank,stars,ledger){let alarm=false;const trip=why=>{if(alarm)return;alarm=true;crime(Math.max(.01,starNeed(stars)-WANT.heat+.01),pl.p);showSub('Vee',why||'Alarm! Move, move!',3)};
+function* heist(bank,stars,ledger){const why=['Alarm! Move, move!','You touched a beam! Alarm! Keep going, grab it fast!','The lock jammed and tripped the alarm!','Silent alarm on the vault. Of course there was. Get out!'];let alarm=false;const trip=k=>smDid('alarm',k);
+  smOn('alarm',k=>{if(alarm)return;alarm=true;smHeat(stars);if(!SM.fast)showSub('Vee',why[k]||why[0],3)});
   const back=mk(bank.backOut,'Back door');obj(`Go to the back door of ${bank.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())} (alley side)`);yield()=>near(bank.backOut,4);unmark(back);
   lasersOn(bank);SM.clean.push(()=>lasersOff(bank));
   obj('Get through the corridor: walk under each beam while it is up high (C crouches)');
-  yield()=>{if(updLasers(bank,gameT))trip('You touched a beam! Alarm! Keep going, grab it fast!');return near(bank.corridorEnd,1.8)};
+  yield()=>{if(updLasers(bank,scMates().length?Date.now()/1000%86400:gameT))trip(1);return near(bank.corridorEnd,1.8)};
   const vf=mk(bank.vaultFront,'Vault');obj('Crack the vault: press E at the round door');
-  let cracked=false;yield()=>{if(near(bank.vaultFront,2.4)){SM.eNear=gameT;if(!BRK.on)SM.pr='Press<kbd>E</kbd>to crack the vault'}if(cracked)return true;if(near(bank.vaultFront,2.4)&&keys.KeyE&&!BRK.on){keys.KeyE=false;startPick(bank.hard?4:3,bank.hard?.2:.24,bank.hard?1.35:1.15,bank.vaultFront,ok=>{cracked=true;if(!ok)trip('The lock jammed and tripped the alarm!')})}return false};
-  unmark(vf);openVault(bank);yield wait(1.6);
-  const bs=bags(bank.bagSpots);let got=0,book=null;if(ledger){book=mesh(new THREE.BoxGeometry(.32,.07,.24),ledgerMat);book.position.copy(bank.vaultIn).setY(1.65);cityG.add(book);SM.clean.push(()=>cityG.remove(book))}
-  const total=bs.length+(book?1:0);obj(`Grab the cash bags${book?' and the book on the shelf':''} · 0/${total}`);
-  yield()=>{for(const m of bs)if(m.visible&&near(m.position,1.4)){m.visible=false;got++;chaChing();obj(`Grab the cash bags${book?' and the book on the shelf':''} · ${got}/${total}`)}
-    if(book&&book.visible){book.rotation.y+=.03;if(near(book.position,1.6)){book.visible=false;got++;click(1800,.2,.05);obj(`Grab the cash bags and the book on the shelf · ${got}/${total}`)}}return got>=total};
-  if(!alarm){trip('Silent alarm on the vault. Of course there was. Get out!');yield wait(3)}lasersOff(bank);return alarm}
+  let mine=false;yield()=>{if(smGot('vault'))return true;if(near(bank.vaultFront,2.4)){SM.eNear=gameT;if(!BRK.on)SM.pr='Press<kbd>E</kbd>to crack the vault'}if(near(bank.vaultFront,2.4)&&keys.KeyE&&!BRK.on){keys.KeyE=false;startPick(bank.hard?4:3,bank.hard?.2:.24,bank.hard?1.35:1.15,bank.vaultFront,ok=>{mine=false;if(!ok)trip(2);smDid('vault')});mine=BRK.on}return false};
+  if(mine&&BRK.on)closeBreak();unmark(vf);openVault(bank);yield wait(1.6);
+  const bs=bags(bank.bagSpots);let seen=0,book=null;if(ledger){book=mesh(new THREE.BoxGeometry(.32,.07,.24),ledgerMat);book.position.copy(bank.vaultIn).setY(1.65);cityG.add(book);SM.clean.push(()=>cityG.remove(book))}
+  const total=bs.length+(book?1:0),txt=()=>obj(`Grab the cash bags${book?' and the book on the shelf':''} · ${seen}/${total}`);txt();
+  yield()=>{bs.forEach((m,i)=>bagTake(m,'b'+i,1.4));if(book&&book.visible){book.rotation.y+=.03;bagTake(book,'b9',1.6)}const n=smNum('b');if(n>seen){seen=n;if(smGot('b9')&&!book.heard){book.heard=1;click(1800,.2,.05)}else chaChing();txt()}return n>=total};
+  for(const m of bs)m.visible=false;if(book)book.visible=false;if(!(yield* same(()=>alarm))){trip(3);yield wait(3)}lasersOff(bank);return true}
 /* ---------- the story: "Downtown Heat · The House Always Wins" ----------
    Teo owes the Moretti family forty grand from a card game. Vee, a mechanic with her own grudge, helps.
    Twists: the game was rigged (Rosa the dealer was forced to); the debt was bait to get you as Moretti's driver;
    Vee has been Moretti's informant all along; and Moretti was only ever the face: Captain Hale runs it all. */
 const TEO={shirt:0xe0b83a,skin:0xb07a52,hair:0x1a1410,legs:0x2a3550},ROSA={shirt:0x8a1c2c,skin:0xd9a47a,hair:0x2a1410,legs:0x111111,tail:true},
   VEEL={shirt:0xb3261e,skin:0xc98a62,hair:0x15110e,legs:0x23324d,tail:true},DON={shirt:0x2a2a30,skin:0xe8b996,hair:0xb8b4ae,legs:0x2a2a30};
+/* the house of a chapter: one of you picks it, all of you go there */
+function* smHome(min,max,big){const q=yield* same(()=>{const p=storyHome(min,max,big).pos;return[Math.round(p.x*10),Math.round(p.z*10)]}),D=rmDoor(q[0],q[1]);if(!D)throw Error('no such house');
+  if(!D.story){if(D.open)closeBuilding(D);D.story=true;D.locked=true;SM.clean.push(()=>{D.story=false;D.opts=null;D.onOpen=null;D.custom=null;D.keep=false;D.pins=null})}return D}
 function storyHome(min,max,big){let best=null,bd=-1;for(const D of DOORS){if(D.kind!=='home'||D.open||D.casino||D.story)continue;const d=Math.hypot(D.pos.x-pl.p.x,D.pos.z-pl.p.z);if(d<min||d>max)continue;
     const a=D.b.w*D.b.d*(big?1:0)+Math.random()*(big?20:100)+(D.b.house?300+(big?D.b.fl*40:0):0);if(a>bd){bd=a;best=D}}
   if(!best)best=DOORS.filter(D=>D.kind==='home'&&!D.open).sort((a,b)=>Math.hypot(a.pos.x-pl.p.x,a.pos.z-pl.p.z)-Math.hypot(b.pos.x-pl.p.x,b.pos.z-pl.p.z))[20]||DOORS[0];
@@ -5568,31 +5586,32 @@ function storyHome(min,max,big){let best=null,bd=-1;for(const D of DOORS){if(D.k
 function roomPos(rec,type,k=0){const r=(rec.rooms||[]).filter(x=>x.type===type)[k];if(!r)return rec.D.F.C.clone();return rec.w((r.u0+r.u1)/2,(r.v0+r.v1)/2,r.oy||0)}
 function tiedP2(rec,pos,look,name,col){const p=addP2({role:'friend',pos,yaw:Math.atan2(rec.D.F.N.x,rec.D.F.N.z),look,name,nameCol:col,owner:rec});rec.people.push(p);p.body.scale.y=.62;
   const rope=mesh(new THREE.TorusGeometry(.3,.03,6,16),imat(0xb8a070,.2,.9));rope.rotation.x=PI/2;rope.position.y=.62;p.g.add(rope);p.rope=rope;return p}
+const untie=p=>{p.body.scale.y=1;p.g.remove(p.rope)};
 function deadP2(p){p.state='dead';p.fallT=1;p.g.rotation.y=p.yaw;p.body.rotation.x=-PI/2;p.body.position.y=.15;bloodDecal(p.pos.clone().add(new V3(0,.12,0)),1.2,UP)}
 function* prologue(){showTitle('Downtown Heat','The house always wins',3.6);yield wait(3.7);
   yield* say('Teo','(on the phone) Cuz! It\'s Teo. I\'m in trouble. I sat down at a card game at the Lucky Seven, Sal Moretti\'s place, and I got up owing forty grand.');
   yield* say('Teo','Moretti doesn\'t do payment plans. His guys are parked outside my building right now.');
   yield* say('Teo','I need a ride out. Steal something quiet and come get me. No alarms: half the cops in this city are on Moretti\'s payroll.');SV.pro=1;save()}
 function* c1(){obj('Get a car without setting off its alarm');yield()=>myCar();
-  if(WANT.stars>0){yield* say('Teo','(phone) Sirens? Cuz, I said quiet! Lose them before you come anywhere near me.');obj('Lose the police');yield()=>WANT.stars===0}
-  const apt=randSpot(170,300);const teo=addP2({role:'friend',pos:apt.clone(),yaw:0,look:TEO,name:'TEO',nameCol:'#ffd27a'});SM.clean.push(()=>remP2(teo));
+  if(yield* same(()=>WANT.stars>0)){yield* say('Teo','(phone) Sirens? Cuz, I said quiet! Lose them before you come anywhere near me.');obj('Lose the police');yield calm()}
+  const apt=new V3(...yield* same(()=>shP(randSpot(170,300))));const teo=addP2({role:'friend',pos:apt.clone(),yaw:0,look:TEO,name:'TEO',nameCol:'#ffd27a'});SM.clean.push(()=>remP2(teo));
   mk(apt,'Teo');obj('Pick Teo up outside his building (stop next to him)');yield()=>{teo.g.lookAt(pl.p.x,teo.pos.y,pl.p.z);return myCar()&&near(apt,8)&&Math.hypot(pl.car.vel.x,pl.car.vel.z)<4};
   remP2(teo);yield* say('Teo','Go, go, go! That black sedan pulling out behind us? Moretti\'s.');
-  crime(Math.max(.01,starNeed(2)-WANT.heat+.01),pl.p);yield* say('Teo','And he\'s called his friends in blue. Of course he has.');
-  obj('Lose the police');yield()=>WANT.stars===0;
+  smHeat(2);yield* say('Teo','And he\'s called his friends in blue. Of course he has.');
+  obj('Lose the police');yield calm();
   yield* say('Teo','My friend Vee runs a garage on the west side. She owes me one. Kind of.');
   mk(GAR.in,'Vee\'s Auto');obj('Drive into Vee\'s Auto');yield()=>myCar()&&near(GAR.in,5.5)&&WANT.stars===0;
   yield* say('Vee','Teo. You swore you\'d never bring trouble to my door again.');yield* say('Teo','It\'s forty grand of trouble. To Sal Moretti.');
   yield* say('Vee','...Moretti. He took my brother\'s shop last year over a "debt". Fine, I\'ll help. But we do it my way. And we start with his bookie.')}
 function* c2(){yield* say('Vee','Lenny Russo, "the Pencil". Moretti\'s bookie. Every bet in this city goes in his book, and his cut goes in a safe at his house.');
   yield* say('Vee','He\'s asleep by now. Pick the lock, then keep it quiet: walk, don\'t run, and crouch with C near him. Crack the safe and bring me that book.');
-  const D=storyHome(150,380,false);D.opts={sleepP:1,awakeP:0,safeP:1};D.pins=4;let book=false,safe=false;
-  D.onOpen=rec=>{const s=rec.loot.find(l=>l.kind==='safe');if(s){s.label='Lenny\'s safe';s.onTake=()=>{safe=true}}else safe=true;
-    const at=s?s.pos.clone().setY(.95):rec.D.F.C.clone().setY(.9);const b=addLoot({loot:rec.loot},at,'book',0,'Lenny\'s betting book');b.onTake=()=>{book=true}};
-  mk(D.pos,'Lenny\'s house');obj('Go to Lenny\'s house and pick the lock');yield()=>D.open;
-  obj('Crack the safe and take the betting book · walk, don\'t run');yield()=>book&&safe;
-  obj('Get out of the house');yield()=>!insideB(D);
-  if(WANT.stars>0){yield* say('Vee','(phone) You woke him up, didn\'t you. Lose the cops.');obj('Lose the police');yield()=>WANT.stars===0}
+  const D=yield* smHome(150,380,false);D.opts={sleepP:1,awakeP:0,safeP:1};D.pins=4;
+  D.onOpen=rec=>{const s=rec.loot.find(l=>l.kind==='safe');if(s){s.label='Lenny\'s safe';s.onTake=()=>smDid('safe')}else smDid('safe');if(smGot('book'))return;
+    const at=s?s.pos.clone().setY(.95):rec.D.F.C.clone().setY(.9);const b=addLoot({loot:rec.loot},at,'book',0,'Lenny\'s betting book');b.onTake=()=>smDid('book');smOn('book',()=>{if(!b.taken){b.taken=true;cityG.remove(b.g)}})};
+  mk(D.pos,'Lenny\'s house');obj('Go to Lenny\'s house and pick the lock');yield()=>D.open;D.locked=false;
+  obj('Crack the safe and take the betting book · walk, don\'t run');yield()=>smGot('book')&&smGot('safe');
+  obj('Get out of the house');yield outB(D);
+  if(yield* same(()=>WANT.stars>0)){yield* say('Vee','(phone) You woke him up, didn\'t you. Lose the cops.');obj('Lose the police');yield calm()}
   mk(GAR.in,'Vee\'s Auto');obj('Bring the book to Vee\'s Auto');yield()=>near(GAR.in,5.5)&&WANT.stars===0;
   yield* say('Vee','Let\'s see... Teo. One night. Thirty-eight hands lost in a row, all at table one.');
   yield* say('Vee','Nobody loses thirty-eight in a row. That table was rigged. And the dealer on it every night is a woman called Rosa.')}
@@ -5600,20 +5619,20 @@ function* c3(){yield* say('Vee','Go to the Lucky Seven and sit at Rosa\'s table.
   yield* say('Teo','Moretti\'s guys watch the floor. Keep your gun away in there.');
   const D=CASINO.D;if(!D){yield* say('Vee','(The casino is closed tonight.)');return}if(D.open&&!insideB(D))closeBuilding(D);CASINO.rosaTag=true;CASINO.rig=true;SM.clean.push(()=>{CASINO.rosaTag=false;CASINO.rig=false;BJ.onHand=null});
   mk(D.pos,'The Lucky Seven');obj('Go into the Lucky Seven casino');yield()=>D.open&&insideB(D);
-  obj('Play three hands at Rosa\'s blackjack table');let hands=0;BJ.onHand=()=>{hands++;if(hands===3){BJ.msg='Rosa pushes your chips back... there\'s a folded note under them.';drawBJ()}};
-  yield()=>hands>=3&&!panelOpen;BJ.onHand=null;
+  obj('Play three hands at Rosa\'s blackjack table');let my=0;BJ.onHand=()=>{smDid('h'+(NET.me||'').slice(-6)+(my++));if(smNum('h')===3){BJ.msg='Rosa pushes your chips back... there\'s a folded note under them.';drawBJ()}};
+  yield()=>smNum('h')>=3&&!panelOpen;BJ.onHand=null;
   yield* say('Rosa','(the note) "They make me deal from a stacked shoe. Moretti\'s orders. If you\'re Teo\'s people, I need help. Come to my place. Please."');
-  obj('Leave the casino');yield()=>!insideB(D);
+  obj('Leave the casino');yield outB(D);
   yield* say('Vee','(phone) A stacked shoe. So Teo never had a chance. Come back to the garage. She\'s scared, and scared people talk.')}
 function* c4(){yield* say('Vee','Rosa sent her address. If Moretti saw her pass you that note, his men will get there first. Go. Now.');
-  const D=storyHome(200,420,false);D.locked=false;D.opts={sleepers:false,awakeP:0,safeP:0};let rosa=null,freed=false;const thugs=[];
+  const D=yield* smHome(200,420,false);D.locked=false;D.opts={sleepers:false,awakeP:0,safeP:0};let rosa=null;
   D.onOpen=rec=>{for(const p of rec.people.splice(0))remP2(p);rosa=tiedP2(rec,roomPos(rec,'living').add(new V3(.6,0,.6)),ROSA,'ROSA','#ffb3d9');
-    for(const[t,k]of[['kitchen',0],['bed',0],['living',0]])thugs.push(...[addP2({role:'thug',pos:roomPos(rec,t,k).add(new V3(rand(-.8,.8),0,rand(-.8,.8))),yaw:rand(0,TAU),owner:rec})]);rec.people.push(...thugs);
-    rec.acts.push({pos:rosa.pos,r:1.8,label:'Press<kbd>E</kbd>to untie Rosa',act:()=>{if(thugs.every(t=>t.state==='dead')){freed=true;rosa.body.scale.y=1;rosa.g.remove(rosa.rope);rec.acts.length=0}else toast('Not yet','Deal with Moretti\'s men first')}})};
+    smMen(rec,[['kitchen',0],['bed',0],['living',0]].map(([t,k])=>()=>roomPos(rec,t,k).add(new V3(rand(-.8,.8),0,rand(-.8,.8)))));
+    rec.acts.push({pos:rosa.pos,r:1.8,label:'Press<kbd>E</kbd>to untie Rosa',act:()=>{if(smNum('x')>=3)smDid('free');else toast('Not yet','Deal with Moretti\'s men first')}});smOn('free',()=>{untie(rosa);rec.acts.length=0})};
   mk(D.pos,'Rosa\'s house');obj('Get to Rosa\'s house');yield()=>near(D.pos,25);
   yield* say('Vee','(phone) Her front door\'s been kicked in. They\'re inside. Careful.');
-  obj('Go in and take out Moretti\'s men');yield()=>D.open&&thugs.length&&thugs.every(t=>t.state==='dead');
-  obj('Untie Rosa');yield()=>freed;
+  obj('Go in and take out Moretti\'s men');yield()=>smNum('x')>=3;
+  obj('Untie Rosa');yield()=>smGot('free');
   yield* say('Rosa','Thank God. They wanted to know what I told you. I told them nothing.');
   yield* say('Rosa','Listen to me. The Lucky Seven isn\'t about cards. Every dirty dollar Moretti makes goes through that casino and into Union Bank, and Marcus Kane washes it clean.');
   yield* say('Rosa','Captain Hale keeps the police off all of it. And Teo\'s debt? It was bait. Moretti needs a new driver for a big job. He wanted you.');
@@ -5623,25 +5642,28 @@ function* c4(){yield* say('Vee','Rosa sent her address. If Moretti saw her pass 
 function* c5(){const bank=BANKS[0];
   yield* say('Rosa','Union Bank\'s vault opens on a schedule only the manager knows. The camera on the tower next door looks straight into his office.');
   yield* say('Vee','Rewire that camera so it sends the picture to us too, and we\'ll know exactly when the vault opens.');
-  const hk=W.find(w=>w.id==='hook');if(!hk.owned){hk.owned=true;SV.storyHook=true;save();yield* say('Vee','Take this grappling hook. Press 7, point at a wall, click, swing. Hold right-click to reel in.')}
+  const hk=W.find(w=>w.id==='hook'),no=!hk.owned;if(no){hk.owned=true;SV.storyHook=true;save()}if(yield* same(()=>no)){yield* say('Vee','Take this grappling hook. Press 7, point at a wall, click, swing. Hold right-click to reel in.')}
   const r=mk(ROOFCAM.pos,'Camera');obj('Get up to the camera on the tower next to Union Bank');yield()=>near(ROOFCAM.pos,3.5);
-  obj('Rewire the camera: press E next to it');let done=false;yield()=>{if(near(ROOFCAM.pos,3.5)){SM.eNear=gameT;SM.pr='Press<kbd>E</kbd>to open the camera';if(keys.KeyE&&!panelOpen){keys.KeyE=false;openWire(()=>{done=true})}}return done};
-  unmark(r);if(ROOFCAM.led)ROOFCAM.led.material=ledGreen;
+  obj('Rewire the camera: press E next to it');yield()=>{if(near(ROOFCAM.pos,3.5)){SM.eNear=gameT;SM.pr='Press<kbd>E</kbd>to open the camera';if(keys.KeyE&&!panelOpen){keys.KeyE=false;openWire(()=>smDid('wire'))}}return smGot('wire')};
+  if(panelOpen==='wire')closePanel();unmark(r);if(ROOFCAM.led)ROOFCAM.led.material=ledGreen;
   yield* say('Vee','Picture\'s coming through... there\'s the manager. He opens the vault at nine, when the cleaners go in.');
   yield* say('Rosa','And look who just walked into his office. Sal Moretti himself, with a suitcase.');
-  obj('Get 150 m away from Union Bank');yield()=>Math.hypot(pl.p.x-bank.C.x,pl.p.z-bank.C.z)>150}
+  obj('Get 150 m away from Union Bank');yield allOf(()=>Math.hypot(pl.p.x-bank.C.x,pl.p.z-bank.C.z)>150,p=>Math.hypot(p.x-bank.C.x,p.z-bank.C.z)>150)}
 function* c6(){yield* say('Rosa','Moretti\'s collectors do their rounds tonight. Three black sedans, a bag of protection money in each, and a man with a gun.');
   yield* say('Vee','Every bag we take is a bag he can\'t wash through Union Bank. Go rob the robbers.');
-  const cars3=[],th=[],mks=[],bl=[];for(let k=0;k<3;k++){const s=parkSpot(60,260,true);if(!s)continue;const c=makeCar('sedan',0x0b0b0c,s.x,s.z,s.yaw);c.keepPark=true;cars3.push(c);
+  /* one of you looks for the places and puts the cars there, for all of you: [car x, z, man x, z, number in the list of shared vehicles] */
+  let own=null;const S=yield* same(()=>{own=[];return[0,1,2].map(()=>{const s=parkSpot(60,260,true);if(!s)return null;const c=makeCar('sedan',0x0b0b0c,s.x,s.z,s.yaw);c.keepPark=true;own.push(c);
     const sd=new V3(Math.sin(c.yaw),0,Math.cos(c.yaw)),fw=new V3(Math.cos(c.yaw),0,-Math.sin(c.yaw));let tp=null;
     for(const[d,o]of[[sd,c.W/2+1.1],[sd,-(c.W/2+1.1)],[fw,c.L/2+1.2],[fw,-(c.L/2+1.2)]]){const q=c.pos.clone().addScaledVector(d,o).setY(0);if(!solidAt(q.x,q.z)&&!solidAt(q.x+.4,q.z)&&!solidAt(q.x-.4,q.z)&&!solidAt(q.x,q.z+.4)&&!solidAt(q.x,q.z-.4)){tp=q;break}}
-    th.push(addP2({role:'thug',pos:tp||c.pos.clone().addScaledVector(fw,c.L/2+1.2).setY(0),yaw:rand(0,TAU)}));mks.push(marker(c.pos,'Collector',0xff4d4d,'#ff4d4d',false))}
-  SM.clean.push(()=>{th.forEach(remP2);mks.forEach(m=>m&&unmark(m));cars3.forEach(c=>c.keepPark=false)});
-  let got=0;const need=cars3.length;obj(`Rob Moretti's collectors: take out each one, grab the bag · 0/${need}`);
-  yield()=>{cars3.forEach((c,i)=>{if(mks[i])mks[i].g.position.set(c.pos.x,c.pos.y,c.pos.z);if(!c.dropped&&(c.wreck||th[i].state==='dead')){c.dropped=true;if(mks[i]){unmark(mks[i]);mks[i]=null}
-        const p=(th[i].state==='dead'?th[i].pos:c.pos).clone().setY(0);bl.push(...bags([p.add(new V3(rand(-.8,.8),0,rand(-.8,.8)))]))}});
-    for(const b of bl)if(b.visible&&near(b.position,1.8)&&!pl.car){b.visible=false;got++;SV.cash+=2000;save();cashPop('+$2,000','#7dff8f');chaChing();obj(`Rob Moretti's collectors: take out each one, grab the bag · ${got}/${need}`)}return got>=need};
-  yield* say('Vee','Six grand of Moretti\'s money. He\'ll feel that.');if(WANT.stars>0){obj('Lose the police');yield()=>WANT.stars===0}}
+    const a=tp||c.pos.clone().addScaledVector(fw,c.L/2+1.2);if(NET.on)vehAdd(c,1);return[sh2(s.x),sh2(s.z),sh2(a.x),sh2(a.z),c.vid||'']}).filter(Boolean)});
+  const cs=S.map((s,i)=>own&&own[i]||null),carAt=i=>cs[i]||(cs[i]=S[i][4]&&VEH.L.get(S[i][4])||null),mks=S.map(s=>marker(new V3(s[0],0,s[1]),'Collector',0xff4d4d,'#ff4d4d',false)),bl=[],by=p=>[sh2(p.x+rand(-.8,.8)),sh2(p.z+rand(-.8,.8))];
+  SM.clean.push(()=>{mks.forEach(m=>m&&unmark(m));cs.forEach(c=>{if(c){c.qno=0;if(!c.vid)c.keepPark=false}})});
+  /* the bag lies where the man fell, or next to what is left of the car */
+  const drop=(i,v)=>{if(bl[i])return;if(mks[i]){unmark(mks[i]);mks[i]=null}bl[i]=bags([Array.isArray(v)?new V3(v[0],0,v[1]):new V3(S[i][2],0,S[i][3])])[0]};
+  S.forEach((s,i)=>{smOn('x'+i,v=>drop(i,v));smOn('w'+i,v=>drop(i,v))});smMen(null,S.map(s=>()=>new V3(s[2],0,s[3])),p=>by(p.pos));
+  let seen=0;const need=S.length,live=!SM.fast,txt=()=>obj(`Rob Moretti's collectors: take out each one, grab the bag · ${seen}/${need}`),pay=n=>{if(n<=seen)return;const m=(n-seen)*2000;seen=n;SV.cash+=m;save();cashPop('+$'+m.toLocaleString(),'#7dff8f');chaChing();txt()};txt();
+  yield()=>{for(let i=0;i<need;i++){const c=carAt(i);if(c){if(SM.n)c.qno=1;if(mks[i])mks[i].g.position.copy(c.pos);if(c.wreck&&!bl[i])smDid('w'+i,by(c.pos))}if(bl[i])bagTake(bl[i],'b'+i,1.8,true)}pay(smNum('b'));return seen>=need};if(live)pay(need);
+  yield* say('Vee','Six grand of Moretti\'s money. He\'ll feel that.');if(yield* same(()=>WANT.stars>0)){obj('Lose the police');yield calm()}}
 function* c7(){const bank=BANKS[0];
   yield* say('Vee','Nine o\'clock. Union Bank. The back door is on the alley side; the laser grid in the corridor rises and falls. Walk under each beam while it\'s up.');
   yield* say('Vee','Moretti\'s cash is in the vault, and so are Kane\'s books. Take both, and bring them straight to me.');
@@ -5649,62 +5671,60 @@ function* c7(){const bank=BANKS[0];
   yield* say('Rosa','(phone) Read me the book... Kane\'s ledger. Moretti. Hale. And one more name: "V. Reyes. Paid weekly. Informant."');
   yield* say('Rosa','Reyes. Vee\'s name is Vee Reyes. Don\'t go back to the garage!');
   yield* say('Hale','(police radio) Units at Vee\'s Auto, stay put. Reyes says the driver is bringing the money straight to her. Take him when he pulls in.');
-  obj('Lose the police');yield()=>WANT.stars===0;
+  obj('Lose the police');yield calm();
   yield* say('Teo','(phone) Cuz... Moretti holds the deed to Vee\'s garage. She\'s been feeding him everything. The whole thing was a setup to pin Union Bank on you.');
   yield* say('Teo','Rosa and I will meet you at your place. Not the garage. Never the garage.');
   mk(HOME.door,'Your house');obj('Go to your house');yield()=>near(HOME.door,5)&&WANT.stars===0;
   yield* say('Teo','I\'m sorry, cuz. I\'m the one who dragged you into this.');yield* say('Rosa','Moretti will want his money back. And now he knows exactly who has it.')}
 function* c8(){yield* say('Rosa','I still know Moretti\'s phone codes. He\'s panicking. He\'s moving the rest of his cash out of Central Bank and up to his house on the hill.');
   yield* say('Teo','One armored truck. Stop it, cut it open, take the bags.');
-  const s=randSpot(180,260);const tr=makeCar('suv',0x2b3326,s.x,s.z,0);tr.armored=true;tr.hp=800;tr.locked=true;tr.ai={th:0,br:0,st:0,hb:false};tr.sleep=false;
-  const u={c:tr,crew:[],wp:null,prev:null,stuck:0,rev:0,replan:0};const dest=randSpot(500,800,s);const tm=mk(tr.pos,'Armored truck');let opened=false;SM.clean.push(()=>{tr.ai=null;if(!opened){tr.pos.set(9000,-300,9000);tr.vel.set(0,0,0);tr.g.visible=false;tr.wreck=true}});
-  obj('Stop the armored truck: shoot it, ram it or blow it up');let hit=false;
-  yield()=>{tm.g.position.set(tr.pos.x,tr.pos.y,tr.pos.z);if(tr.hp<780&&!hit){hit=true;crime(Math.max(.01,starNeed(3)-WANT.heat+.01),tr.pos)}
-    if(tr.hp>300&&!tr.wreck){if(!u.wp||Math.hypot(u.wp.x-tr.pos.x,u.wp.z-tr.pos.z)<9){if(u.wp)u.prev=u.wp;u.wp=nextWp(u,dest)}const fx=Math.cos(tr.yaw),fz=-Math.sin(tr.yaw),rx=Math.sin(tr.yaw),rz=Math.cos(tr.yaw),qx=u.wp.x-tr.pos.x,qz=u.wp.z-tr.pos.z,ang=Math.atan2(-(qx*rx+qz*rz),qx*fx+qz*fz),vf=tr.vel.x*fx+tr.vel.z*fz;
-      tr.ai.st=clamp(ang*2,-1,1);tr.ai.th=vf<15*clamp(1.1-Math.abs(ang),.3,1)?1:0;tr.ai.br=0;tr.sleep=false;return false}
-    tr.ai.th=0;tr.ai.br=0;tr.ai.st=0;tr.ai.hb=true;return true};   /* handbrake: 'brake' on a stopped car means reverse */
-  const fwd=()=>new V3(Math.cos(tr.yaw),0,-Math.sin(tr.yaw)),rear=()=>tr.pos.clone().addScaledVector(fwd(),-(tr.L/2+1.3)).setY(tr.pos.y);
-  if(!tr.wreck){obj('Cut the back open: hold E at the back doors');const rp=new V3(),he=holdE(rp,3,'Cutting the lock');yield()=>{if(tr.wreck)return true;rp.copy(rear());tm.g.position.copy(rp);return he()}}
-  let st=0;yield()=>{tm.g.position.copy(tr.pos);st+=1/60;return st>4||!tr.air&&tr.vel.lengthSq()<2};
-  opened=true;setObjBar(null);unmark(tm);if(tr.wreck)showSub('Teo','You blew the back doors clean off! Grab the bags!',3.5);
-  const f0=fwd(),s0=new V3(-f0.z,0,f0.x);let dv=null;
-  for(const[a2,b2]of[[-1,0],[0,1],[0,-1],[1,0]]){const d=f0.clone().multiplyScalar(a2).addScaledVector(s0,b2),len=(a2?tr.L/2:tr.W/2)+3.4;if(!raycast(tr.pos.clone().setY(tr.pos.y+.8),d,len,{noCars:true})){dv=d;break}}
-  if(!dv)dv=f0.clone().negate();const base=tr.pos.clone().addScaledVector(dv,(Math.abs(dv.dot(f0))>.5?tr.L/2:tr.W/2)+1.2).setY(tr.pos.y),sd=new V3(-dv.z,0,dv.x),spots=[];
-  for(let k=0;k<6;k++)spots.push(base.clone().addScaledVector(dv,(k>>1)*.85).addScaledVector(sd,(k&1?1:-1)*rand(.45,1)));
-  const bs=bags(spots),BAG=1500;let got=0;crime(Math.max(.01,starNeed(4)-WANT.heat+.01),tr.pos);obj(`Grab the cash bags · 0/${bs.length}`);
-  yield()=>{for(const m of bs)if(m.visible&&near(m.position,1.7)&&!pl.car){m.visible=false;got++;SV.cash+=BAG;save();cashPop('+$1,500','#7dff8f');chaChing();obj(`Grab the cash bags · ${got}/${bs.length}`)}return got>=bs.length};
+  const a=yield* same(()=>{const s=randSpot(180,260),d=randSpot(500,800,s);return[sh2(s.x),sh2(s.z),sh2(d.x),sh2(d.z)]});
+  const T=smTruck(new V3(a[0],0,a[1]),new V3(a[2],0,a[3])),tm=mk(T.pos,'Armored truck');smOn('hit',()=>smHeat(3,T.pos));
+  obj('Stop the armored truck: shoot it, ram it or blow it up');yield()=>{tm.g.position.copy(T.pos);return T.own&&(T.hp<=300||T.wreck)};T.go=false;
+  const fwd=()=>new V3(Math.cos(T.yaw),0,-Math.sin(T.yaw)),rear=()=>T.pos.clone().addScaledVector(fwd(),-(T.L/2+1.3));
+  if(!(yield* same(()=>!!T.wreck))){obj('Cut the back open: hold E at the back doors');const rp=new V3(),he=holdE(rp,3,'Cutting the lock');yield()=>{if(T.wreck)return true;rp.copy(rear());tm.g.position.copy(rp);return he()}}
+  let st=0;yield()=>{tm.g.position.copy(T.pos);st+=SM.dt;return st>4||T.own&&!T.c.air&&T.c.vel.lengthSq()<2};
+  T.open=true;setObjBar(null);unmark(tm);if(T.wreck&&!SM.fast)showSub('Teo','You blew the back doors clean off! Grab the bags!',3.5);
+  /* the bags land behind it, or on another side with room */
+  const sp=yield* same(()=>{const f0=fwd(),s0=new V3(-f0.z,0,f0.x),L=[];let dv=null;for(const[a2,b2]of[[-1,0],[0,1],[0,-1],[1,0]]){const d=f0.clone().multiplyScalar(a2).addScaledVector(s0,b2),len=(a2?T.L/2:T.W/2)+3.4;if(!raycast(T.pos.clone().setY(T.pos.y+.8),d,len,{noCars:true})){dv=d;break}}
+    if(!dv)dv=f0.clone().negate();const base=T.pos.clone().addScaledVector(dv,(Math.abs(dv.dot(f0))>.5?T.L/2:T.W/2)+1.2),sd=new V3(-dv.z,0,dv.x);for(let k=0;k<6;k++)L.push(shP(base.clone().addScaledVector(dv,(k>>1)*.85).addScaledVector(sd,(k&1?1:-1)*rand(.45,1))));return L});
+  const bs=bags(sp.map(p=>new V3(...p)));let seen=0;const need=bs.length,live=!SM.fast,txt=()=>obj(`Grab the cash bags · ${seen}/${need}`),pay=n=>{if(n<=seen)return;const m=(n-seen)*1500;seen=n;SV.cash+=m;save();cashPop('+$'+m.toLocaleString(),'#7dff8f');chaChing();txt()};smHeat(4,T.pos);txt();
+  yield()=>{bs.forEach((m,i)=>bagTake(m,'b'+i,1.7,true));pay(smNum('b'));return seen>=need};if(live)pay(need);for(const m of bs)m.visible=false;
   yield* say('Hale','(police radio) All units, armored car robbery. Suspect is armed. Lethal force authorised.');
-  obj('Lose the police');yield()=>WANT.stars===0;
+  obj('Lose the police');yield calm();
   yield* say('Vee','(phone) Don\'t hang up. Please. Moretti held my brother\'s debts and the deed to my garage. I had no choice.');
   yield* say('Vee','I didn\'t deliver you, so now he has me. They\'re taking me up to his house on the hill. I know I don\'t deserve it... but please.')}
 function* c9(){yield* say('Teo','Moretti\'s house is up in the hills on the north side. Guards on every door. The front lock\'s a good one, but you\'re better.');
   yield* say('Rosa','He keeps his real books in his study. Get Vee, get the books, get out.');
-  const D=storyHome(250,1400,true);D.pins=5;D.keep=true;let vee=null,don=null,freed=false,booked=false;const thugs=[];
+  const D=yield* smHome(250,1400,true);D.pins=5;D.keep=true;let vee=null;
   D.custom=(ib,R)=>{ib.rooms=genHome(ib,R,{mansion:true,study:true,sleepers:false,safeP:0,awakeP:0})};
   D.onOpen=rec=>{for(const p of rec.people.splice(0))remP2(p);vee=tiedP2(rec,roomPos(rec,'bed'),VEEL,'VEE','#7fd4ff');
-    don=addP2({role:'friend',pos:roomPos(rec,'study').add(new V3(.4,0,.4)),yaw:0,look:DON,name:'SAL MORETTI',nameCol:'#ff5a5a',owner:rec});rec.people.push(don);deadP2(don);
-    for(const[t,k]of[['living',0],['kitchen',0],['living',0],['bath',0],['bed',0]])thugs.push(addP2({role:'thug',pos:roomPos(rec,t,k).add(new V3(rand(-1,1),0,rand(-1,1))),yaw:rand(0,TAU),owner:rec}));rec.people.push(...thugs);
-    const bk=rec.loot.find(l=>l.kind==='book');if(bk){bk.label='Moretti\'s books';bk.onTake=()=>{booked=true}}else booked=true;
-    rec.acts.push({pos:vee.pos,r:1.8,label:'Press<kbd>E</kbd>to untie Vee',act:()=>{freed=true;vee.body.scale.y=1;vee.g.remove(vee.rope);rec.acts.length=0}})};
-  mk(D.pos,'Moretti\'s house');obj('Get into Moretti\'s house: pick the lock, or go in loud');yield()=>D.open;
-  obj('Find Vee');yield()=>vee&&near(vee.pos,4);obj('Untie Vee');yield()=>freed;
+    const don=addP2({role:'friend',pos:roomPos(rec,'study').add(new V3(.4,0,.4)),yaw:0,look:DON,name:'SAL MORETTI',nameCol:'#ff5a5a',owner:rec});rec.people.push(don);deadP2(don);
+    smMen(rec,[['living',0],['kitchen',0],['living',0],['bath',0],['bed',0]].map(([t,k])=>()=>roomPos(rec,t,k).add(new V3(rand(-1,1),0,rand(-1,1)))));
+    const bk=rec.loot.find(l=>l.kind==='book');if(bk){bk.label='Moretti\'s books';bk.onTake=()=>smDid('books');smOn('books',()=>{if(!bk.taken){bk.taken=true;cityG.remove(bk.g)}})}else smDid('books');
+    rec.acts.push({pos:vee.pos,r:1.8,label:'Press<kbd>E</kbd>to untie Vee',act:()=>smDid('free')});smOn('free',()=>{untie(vee);rec.acts.length=0})};
+  mk(D.pos,'Moretti\'s house');obj('Get into Moretti\'s house: pick the lock, or go in loud');yield()=>D.open;D.locked=false;
+  obj('Find Vee');yield()=>vee&&near(vee.pos,4);obj('Untie Vee');yield()=>smGot('free');
   yield* say('Vee','You came. I... thank you. Listen to me: Moretti is dead. Hale shot him an hour ago, right there in the study.');
   yield* say('Vee','Moretti was never the boss. Hale ran all of it: the casino, the bank, the cops. Sal was just the face.');
-  crime(Math.max(.01,starNeed(10)-WANT.heat+.01),pl.p);
+  smHeat(10);
   yield* say('Hale','(police radio) All units: shots fired at the Moretti house. The getaway driver just murdered Sal Moretti. Shoot on sight.');
-  obj('Take Moretti\'s books from the study');yield()=>booked;
-  obj('Get away and lose the police (sleeping at home clears stars)');yield()=>WANT.stars===0;
+  obj('Take Moretti\'s books from the study');yield()=>smGot('books');
+  obj('Get away and lose the police (sleeping at home clears stars)');yield calm();
   yield* say('Rosa','(phone) You have the books? They prove everything except Hale. He keeps his own records in a private vault at Central Bank.');
   yield* say('Vee','Then that\'s the last job. All of us, together. I owe you that much.')}
 function* c10(){const bank=BANKS[1]||BANKS[0];
   yield* say('Vee','Central Bank. Hale\'s private vault: his records, his cash, and the deed to my garage. We take it all, and every newsroom in the city gets a copy.');
   yield* say('Teo','There\'s a helicopter on the roof. When it goes loud, and it will, that\'s your ride.');
-  yield* heist(bank,10,false);crime(Math.max(.01,starNeed(10)-WANT.heat+.01),pl.p);
+  yield* heist(bank,10,false);smHeat(10);
   yield* say('Hale','(police radio) Central Bank! It\'s the driver. Every unit, every helicopter. I want him dead, not arrested.');
-  const h=makeHeli('civ',bank.roof.x,bank.roof.y,bank.roof.z,0);h.landed=true;h.owned=true;heliWrapAll();SM.clean.push(()=>{if(pl.heli!==h)removeHeli(h)});
-  const hm=mk(bank.roof,'Helicopter');obj('Get up to the roof (hook the edge) and take the helicopter');yield()=>pl.heli===h;unmark(hm);
+  /* one of you puts it there, all of you find it on the roof. Should it be gone before anybody sat in it, any other will do */
+  let own=null,h=null;const v=yield* same(()=>{own=h=makeHeli('civ',bank.roof.x,bank.roof.y,bank.roof.z,0);h.landed=true;h.owned=true;heliWrapAll();if(NET.on)vehAdd(h,1);return h.vid||''});
+  SM.clean.push(()=>{if(own&&pl.heli!==own&&helis.includes(own)){if(own.vid)vehT.cut(own.vid);removeHeli(own)}});
+  const hm=mk(bank.roof,'Helicopter');obj('Get up to the roof (hook the edge) and take the helicopter'+(scMates().length?' · it has seats for all of you':''));
+  yield()=>{h=v&&VEH.L.get(v)||h;return!!pl.heli&&(pl.heli===h||!pl.heli.plane&&(!h||!h.alive||!helis.includes(h)))};unmark(hm);
   const drop=new V3(0,0,-1350);mk(drop,'Drop zone');yield* say('Vee','Fly north, past the towers, toward the mountains. We\'re waiting.');obj('Fly to the drop zone');
-  yield()=>pl.heli&&Math.hypot(pl.p.x-drop.x,pl.p.z-drop.z)<30;WANT.heat=0;WANT.stars=0;policeReset();
+  yield()=>pl.heli&&Math.hypot(pl.p.x-drop.x,pl.p.z-drop.z)<30;smCool();
   yield* say('Rosa','Hale\'s records, Kane\'s ledger, Moretti\'s books. Every newsroom in the city has all three.');
   yield* say('Teo','Captain Hale was arrested at his own desk. Kane is already talking to the FBI.');
   yield* say('Vee','The Lucky Seven is boarded up. And the deed to my garage was in Hale\'s vault. It\'s mine again.');
@@ -5738,25 +5758,35 @@ function startSide(j){const at=j.at();const q={k:j.k,at:at.clone(),time:QD[j.k].
 function hubClear(){for(const m of SM.hub)unmark(m.mk);SM.hub=[]}
 function hubBuild(){hubClear();const n=SV.story||0;if(n<STORY.length)SM.hub.push({mk:marker(hubAt(STORY[n]),`${STORY[n].who} · chapter ${n+1}`,0x7fd4ff,'#7fd4ff'),chapter:n});
   for(const j of SIDE)if(sideOpen(j))SM.hub.push({mk:marker(j.at(),`${j.who}: ${j.name}`,0x4d9bff,'#4d9bff'),side:j})}
-function startMission(i){endMission();hubClear();if(Q.act)questEnd(false);SM.i=i;SM.gen=STORY[i].f();SM.c0=PR.cold;SM.wait=null;SM.failing=false;setObj(null);showTitle(`Chapter ${i+1}`,STORY[i].n,3)}
-function endMission(){for(const f of SM.clean)try{f()}catch(e){}SM.clean=[];SM.gen=null;SM.wait=null;setObj(null);setObjBar(null)}
-function updStory(dt){updBanks(dt);if(MODE!=='story'){if(SM.hub.length)hubClear();return}if(!running)return;
-  if(pl.downT>0){if(SM.gen&&!SM.failing&&SM.i>=0){SM.failing=true;const i=SM.i;endMission();toast('Mission failed','Starting the chapter again');setTimeout(()=>{SM.failing=false;if(MODE==='story')startMission(i)},3500)}return}
-  if(SM.failing)return;
+/* st: a friend's chapter that I join, see costory */
+function startMission(i,st){endMission();hubClear();if(Q.act)questEnd(false);SM.i=i;scNew(st);SM.gen=STORY[i].f();SM.c0=PR.cold;SM.failing=false;if(!st||!st.re)showTitle(`Chapter ${i+1}`,STORY[i].n+scTag(),3)}
+function endMission(){for(const f of SM.clean)try{f()}catch(e){}SM.clean=[];SM.gen=null;SM.wait=null;scEnd();setObj(null);setObjBar(null)}
+function missionDone(){const S=STORY[SM.i];if(S){cleanJob(SM.c0);SV.cash+=S.cash;SV.story=Math.max(SV.story||0,SM.i+1);save();toast(`Chapter ${SM.i+1} complete`,`+$${S.cash.toLocaleString()} · +${S.tok} Battle-Tokens`);addTokens(S.tok);chaChing()}
+  endMission();SM.i=-1}
+/* nobody of you is left: all of you start the chapter again. told: a friend said so */
+function missionLost(told){const i=SM.i,ids=scMates().map(r=>r.id);if(!told)scSay({e:0});endMission();if(HLP.on)hlpDie();SM.failing=true;scLost(i,ids);toast('Mission failed','Starting the chapter again');
+  /* one starts it and takes the others along. Should nothing come from there, they start it themselves */
+  const n=SM.ft=(SM.ft||0)+1,go=()=>{if(!SM.failing||SM.ft!==n)return;/* back on my feet first */if(pl.downT>0){setTimeout(go,300);return}SM.failing=false;if(MODE==='story'&&mapName==='city')startMission(i)};
+  setTimeout(go,ids.some(id=>id<NET.me&&NET.rp.has(id))?8500:3500)}
+function updStory(dt){updBanks(dt);if(MODE!=='story'){if(SM.hub.length)hubClear();return}if(!running||SM.failing)return;SM.dt=dt;
+  /* dead is only the end of it when nobody is left who goes on */const out=pl.downT>0;if(out&&(!SM.gen||SM.i<0))return;if(out&&!HLP.on&&!scAlive()){missionLost();return}
   if(!SM.gen){if(Q.act)return;
     if(!SV.pro){SM.i=-1;SM.gen=prologue();SM.wait=null;return}
-    if(!SM.hub.length)hubBuild();const n=SV.story||0;if(n<STORY.length&&STORY[n].auto&&WANT.stars===0){startMission(n);return}
+    if(!SM.hub.length)hubBuild();const n=SV.story||0;if(n<STORY.length&&STORY[n].auto&&WANT.stars===0&&!scHold(n)){startMission(n);return}
     setObj(n<STORY.length?`Chapter ${n+1} · ${STORY[n].n}`:'Story complete',n<STORY.length?`Meet ${STORY[n].who} at ${hubPlace(STORY[n])} (blue marker) · or take a side job`:'Side jobs are still open · J for the journal','#7fd4ff');
     /* talk to someone to start their chapter or job: walk up (or drive up) and press E */
     for(const h of SM.hub){if(Math.hypot(pl.p.x-h.mk.pos.x,pl.p.z-h.mk.pos.z)<4.5&&pl.p.y<h.mk.pos.y+6){SM.eNear=gameT;if(!h.side&&WANT.stars>0){SM.pr='Lose the police first · nobody will talk to you with cops outside';break}SM.pr=h.side?`Press<kbd>E</kbd>to talk to ${h.side.who} · ${h.side.name}`:`Press<kbd>E</kbd>to talk to ${STORY[h.chapter].who} · chapter ${h.chapter+1}: ${STORY[h.chapter].n}`;
       if(keys.KeyE){keys.KeyE=false;if(h.side){hubClear();setObj(null);startSide(h.side)}else startMission(h.chapter)}break}}return}
-  let guard=0;while(guard++<4&&(!SM.wait||SM.wait())){const r=SM.gen.next();if(r.done){
-      if(SM.i>=0){const S=STORY[SM.i];cleanJob(SM.c0);SV.cash+=S.cash;SV.story=Math.max(SV.story||0,SM.i+1);save();toast(`Chapter ${SM.i+1} complete`,`+$${S.cash.toLocaleString()} · +${S.tok} Battle-Tokens`);addTokens(S.tok);chaChing()}
-      endMission();SM.i=-1;return}SM.wait=r.value}}
+  if(SM.i>=0)scRun(dt);
+  /* a step is over when what it waits for has happened here, or in the game of a friend who is further on already */
+  for(let g=SM.fast?90:4;g>0&&SM.gen;g--){const w=SM.wait;if(w){const on=!w.free&&scFar()>SM.k;if(!on&&(out&&!w.free||!w()))return;if(!w.free)SM.k++}
+    if(!SM.gen)return;SM.fast=scFar()>SM.k;let r;try{r=SM.gen.next()}catch(e){console.warn('story',e);scBroke();return}
+    if(r.done){scSay({e:1});missionDone();return}SM.wait=r.value}}
 /* a lock-picking round used by the story (the vault) */
 function startPick(pins,w,s,at,cb){BRK.on=true;BRK.car=null;BRK.cb=cb;BRK.at=at.clone();BRK.stage='pick';BRK.pin=0;BRK.pins=pins;BRK.base={w,s};pkT.textContent='Crack the vault';brkEl.classList.remove('on');pickEl.classList.add('on');newPin();mouseL=false}
 function drawStory(){const L=$('#storyList');L.innerHTML='';
   const row=(k,n,sub,btn,dis,on)=>{const r=document.createElement('div');r.className='srow';r.innerHTML=`<i class="kit">${k}</i><div class="si"><b>${n}</b><span>${sub}</span></div>`;const b=document.createElement('button');b.textContent=btn;b.disabled=dis;b.addEventListener('click',on);r.append(b);L.append(r)};
+  if(SM.gen&&SM.i>=0)row('▶',`Chapter ${SM.i+1} · ${STORY[SM.i].n}`,`You are in it now${scTag()}`,'Leave',false,scQuit);if(Q.act&&Q.act.side)row('▶',Q.act.side.name,`${Q.act.side.who} is waiting for you${qTag(Q.act)}`,'Leave',false,()=>{qQuit();drawStory()});for(const r of scRunsOf()){const i=scOf(r)[1]-1;row('▶','',`Chapter ${i+1} · ${STORY[i].n} · everybody gets the full reward`,'Play along',false,()=>{closePanel();scCome(r)});L.lastChild.querySelector('b').textContent=`${r.n} is playing`}
   STORY.forEach((s,i)=>{const done=(SV.story||0)>i,open=(SV.story||0)>=i;row(i+1,s.n,`${open&&WANT.stars>0?'Lose the police first · ':''}${done?'Done':open?'Next up':'Locked'} · $${s.cash.toLocaleString()} · ${s.tok} tokens`,done?'Replay':'Play',!open||WANT.stars>0,()=>{closePanel();startMission(i)})});
   for(const j of SIDE){const done=(SV.side||{})[j.id],open=(SV.story||0)>=j.after;row('?',`${j.name} · ${j.who}`,done?'Done':open?'Blue marker on the map':`Opens after chapter ${j.after}`,done?'Done':'Map',true,()=>{})}}
 
@@ -5771,11 +5801,11 @@ function wantSwitch(fn){const a=realPlay();if(a){WSAVE.on=WANT.stars>0;if(WSAVE.
   if(a&&!b){WANT.heat=0;WANT.stars=0;WANT.drugT=0;WANT.seenT=99;policeReset()}
   if(!a&&b&&WSAVE.on){WSAVE.on=false;if(pl.car)exitCar();if(pl.heli)leaveHeli(false);pl.p.copy(WSAVE.p);pl.v.set(0,0,0);pl.yaw=WSAVE.yaw;
     WANT.heat=WSAVE.heat;WANT.stars=WSAVE.stars;WANT.calmT=WSAVE.calmT;WANT.seenT=0;WANT.last.copy(pl.p);toast('The police are still after you',`${WSAVE.stars} star${WSAVE.stars>1?'s':''} · right where you left off`)}}
-function setMode(m){if((NET.on||PUB.on)&&m!=='free'){toast('Online play is free roam','Leave the server to play story or creative');document.querySelectorAll('.modeb').forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));return}wantSwitch(()=>setMode_(m))}
+function setMode(m){const no=modeNo(m);if(no){toast(...no);netSay(no.join('. ')+'.');document.querySelectorAll('.modeb').forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));return false}wantSwitch(()=>setMode_(m));modeTell();return true}
 const crLines=()=>{for(const w of WH){w.R=new Map();w.gas=0;w.act=0;w.lay=null;w.drvT=0}};
 function crEnter(){if(LAB.on)labEnd(null);gbKeep();CRSNAP={sv:JSON.stringify(SV),hp:pl.hp,ar:pl.armor||0,own:new Set([...cars,...helis,...tanks])};SV.cash=Infinity;SV.gr=[];gbLoad();crLines();save();toast('Creative · endless money','Whatever you buy here is gone again when you leave')}
 /* out again: vehicles you bought or spawned go, then everything you own is what it was */
-function crLeave(){const Z=CRSNAP;if(!Z)return null;if(LAB.on)labEnd(null);dogEnd(true);const gone=o=>!Z.own.has(o)&&(o.owned||CR.spawned.includes(o));
+function crLeave(){const Z=CRSNAP;if(!Z)return null;if(LAB.on)labEnd(null);dogEnd(true);crOver(Z);const gone=o=>!Z.own.has(o)&&(o.owned||o.vnew||CR.spawned.includes(o));
   for(const h of helis.slice())if(gone(h)){if(pl.heli===h){const high=h.pos.y>groundAt(h.pos.x,h.pos.z,h.pos.y+1,1)+6;leaveHeli(false);if(high)pl.chute=true}removeHeli(h)}
   for(const c of cars)if(gone(c)){if(pl.car===c)exitCar();c.g.visible=false;c.sleep=true;c.locked=true;c.owned=false}
   for(const t of tanks.slice())if(gone(t)){if(pl.tank===t)leaveTank(false);cityG.remove(t.g);tanks.splice(tanks.indexOf(t),1)}
@@ -5787,8 +5817,8 @@ function setMode_(m){if(MODE==='story'&&m!=='story')endMission();const crZ=m!=='
   if(Q.act)questEnd(false);while(Q.offers.length)qDrop(0);
   document.querySelectorAll('.modeb').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   if(!has(W[cur])){W[cur].model.visible=false;cur=0;swTo=-1;swT=1;W[0].model.visible=true;hudWeapon()}
-  if(m!=='story')hubClear();if(m==='story'&&GAR.ready&&mapName==='city'&&WANT.stars===0){if(pl.car)exitCar();if(pl.heli)leaveHeli(false);pl.p.copy(GAR.door);pl.v.set(0,0,0)}}
-document.querySelectorAll('.modeb').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.mode===MODE)return;setMode(b.dataset.mode);
+  if(m!=='story')hubClear();if(m==='story'&&GAR.ready&&mapName==='city'&&WANT.stars===0){if(pl.car)exitCar();if(pl.heli)leaveHeli(false);pl.p.copy(GAR.door);modeSpot();pl.v.set(0,0,0)}}
+document.querySelectorAll('.modeb').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.mode===MODE||!setMode(b.dataset.mode))return;
   if(mapName!=='city'){applyMap('city')}GAMEON=false;srvUI()}));
 /* flying: straight where you look, Space up, C down, Shift fast, nothing in the way */
 function creativeFly(dt){const sp=keys.ShiftLeft||keys.ShiftRight?75:24,f=camF,r=camR,ix=(keys.KeyD?1:0)-(keys.KeyA?1:0)+TC.x,iz=(keys.KeyW?1:0)-(keys.KeyS?1:0)+TC.y,iy=(keys.Space?1:0)-(keys.KeyC?1:0);
@@ -5803,7 +5833,7 @@ const CRS=[
   ['Helicopter',p=>{const h=makeHeli('civ',p.x,groundAt(p.x,p.z,p.y+1,1),p.z,pl.yaw);h.landed=true;h.owned=true;heliWrapAll();return h}],
   ['Police helicopter',p=>makeHeli('police',p.x,Math.max(p.y,30),p.z,pl.yaw)],
   ['Tank',p=>{const t=makeTank(p.x,p.z,pl.yaw+PI/2,false);t.keep=true;return t}],['Hostile tank',p=>{const t=makeTank(p.x,p.z,pl.yaw+PI/2,true);t.keep=true;return t}],
-  ['Ramp',p=>{const fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw),d=Math.abs(fx)>Math.abs(fz)?(fx>0?'+x':'-x'):(fz>0?'+z':'-z');forceRamp(worlds.city,p.x,p.z,d,16,4.5,7);return null}],
+  ['Ramp',p=>{const fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw),d=Math.abs(fx)>Math.abs(fz)?(fx>0?'+x':'-x'):(fz>0?'+z':'-z');crRamp(p,d);return null}],
   ['Person',p=>{const n=npcs.slice(0,PED_N).filter(q=>q.state==='walk').sort((a,b)=>b.pos.distanceTo(pl.p)-a.pos.distanceTo(pl.p))[0];if(n){n.pos.set(p.x,0,p.z);n.state='idle';n.t=4;n.pop=1;n.vis=-1}return null}],
   ['Cop',p=>{const n=freeCop();if(n){n.pos.set(p.x,0,p.z);copReady(n)}return null}],
   ['Cash $1,000',p=>{spawnLoot(p.x,p.y,p.z,1000);return null}],['Explosion',p=>{explode(p.clone().add(new V3(0,.3,0)),{k:1});return null}]];
@@ -5818,9 +5848,9 @@ function drawCrWraps(){const w=W[cur],B=$('#crWraps'),one=CRONE&&w.id!=='hook',c
 function drawCreative(){drawCrWraps();crWx();const L=$('#crList');L.innerHTML='';
   for(const[n,f]of[...CRS,...PLANES.map(P=>[P.n,()=>{flyPlane(P.id,true);return null}])]){const b=document.createElement('button');b.className='crb';b.textContent=n;b.addEventListener('click',()=>{closePanel();setTimeout(()=>{const o=f(spawnAt());if(o)CR.spawned.push(o);toast(n,'Spawned where you were aiming')},60)});L.append(b)}
   const tg=(id,on,fn)=>{const b=$(id);b.classList.toggle('on',on);b.onclick=()=>{fn();drawCreative()}};
-  tg('#crGod',GOD,()=>{GOD=!GOD});tg('#crFly',CR.fly,()=>{CR.fly=!CR.fly});tg('#crPol',CR.police,()=>{CR.police=!CR.police;if(!CR.police){WANT.heat=0;WANT.stars=0;WANT.drugT=0;policeReset()}});
-  const sl=$('#crStars');sl.value=WANT.stars;$('#crStarsO').textContent=WANT.stars;sl.oninput=()=>{const s=+sl.value;$('#crStarsO').textContent=s;CR.police=s>0||CR.police;WANT.heat=starNeed(s);WANT.stars=s;WANT.seenT=0;WANT.calmT=0;WANT.last.copy(pl.p);$('#crPol').classList.toggle('on',CR.police)};
-  $('#crClear').onclick=()=>{for(const o of CR.spawned){if(o.type){o.g.visible=false;o.sleep=true;o.locked=true;if(pl.car===o)exitCar()}else if(o.rotor){if(pl.heli===o)leaveHeli(false);removeHeli(o)}else if(o.tur){cityG.remove(o.g);const i=tanks.indexOf(o);if(i>=0)tanks.splice(i,1)}}CR.spawned.length=0;toast('Cleared','Everything you spawned is gone')}}
+  tg('#crGod',GOD,()=>{GOD=!GOD});tg('#crFly',CR.fly,()=>{CR.fly=!CR.fly});tg('#crPol',CR.police,()=>crPolice(!CR.police));
+  const sl=$('#crStars');sl.value=WANT.stars;$('#crStarsO').textContent=WANT.stars;sl.oninput=()=>{const s=+sl.value;$('#crStarsO').textContent=s;crStars(s);$('#crPol').classList.toggle('on',CR.police)};
+  $('#crClear').onclick=()=>crClear();crButtons()}
 
 function forceRamp(world,x,z,dir,L,H,W){const m=mesh(rampGeo(L,H,W),rampMats);const y0=groundAt(x,z,2,2);m.position.set(x,y0,z);m.rotation.y={'+x':0,'-x':PI,'+z':-PI/2,'-z':PI/2}[dir];m.castShadow=m.receiveShadow=true;cityG.add(m);
   const ax=dir[1]==='x',hx=ax?L/2:W/2,hz=ax?W/2:L/2;addSolid(world,{k:'ramp',d:dir,x0:x-hx,x1:x+hx,z0:z-hz,z1:z+hz,y0,y1:y0+H,h:H});return m}
@@ -6214,7 +6244,7 @@ function updP2(dt){for(const n of NOISE)n.t-=dt;for(let i=NOISE.length-1;i>=0;i-
   for(const p of P2){if(p.g.userData.tag)p.g.userData.tag.lookAt(cam.position);
     if(p.state==='dead'){if(p.fallT<1){p.fallT=Math.min(1,p.fallT+dt*2.4);if(!p.wasSleep){p.g.rotation.y=p.fallDir;p.body.rotation.x=-PI/2*(p.fallT*p.fallT);p.body.position.y=.15*p.fallT;limbPose(p.body,.25+1.05*p.fallT,.28*p.fallT)}}continue}
     if(p.pup)continue;if(p.syn){synAI(p,dt);continue}
-    if(!running||pl.downT>0&&!(HLP.on&&rmGuard(p)))continue;
+    if(!running||pl.downT>0&&!(scGuard(p)&&scMates().length||HLP.on&&rmGuard(p)))continue;
     if(p.role==='thug'){if(p.calm){/* Two-co's guards: they stand easy unless a gun goes off or the deal goes bad */if(NOISE.some(n=>n.r>=25&&n.p.distanceTo(p.pos)<n.r)){p.calm=false;p.alert=true}else{const d=Math.hypot(pl.p.x-p.pos.x,pl.p.z-p.pos.z);if(d<7){p.yaw=dampA(p.yaw,Math.atan2(pl.p.x-p.pos.x,pl.p.z-p.pos.z),3,dt);p.g.rotation.y=p.yaw}continue}}updThug(p,dt);continue}
     if(p.state==='sleep'){if(heard(p))alarmP2(p,'You woke the owner up!');continue}
     if(p.state==='idle'||p.state==='wander'){if(p.role==='resident'&&(heard(p)&&NOISE.some(n=>n.r>6)||seesPlayer(p,8,.2)))alarmP2(p,'The owner saw you!');
@@ -6337,15 +6367,15 @@ function netJoin(){if(!netReady()){netSay(netWhy());return}
 /* one attempt; when it fails there is another. back: you were in and the link broke */
 function joinTry(code,n,back){netClear();const tok=++NJ.tok,live=()=>tok===NJ.tok,max=back?8:3;let over=false,bye=false;NET.code=code;
   const say=t=>{NET.st=t;netSay(t);if(back)netHud()};say(back?`Connection lost · getting you back in (${n+1} of ${max})…`:n?`Still trying ${code} (${n+1} of ${max})…`:`Joining ${code}…`);
-  let out=false;const peer=NET.peer=new NPeer(),fail=e=>{if(over||!live())return;over=true;clearTimeout(tm);const none=e.type==='peer-unavailable';if(none&&!back||n+1>=max){const t=back?'The server was closed, or your internet is gone.':none?`There is no server with the code ${code} right now. Check the code; whoever created it must keep the game open.`:netErr(e);netStop();netSay(t);if(!none)netDiag();if(back)toast('Disconnected',t);return}
+  let out=false;const peer=NET.peer=new NPeer(),fail=e=>{if(over||!live())return;over=true;clearTimeout(tm);const none=e.type==='peer-unavailable';if(none&&!back||n+1>=max){const t=back?'The server was closed, or your internet is gone.':none?`There is no server with the code ${code} right now. Check the code; whoever created it must keep the game open.`:netErr(e);netStop();netSay(t+(back?modeAlone():''));if(!none)netDiag();if(back)toast('Disconnected',t);return}
       setTimeout(()=>{if(live())joinTry(code,n+1,back)},back?Math.min(5000,900*(n+1)):900)},tm=setTimeout(()=>fail({type:'unreachable'}),16000);
   peer.on('open',id=>{if(!live())return;NET.me=id;const conn=peer.connect(NETPRE+code,{reliable:true,serialization:'json'});conn.lt=pnow();
     conn.on('open',()=>{if(!live()||over)return;over=true;clearTimeout(tm);Object.assign(NET,{on:true,host:false,code,conns:[conn],st:''});ARR.back=back;setTimeout(()=>{if(NET.on&&NET.conns[0]===conn)shareStart()},0);netSay(conn.relayed?'You are in, through the relay: this network blocks direct connections. Press Start playing.':'You are in. Press Start playing.');conn.send({t:'hello',id:NET.me,n:NET.name,k:NJ.key});if(back){toast('You are back in',`Private server ${code}`);netHud()}else netOnline()});
     conn.on('data',d=>{conn.lt=pnow();if(d&&d.t==='hb')conn.hb=1;if(d&&d.t==='kick'){bye=out=true;return}if(d&&d.t==='bye'&&d.id===NETPRE+code)bye=true;netRecv(d,conn)});
-    conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t)}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
+    conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t+modeAlone())}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
   peer.on('error',fail)}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='72';
+const BUILD='73';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -6355,7 +6385,7 @@ const netErr=e=>{const t=e.type,c=window.__csp||[];if(c.length)return netWhy();
   if(t==='unreachable')return'Found it, but this network lets neither a direct connection nor the relay through. Try another network.';
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return`Can't reach the online servers from here (${t}): neither the direct way nor the relay. Either there is no internet, or this network blocks the game.`;
   return'Online error: '+t+(e.message?' · '+String(e.message).slice(0,80):'')};
-function netOnline(){if(MODE!=='free')setMode('free');if(mapName!=='city')applyMap('city');$('#netHud').classList.add('on');toast('Private server',`Join code ${NET.code} · stars are shared by everyone`);chatLine('','You\'re on a private server. Press Enter to chat with everyone on it.','',true);chatLine('',TC.on?'The list button has "Look here" and "Meet me here" for your friends.':'Middle mouse button: show your friends where you look. M: set a meeting point.','',true);netHud()}
+function netOnline(){if(mapName!=='city')applyMap('city');$('#netHud').classList.add('on');toast('Private server',`Join code ${NET.code} · stars are shared by everyone`);chatLine('','You\'re on a private server. Press Enter to chat with everyone on it.','',true);chatLine('',TC.on?'The list button has "Look here" and "Meet me here" for your friends.':'Middle mouse button: show your friends where you look. M: set a meeting point.','',true);netHud()}
 function netHud(){const e=$('#netHud'),rs=[...NET.rp.values()],add=(t,b)=>{const d=document.createElement(b?'b':'div');if(b)d.style.display='block';d.textContent=t;e.append(d)};e.textContent='';add(NET.pub?(NET.on?`Public server · ${rs.length+1} playing`:'Public server'):`Private server ${NET.code}`,1);if(!NET.on)add(NET.st||'Connecting…');else{add(NET.name+(viaRelay()?' (you) · via relay':' (you)'));for(const r of rs.slice(0,9))add(r.n);if(rs.length>9)add(`and ${rs.length-9} more`);if(!rs.length)add(NET.pub?'Waiting for others to join':'Nobody has joined yet')}if(!running)srvUI()}
 /* ---------- other players move smoothly ----------
    Everybody sends where they are 15 times a second, but it does not come in evenly. Each picture carries the clock of whoever sent it (ts), and here
@@ -9083,9 +9113,9 @@ function invBoot(){if(!INV.code)return;$('#netJoinCode').value=INV.code.toUpperC
 /* ---------- the menu: public, private or alone ---------- */
 function srvUI(){const box=$('#srvNow'),on=PUB.on||NET.on,pk=$('#srvPick');pk.style.display=on?'none':'';$('#privBox').style.display=!on&&NET.priv?'':'none';$('#privB').classList.toggle('on',!!NET.priv);box.style.display=on?'':'none';
   play.textContent=play.disabled?play.textContent:GAMEON?'Resume':on?'Start playing':MODE==='story'?'Play story':MODE==='creative'?'Play creative':'Play alone';if(!on)return;
-  box.textContent='';const h=document.createElement('div');h.className='srvH';h.textContent=NET.pub?`Public server${NET.on?` · ${NET.rp.size+1} playing`:''}`:`Private server · join code `;if(!NET.pub){const c=document.createElement('b');c.textContent=NET.code;h.append(c)}box.append(h);if(!NET.pub&&NET.on){const i=document.createElement('button');i.className='gfxb invB';i.textContent=TC.on?'Send a friend the link':'Copy the link for friends';i.addEventListener('click',invSend);box.append(i)}teamRow(box);
+  box.textContent='';const h=document.createElement('div');h.className='srvH';h.textContent=NET.pub?`Public server${NET.on?` · ${NET.rp.size+1} playing`:''}`:`Private server · join code `;if(!NET.pub){const c=document.createElement('b');c.textContent=NET.code;h.append(c)}box.append(h);if(!NET.pub&&NET.on){const i=document.createElement('button');i.className='gfxb invB';i.textContent=TC.on?'Send a friend the link':'Copy the link for friends';i.addEventListener('click',invSend);box.append(i)}teamRow(box);modeRow(box);
   for(const r of NET.rp.values()){const d=document.createElement('div');d.className='srvP';const n=document.createElement('span');n.textContent=r.n;if(r.mate)n.className='mate';const b=document.createElement('button');b.className='gfxb';b.textContent=MUTED.has(r.id)?'Unmute':'Mute';if((!NET.pub||r.mate)&&r.s){const g=document.createElement('button');g.className='gfxb';g.textContent='Go to';g.style.cssText='margin-left:auto;margin-right:6px';g.addEventListener('click',()=>{if(goTo(r)){GAMEON=true;start()}else netSay(`There is no room next to ${r.n} right now.`)});d.append(n,g)}b.addEventListener('click',()=>{MUTED.has(r.id)?MUTED.delete(r.id):MUTED.add(r.id);srvUI()});if(!n.parentNode)d.append(n);if(ACC.me&&r.acc&&!FRD.L[r.acc.n]&&r.acc.n!==ACC.me.n){const q=acBtn('Add friend',()=>{q.disabled=true;frAsk(r.acc.n).then(netSay,e=>netSay(acWhy(e)))},'gfxb');q.style.cssText=n.nextSibling?'margin-right:6px':'margin-left:auto;margin-right:6px';d.append(q)}d.append(b);if(admHost()){const k=document.createElement('button');b.style.marginLeft='auto';k.className='gfxb';k.style.marginLeft='6px';k.textContent='Throw out';k.addEventListener('click',()=>{if(k._s){netSay(netKick(r));k.disabled=true}else{k._s=1;k.textContent='Really?'}});d.append(k)}box.append(d)}
-  const l=document.createElement('button');l.className='gfxb';l.textContent='Leave server';l.addEventListener('click',()=>{const p=NET.pub;netStop();netSay(p?'You left the public server.':'You left the private server.');srvUI()});box.append(l)}
+  const l=document.createElement('button');l.className='gfxb';l.textContent='Leave server';l.addEventListener('click',()=>{const p=NET.pub;netStop();modeHome();netSay(p?'You left the public server.':'You left the private server.');srvUI()});box.append(l)}
 let GAMEON=false;
 $('#pubB').addEventListener('click',()=>{audioInit();saveName();if(netPublic()){GAMEON=true;start()}srvUI()});$('#privB').addEventListener('click',()=>{NET.priv=!NET.priv;saveName();srvUI();if(NET.priv)netSay('Create a server and send your friends the code, or type the code you were given.')});
 const saveName=()=>{try{localStorage.setItem('bp-name',$('#netName').value.trim())}catch(_){}};$('#netName').addEventListener('change',saveName);try{$('#netName').value=localStorage.getItem('bp-name')||''}catch(_){}
@@ -10904,15 +10934,15 @@ shareAdd('pay',{pub:true,clean:v=>v&&typeof v==='object'?{n:shI(v.n,0,5e7),c:v.c
    o._fi  the number a thing goes by · o._fs  how often it has shot · o._by, o._hb  the friend who killed it, who hit it last
    kinds: 0 officer, 1 police car, 2 police helicopter, 3 tank, 5 gang member */
 const CFR=260,CFG=['pistol','smg','shotgun','rifle'],CFK=['','shield','rpg','rifle'];
-const COF={id:0,near:[],nt:0,st:0,k:1,ride:false,seen:-99,live:new Map(),told:new Map(),rk:[],was:false,in:new Map(),out:new Map(),ot:0,pool:{1:[],2:[],3:[]},body:[],hi:-1,sir:1e9,ob:'',obT:0,ot2:0,bud:60};
+const COF={id:0,near:[],nt:0,st:0,k:1,ride:false,seen:-99,live:new Map(),told:new Map(),rk:[],was:false,in:new Map(),out:new Map(),ot:0,pool:{1:[],2:[],3:[],6:[]},body:[],hi:-1,sir:1e9,ob:'',obT:0,ot2:0,bud:60};
 const cfNow=()=>performance.now()/1000,cfUp=n=>n.state==='crun'||n.state==='caim'||n.state==='cidle',cfBits=r=>r.s&&r.s.x&&r.s.x.foe||0;
 /* ---- what goes out ---- */
 const cfMine=()=>(WANT.stars>0?1:0)|(WANT.stars>0&&WANT.seenT<2.5?2:0)|(COF.ride?4:0)|(SY.H?HIDES.indexOf(SY.H.h)+1<<3:0);
 function cfNear(){const me=ME.pos,was=COF.near,L=[];let m=0;const c=coRide();
-  if(mapName==='city'&&!CREATIVE)for(const r of NET.rp.values()){if(!coMay(r)||!r.s||!(Math.hypot(r.tp.x-me.x,r.tp.z-me.z)<(was.includes(r)?CFR+25:CFR)||coWith(r)))continue;L.push(r);const b=cfBits(r);if(b&1&&!(b&4))m++}
+  if(mapName==='city')for(const r of NET.rp.values()){if(!coMay(r)||!r.s)continue;const n=Math.hypot(r.tp.x-me.x,r.tp.z-me.z)<(was.includes(r)&&!r.cfF?CFR+25:CFR)||coWith(r);if(!n&&!(scRuns()&&scWith(r)))continue;r.cfF=!n;L.push(r);const b=cfBits(r);if(n&&b&1&&!(b&4))m++}
   if(L.some(r=>!was.includes(r)))COF.told.clear();COF.near=L;const d=c&&NET.rp.get(c.by);COF.ride=!!d&&coMay(d)&&!!(cfBits(d)&1);COF.k=COF.ride?0:1/(1+.5*m)}
 /* how many of them, with friends near by who have their own after them */
-const cfNum=(n,min=1)=>COF.k===1||!NET.on?n:n<=0||COF.k===0?0:Math.max(min,Math.round(n*COF.k)),cfAir=()=>!NET.on||!COF.ride&&!COF.near.some(r=>r.id<NET.me&&(cfBits(r)&5)===1);
+const cfNum=(n,min=1)=>COF.k===1||!NET.on?n:n<=0||COF.k===0?0:Math.max(min,Math.round(n*COF.k)),cfAir=()=>!NET.on||!COF.ride&&!COF.near.some(r=>!r.cfF&&r.id<NET.me&&(cfBits(r)&5)===1);
 /* seconds since the police last had one of you in sight: on a private server the stars belong to everybody */
 const cfSeen=()=>NET.on&&!NET.pub?Math.min(WANT.seenT,gameT-COF.seen):WANT.seenT;
 const cfNo=o=>o._fi||(o._fi=++COF.id);
@@ -10923,11 +10953,12 @@ function cfRows(){const R=[],q=v=>Math.round(v*20),h=v=>Math.round(v*100),at=p=>
   for(const c of PCARS)if(c.g.visible&&c!==pl.car&&!c.vid&&(c.active||c.wreck))add(c,1,c.pos,c.yaw,(c.wreck?1:0)|(c.active?2:0)|(c.flip?4:0),c.hp,h(c.pitch),h(c.roll));
   for(const c of helis)if(c.kind==='police'&&c.pilot==='ai'&&!c.vid)add(c,2,c.pos,c.yaw,(c.alive?0:1)|(c.beam&&c.beam.visible?2:0)|sh(c),c.hp,h(c.pitch),h(c.roll));
   for(const c of tanks)if(c.hostile&&c!==pl.tank&&!c.vid)add(c,3,c.pos,c.yaw,c.alive?0:1,c.hp,h(wrapA(c.tur.rotation.y)),h(c.bar.rotation.z));
-  for(const p of P2)if((p.syn?!p.mate&&!p.hid:rmGuard(p))&&!p.pup&&p.state!=='dead')add(p,5,p.pos,p.yaw,(p.tg&&p.los&&!(p.stun>0)?1:0)|(p.stun>0?2:0)|(p.alert||p.grp&&p.grp.alert?4:0)|sh(p),p.hp);
+  {const T=SM.tr,c=T&&T.own&&T.c;if(c&&!c.vid)add(c,1,c.pos,c.yaw,(c.wreck?1:0)|(c.flip?4:0)|8,c.hp,h(c.pitch),h(c.roll))}
+  for(const p of P2)if((p.syn?!p.mate&&!p.hid:rmGuard(p)||scGuard(p))&&!p.pup&&p.state!=='dead')add(p,5,p.pos,p.yaw,(p.tg&&p.los&&!(p.stun>0)?1:0)|(p.stun>0?2:0)|(p.alert||p.grp&&p.grp.alert?4:0)|sh(p),p.hp);
   return R.sort((a,b)=>a[0]-b[0])}
 /* what it looks like: said once, and again now and then */
 function cfLook(o,k,id){if(k===0)return[id,0,Math.max(0,CFG.indexOf(o.gun)),Math.max(0,CFK.indexOf(o.kit)),o.swat?1:0];if(k!==5||!o._lk)return null;const l=o._lk;
-  return[id,5,l.shirt|0,l.skin|0,l.hair|0,l.legs|0,l.tail?1:0,o._ft?FITK.map(q=>o._ft[q]||'').join('|'):'',o.name||'',o._nc||'',o.boss?1:0,Math.round(o.hpMax||o.hp),o.gun||0,o.grp?o.grp.k==='turf'?HIDES.indexOf(o.grp.h)+1:0:o.owner?99:0]}
+  return[id,5,l.shirt|0,l.skin|0,l.hair|0,l.legs|0,l.tail?1:0,o._ft?FITK.map(q=>o._ft[q]||'').join('|'):'',o.name||'',o._nc||'',o.boss?1:0,Math.round(o.hpMax||o.hp),o.gun||0,o.grp?o.grp.k==='turf'?HIDES.indexOf(o.grp.h)+1:0:o.si!=null?70+o.si:o.owner?99:0]}
 const cfTell=v=>{if(COF.near.length>1&&!NET.pub)shareTell('foe',v);else for(const r of COF.near)shareTell('foe',v,r)};
 function cfSend(dt){for(const k of rockets)if(k.enemy&&!k.cf){k.cf=1;if(COF.near.length)COF.rk.push([...[k.p.x,k.p.y,k.p.z].map(v=>Math.round(v*20)),...[k.dir.x,k.dir.y,k.dir.z].map(v=>Math.round(v*1000)),Math.round(k.v.length()),Math.round(k.vmax||50),k.shell?1:0])}
   if(!COF.near.length){COF.rk.length=0;COF.live.clear();COF.was=false;return}const slow=viaRelay();if((COF.st-=dt)>0)return;COF.st=slow?.42:.12;
@@ -10972,16 +11003,17 @@ const cfOff=C=>C.r.sm&&C.r.sm.off!=null?Math.min(C.r.sm.off,C.off):C.off;
 function cfSlot(){let old=null;for(let i=COP_E;i<npcs.length;i++){const n=npcs[i];if(n.state==='off')return n;if(n.state==='dead'&&(!old||n.deadT>old.deadT))old=n}if(old&&old.deadT>3){pedRemove(old);return old}return null}
 function cfPool(k,mk){const L=COF.pool[k];let q=L.pop();if(!q)q=mk();q.g.visible=true;q.alive=true;q.vel.set(0,0,0);return q}
 const cfBox=(g,L,W,H,o)=>({g,L,W,H,pos:new V3(),vel:new V3(),yaw:0,pitch:0,roll:0,alive:true,flip:false,out:0,ot:0,...o});
-function cfCarMk(){const m=carModel('police',0x111214),g=new THREE.Group(),d=CDEF.police;g.rotation.order='YZX';g.add(m.g);cityG.add(g);const q=cfBox(g,d.L,d.W,d.H,{type:'police',col:0x111214,d,body:m.body,meshes:m.meshes,wheels:m.wheels,fine:m.fine,pol:true,lr:CM.red.clone(),lb:CM.bl.clone()});resetCar(q);return q}
+const cfTruckMk=()=>cfCarMk('suv',0x2b3326);
+function cfCarMk(ty='police',col=0x111214){const m=carModel(ty,col),g=new THREE.Group(),d=CDEF[ty];g.rotation.order='YZX';g.add(m.g);cityG.add(g);const q=cfBox(g,d.L,d.W,d.H,{type:ty,col,d,body:m.body,meshes:m.meshes,wheels:m.wheels,fine:m.fine,pol:ty==='police',lr:CM.red.clone(),lb:CM.bl.clone()});resetCar(q);return q}
 function cfHeliMk(){const m=heliModel('police');m.g.rotation.order='YZX';cityG.add(m.g);const b=mesh(new THREE.CylinderGeometry(.25,4.5,1,20,1,true).translate(0,-.5,0),HM.beam);b.frustumCulled=false;b.visible=false;cityG.add(b);return cfBox(m.g,9.4,2.3,3,{kind:'police',rotor:m.rotor,tail:m.tail,disk:m.disk,bodyMeshes:m.bodyMeshes,body0:m.body,beam:b,heli:1})}
 function cfTankMk(){const m=tankModel();m.g.rotation.order='YZX';cityG.add(m.g);const M=[];m.g.traverse(o=>{if(o.isMesh)M.push([o,o.material])});return cfBox(m.g,7.8,3.6,2.4,{tur:m.tur,bar:m.bar,M,tank:1})}
 function cfMake(C,q){const[id,k,x,y,z,yw,f,hp]=q,P={id,k,C,hp,sum:0,ft:0,hold:0,sp:0,fs:null,dead:0,ok:0,o:null,out:0};let o=null;
   if(k===0){const s=C.st.get(id);if(!s)return null;o=cfSlot();if(!o)return null;o.hs=false;o.dl=null;if(o.col0||o.miss)pedRestore(o);o.pos.set(x/20,y/20,z/20);
     Object.assign(o,{gun:CFG[s[2]],kit:CFK[s[3]],swat:!!s[4],state:'cidle',hp,yaw:yw/100,pop:.1,vis:-1,aim:false,armed:false,mv:0,ph:0,jog:true,lie:0,limp:false,limpT:0,feet:false,up:false,face:null,rejoin:0,loot:0,tk:null,talk:0,pup:P});copLook(o)}
-  else if(k===5){const s=C.st.get(id);if(!s||s[13]===99&&!rmSees(C.r))return null;P.rd=s[13]===99;o=addP2({role:'thug',pos:new V3(x/20,y/20,z/20),yaw:yw/100,hp,k:1,name:s[8]||undefined,nameCol:s[9]||undefined,boss:!!s[10],fit:s[7]?fitParse(s[7]):null,look:{shirt:s[2],skin:s[3],hair:s[4],legs:s[5],tail:!!s[6]}});Object.assign(o,{pup:P,keep:true,alert:!!(f&4),hpMax:s[11],fireT:0,stun:0,ph:0,rd:P.rd});P.gun=s[12]}
-  else{o=k===1?cfPool(1,cfCarMk):k===2?cfPool(2,cfHeliMk):cfPool(3,cfTankMk);o.pos.set(x/20,y/20,z/20);o.far=C.r;o.pup=P;if(k===1)resetCar(o);else if(k===2){for(const m of o.bodyMeshes)m.material=o.body0;o.disk.visible=true}else for(const[m,t]of o.M)m.material=t;P.burnt=0}
+  else if(k===5){const s=C.st.get(id);const sm=s&&s[13]>=70&&s[13]<90;if(!s||s[13]===99&&!rmSees(C.r)||sm&&!scSees(C.r))return null;P.rd=s[13]===99;P.sm=sm?s[13]-69:0;o=addP2({role:'thug',pos:new V3(x/20,y/20,z/20),yaw:yw/100,hp,k:1,name:s[8]||undefined,nameCol:s[9]||undefined,boss:!!s[10],fit:s[7]?fitParse(s[7]):null,look:{shirt:s[2],skin:s[3],hair:s[4],legs:s[5],tail:!!s[6]}});Object.assign(o,{pup:P,keep:true,alert:!!(f&4),hpMax:s[11],fireT:0,stun:0,ph:0,rd:P.rd});P.gun=s[12]}
+  else{P.tk=k===1&&!!(f&8);o=P.tk?cfPool(6,cfTruckMk):k===1?cfPool(1,cfCarMk):k===2?cfPool(2,cfHeliMk):cfPool(3,cfTankMk);o.pos.set(x/20,y/20,z/20);o.far=C.r;o.pup=P;if(k===1)resetCar(o);else if(k===2){for(const m of o.bodyMeshes)m.material=o.body0;o.disk.visible=true}else for(const[m,t]of o.M)m.material=t;P.burnt=0}
   P.o=o;return P}
-function cfFree(P){const o=P.o;P.o=null;if(!o)return;if(P.k===0){if(o.pup!==P)return;o.pup=null;if(o.state!=='dead')o.state='off'}else if(P.k===5){if(o.state==='dead')COF.body.push([o,gameT+18]);else{o.gone=true;remP2(o)}}else{o.g.visible=false;o.alive=false;if(o.beam)o.beam.visible=false;o.pup=null;o.far=null;COF.pool[P.k].push(o)}}
+function cfFree(P){const o=P.o;P.o=null;if(!o)return;if(P.k===0){if(o.pup!==P)return;o.pup=null;if(o.state!=='dead')o.state='off'}else if(P.k===5){if(o.state==='dead')COF.body.push([o,gameT+18]);else{o.gone=true;remP2(o)}}else{o.g.visible=false;o.alive=false;if(o.beam)o.beam.visible=false;o.pup=null;o.far=null;COF.pool[P.tk?6:P.k].push(o)}}
 function cfDrop(C){for(const P of C.m.values())cfFree(P);C.m.clear();C.L.length=0}
 /* one of them dies here. True when that is to happen: only you and your crew kill puppets, the rest is up to the game it belongs to */
 function cfKill(P,v,who){if(P.dead)return true;if(!who&&!P.ok)return false;P.dead=1;P.sum=0;cfOut(P.C.r).k.push([P.id,Math.round((v?v.x:0)*10),Math.round((v?v.z:0)*10)]);return true}
@@ -11055,7 +11087,7 @@ shareAdd('foe',{pub:true,clean:cfClean,got:cfGot,mine:cfMine,check:v=>shI(v,0,40
    one, and a place you take side by side belongs to everybody who was there. Whoever opened the server can switch to "fight each other" in the menu; SV.vs remembers
    it. On a public server it holds between friends by account, whatever the switch says.
    coTeam(r) = player r plays together with me. Ask it before anything of mine hurts them or takes something from them. */
-const TEAM={t:-99,gift:''},TMT=shareTable('rules',{clean:(v,k)=>k==='vs'?shI(v,0,1):null,may:()=>false,max:9,set(k,v,old,by){if(k!=='vs'||!NET.on||NET.host)return;if(v!==(old|0))teamSay(v);srvUI()}});
+const TEAM={t:-99,gift:''},TMT=shareTable('rules',{clean:(v,k)=>k==='vs'?shI(v,0,1):k==='mode'?shI(v,0,2):null,may:()=>false,max:9,set(k,v,old,by){if(!NET.on||NET.host)return;if(k==='mode'){modeGot(v);return}if(k!=='vs')return;if(v!==(old|0))teamSay(v);srvUI()}});
 const teamVs=()=>!NET.pub&&!!(NET.host?SV.vs:TMT.get('vs')),coTeam=r=>!!r&&coMay(r)&&!teamVs(),teamAll=()=>NET.on&&!NET.pub&&!teamVs();
 const teamSay=v=>toast(v?'You fight each other now':'You play together now',v?'Shots hurt again, and districts can be taken from each other':'Friends cannot hurt each other. What you take side by side belongs to all of you');
 function teamSet(v){SV.vs=v?1:0;save();TMT.put('vs',SV.vs);teamSay(SV.vs);srvUI()}
@@ -11066,7 +11098,7 @@ function teamRow(box){if(NET.pub||!NET.on)return;const v=teamVs(),d=document.cre
 function teamHint(p,r,d){shieldSpark(p,d||UP);if(TEAM.t>gameT-30)return;TEAM.t=gameT;toast(`You play together with ${r.n}`,`Friends cannot hurt each other${NET.host&&!NET.pub?'. You can change that in the menu':''}`)}
 /* I took a place: friends who stood by me have it too */
 function teamTook(h){if(!NET.on||TEAM.gift)return;const i=HIDES.indexOf(h)+1;for(const r of NET.rp.values())if(coTeam(r)&&r.s&&Math.hypot(r.tp.x-h.spot.x,r.tp.z-h.spot.z)<60)shareTell('team',{t:i},r)}
-shareAdd('team',{pub:true,start(){TEAM.t=-99;if(NET.host)TMT.put('vs',SV.vs|0)},clean:v=>v&&typeof v==='object'&&v.t?{t:shI(v.t,1,60)}:null,
+shareAdd('team',{pub:true,start(){TEAM.t=-99;if(NET.host){TMT.put('vs',SV.vs|0);modeTell()}},clean:v=>v&&typeof v==='object'&&v.t?{t:shI(v.t,1,60)}:null,
   got(v,r){const h=HIDES[v.t-1];if(!h||!h.D||!coTeam(r)||mapName!=='city'||turfOwn(h)||!synNamed()||Math.hypot(ME.pos.x-h.spot.x,ME.pos.z-h.spot.z)>95)return;TEAM.gift=r.n;try{hideTake(h)}finally{TEAM.gift=''}}});
 {const s=document.createElement('style');s.textContent='.srvT{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;opacity:.92;margin:4px 0 8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}.srvT .gfxb{white-space:nowrap;min-height:30px;padding:4px 12px}';document.head.append(s)}
 /* ---------- helping each other: getting a friend back on their feet, giving money, a meeting point, "look here" ----------
@@ -11191,7 +11223,7 @@ const rmWake=()=>{if(RM.wk<gameT){RM.wk=gameT+1.2;rmSay({w:1})}};
 /* the guards somebody else runs are only there for me on the same floor, or through the open door of the ground floor */
 const rmSees=r=>{const v=rmOf(r),S=v&&v[0]?STRONG[v[0]-1]:null;return!!S&&!!S.D&&!!S.D.open&&v[1]===(RAID.S===S?RAID.fl:1)};
 function rmMine(){const S=RAID.S;if(S&&S.D)return[STRONG.indexOf(S)+1,RAID.fl,RAID.st==='out'?1:0,RAID.wave|0,RM.lead?1:cfNow()-RM.pt>2?2:0,RM.lead?Math.min(99,rmOwn(S)):0,S.D.open&&insideB(S.D)?1:0];
-  if(mapName!=='city'||pl.car||pl.heli||pl.tank)return 0;const r=OPEN.find(r=>!r.D.strong&&!r.D.story&&insideB(r.D));return r?[0,Math.round(r.D.pos.x*10),Math.round(r.D.pos.z*10)]:0}
+  if(mapName!=='city'||pl.car||pl.heli||pl.tank)return 0;const r=OPEN.find(r=>!r.D.strong&&(!r.D.story||SM.n)&&insideB(r.D));return r?[0,Math.round(r.D.pos.x*10),Math.round(r.D.pos.z*10)]:0}
 const rmCheck=v=>!Array.isArray(v)||!v.every(q=>Number.isInteger(q)&&Math.abs(q)<1e5)?0:v.length===3&&v[0]===0?v.slice():v.length===7&&v[0]>=1&&v[0]<=STRONG.length?[v[0],shI(v[1],1,500),v[2]?1:0,shI(v[3],0,20),shI(v[4],0,2),shI(v[5],0,99),v[6]?1:0]:0;
 const rmDoor=(x,z)=>{if(!RM.D){RM.D=new Map();for(const D of DOORS)RM.D.set(Math.round(D.pos.x*10)+','+Math.round(D.pos.z*10),D)}return RM.D.get(x+','+z)||DOORS.find(D=>Math.abs(D.pos.x*10-x)<6&&Math.abs(D.pos.z*10-z)<6)||null};
 /* I join the party on floor fl that r belongs to */
@@ -11210,8 +11242,8 @@ function rmLeft(S,fl){const on=NET.on&&[...NET.rp.values()].some(r=>rmIn(r,S,1))
 const rmNote=L=>{RM.last=L},rmLook=p=>cfLook(p,5,0);
 function rmTake(S){RM.lead=true;const rec=S.D.open,F=RAID.F;if(!rec)return;rmSweep();for(const q of RM.last){const s=q.s,p=addP2({role:'thug',pos:new V3(...q.p),yaw:q.y,owner:rec,hp:q.hp,k:F.k,name:s[8]||undefined,nameCol:s[9]||undefined,boss:!!s[10],fit:s[7]?fitParse(s[7]):null,look:{shirt:s[2],skin:s[3],hair:s[4],legs:s[5],tail:!!s[6]}});p.alert=q.a;p.hpMax=s[11];rec.people.push(p);if(p.boss)RAID.boss=p}RM.last=[]}
 /* who a guard goes for: me (null), a friend on this floor, or nobody (0) */
-function rmFoe(p){const me=pl.downT<=0;if(!NET.on||!rmGuard(p))return me?null:0;if((p._rt||0)>gameT&&(p._rf?p._rf.ok&&rmIn(p._rf.o,RAID.S,RAID.fl):me&&p._rf===null))return p._rf;p._rt=gameT+rand(.6,1);let b=me?null:0,bs=me?p.pos.distanceTo(pl.p)*(seesPlayer(p,45,null)?1:1.8):1e9;
-  for(const r of rmMates()){const t=asRP(r);if(!t.ok||!rmOf(r)[6]&&RAID.fl>1)continue;const s=p.pos.distanceTo(t.pos)*(canSee(p,t)?1:1.8)*cfTaste(p);if(s<bs){bs=s;b=t}}return p._rf=b}
+function rmFoe(p){const me=pl.downT<=0,sc=scGuard(p);if(!NET.on||!sc&&!rmGuard(p))return me?null:0;if((p._rt||0)>gameT&&(p._rf?p._rf.ok&&(sc?scWith(p._rf.o):rmIn(p._rf.o,RAID.S,RAID.fl)):me&&p._rf===null))return p._rf;p._rt=gameT+rand(.6,1);let b=me?null:0,bs=me?p.pos.distanceTo(pl.p)*(seesPlayer(p,45,null)?1:1.8):1e9;
+  for(const r of sc?scMates():rmMates()){const t=asRP(r);if(!t.ok||!sc&&!rmOf(r)[6]&&RAID.fl>1)continue;const s=p.pos.distanceTo(t.pos)*(canSee(p,t)?1:1.8)*cfTaste(p);if(s<bs){bs=s;b=t}}return p._rf=b}
 const rmEye=(p,t,R,cone)=>{const dx=t.pos.x-p.pos.x,dz=t.pos.z-p.pos.z,d=Math.hypot(dx,dz)||1;return d<R&&(cone==null||(dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw))/d>cone)&&canSee(p,t)};
 function rmTick(){const now=cfNow();if(running)RM.pt=now;if(mapName!=='city')return;const S=RAID.S;
   if(S&&S.D&&!RBLK._on){const L=rmLeadR(S,RAID.fl);
@@ -11221,10 +11253,10 @@ function rmTick(){const now=cfNow();if(running)RM.pt=now;if(mapName!=='city')ret
     /* somebody has to: the one with the smallest id who is not on a break */else if(running&&gameT>RM.wait&&!rmMates().some(r=>r.id<NET.me&&rmOf(r)[4]!==2))rmTake(S)}
   if((RM.t-=1)>0)return;RM.t=12;if(!running)return;
   /* pictures of guards from a floor I am not on */for(const C of COF.in.values())for(const[i,P]of C.m)if(P.rd&&!rmSees(C.r)){cfFree(P);C.m.delete(i)}
-  const near=(D,d)=>Math.hypot(D.pos.x-pl.p.x,D.pos.z-pl.p.z)<d,can=()=>OPEN.length<2&&!pl.heli&&!(pl.car&&Math.hypot(pl.car.vel.x,pl.car.vel.z)>8)&&!(MODE==='story'&&SM.gen);
-  for(const r of NET.rp.values()){const v=rmOf(r);if(!v||!coMay(r)||!hlpFresh(r)||!can())continue;
+  const near=(D,d)=>Math.hypot(D.pos.x-pl.p.x,D.pos.z-pl.p.z)<d,can=r=>OPEN.length<2&&!pl.heli&&!(pl.car&&Math.hypot(pl.car.vel.x,pl.car.vel.z)>8)&&(!(MODE==='story'&&SM.gen)||scWith(r))&&!(scOf(r)[0]&&!scWith(r));
+  for(const r of NET.rp.values()){const v=rmOf(r);if(!v||!coMay(r)||!hlpFresh(r)||!can(r))continue;
     if(v[0]){const T=STRONG[v[0]-1];if(T&&T.D&&v[1]===1&&v[4]===1&&v[6]&&!T.D.open&&RAID.S!==T&&coTeam(r)&&near(T.D,40)){RM.auto=true;try{openBuilding(T.D)}finally{RM.auto=false}T.auto=1;T.reset=false}}
-    else{const D=rmDoor(v[1],v[2]);if(D&&!D.open&&!D.strong&&!D.story&&!D.b.dm&&near(D,40)){D.locked=false;openBuilding(D)}}}
+    else{const D=rmDoor(v[1],v[2]);if(D&&!D.open&&!D.strong&&(!D.story||scWith(r))&&!D.b.dm&&near(D,40)){D.locked=false;RM.auto=true;try{openBuilding(D)}finally{RM.auto=false}}}}
   for(const T of STRONG){if(!T.D||!T.D.open||RAID.S)continue;const r=rmLeadR(T,1);if(r&&insideB(T.D)&&pl.p.y<4&&raidOK()&&pl.downT<=0){rmSet(T,1,r);break}/* they are all gone: the next one who opens the door finds it as new */if(T.auto&&![...NET.rp.values()].some(r=>rmIn(r,T,1))){T.auto=0;T.reset=true}}}
 function rmCrate(S){RM.miss=0;if(LP.on)endLock(null);RM.hear=true;try{crateGot(S)}finally{RM.hear=false}}
 shareAdd('rm',{pub:true,mine:rmMine,check:rmCheck,tick:rmTick,clean:v=>v&&typeof v==='object'&&v.s>=1&&v.s<=STRONG.length?{s:shI(v.s,1,STRONG.length),f:shI(v.f,1,500),c:v.c?1:0,g:v.g?shI(v.g,1,500):0,w:v.w?1:0}:null,
@@ -11242,32 +11274,34 @@ const qWith=()=>Q.act&&Q.act.n&&NET.on?[...NET.rp.values()].filter(r=>qnOf(r)[0]
 const qStars=(q,v)=>{q.fs=Math.max(q.fs||0,v&63)},QM={rampage:'sum',derby:'sum',tankjob:'sum',kamikaze:'sum',burgle:'sum',
   hookrun:[q=>q.i,(q,v)=>{while(q.i<v&&q.i<q.rings.length)ringGot(q)}],
   cashgrab:[q=>q.bags.reduce((s,m,i)=>s|(m.visible?0:1<<i),0),(q,v)=>q.bags.forEach((m,i)=>{if(v>>i&1&&m.visible)bagGot(q,m)})],
-  airstrike:[q=>q.dn,(q,v)=>{q.dn|=v&(1<<q.cars.length)-1}],
+  airstrike:[q=>q.dn,(q,v)=>{q.dn|=v&(1<<q.cars.length)-1}],wreck3:[q=>q.dn,(q,v)=>{q.dn|=v&(1<<q.cars.length)-1}],
+  race:[q=>q.i,(q,v)=>{while(q.i<v&&q.i<q.pts.length)raceGot(q)}],
   heat:[q=>Math.max(0,Math.ceil(q.hold*10))*64+Math.min(63,WANT.stars),(q,v)=>{q.hold=Math.min(q.hold,(v>>6)/10);qStars(q,v)}],
   getaway:[q=>(q.hit?64:0)+Math.min(63,WANT.stars),(q,v)=>{if(v>63)q.hit=true;qStars(q,v)}],
   airtime:[q=>Math.max(0,Math.round(q.best*10)),(q,v)=>{q.best=Math.max(q.best,v/10)}]};
 const ringGot=q=>{q.meshes[q.i].visible=false;q.i++;chaChing();if(q.meshes[q.i])q.meshes[q.i].material.color.set(0xffd84a)};
+const raceGot=q=>{q.i++;chaChing();unmark(q.mk);q.mk=q.pts[q.i]?marker(q.pts[q.i],'Checkpoint '+(q.i+1),0x36c5ff,'#36c5ff'):null};
 const bagGot=(q,m)=>{m.visible=false;q.got++;SV.cash+=100;save();cashPop('+$100','#7dff8f');chaChing()};
 /* the places of a quest, as many as there have to be */
-const QPL={hookrun:[5,q=>q.rings],delivery:[1,q=>[q.to]],cashgrab:[6,q=>q.bags.map(m=>m.position)],wreck:[1,q=>[q.car?q.car.pos:q.at]],burgle:[1,q=>[q.D?q.D.pos:q.at]],tankjob:[1,q=>[q.tk?q.tk.pos:q.at]],kamikaze:[2,q=>[q.party,q.h?q.h.pos:q.at]],airstrike:[2,q=>[q.h?q.h.pos:q.at,...q.cars.map((c,i)=>c?c.pos:q.p[i+1])],5]};
+const QPL={race:[6,q=>q.pts],wreck3:[1,q=>q.cars.map((c,i)=>c?c.pos:q.p[i]),3],hookrun:[5,q=>q.rings],delivery:[1,q=>[q.to]],cashgrab:[6,q=>q.bags.map(m=>m.position)],wreck:[1,q=>[q.car?q.car.pos:q.at]],burgle:[1,q=>[q.D?q.D.pos:q.at]],tankjob:[1,q=>[q.tk?q.tk.pos:q.at]],kamikaze:[2,q=>[q.party,q.h?q.h.pos:q.at]],airstrike:[2,q=>[q.h?q.h.pos:q.at,...q.cars.map((c,i)=>c?c.pos:q.p[i+1])],5]};
 /* is somebody of us at it: in a tank, in a helicopter */
 const qTank=q=>!!pl.tank&&(pl.tank===q.tk||!!q.co)||(q.w||[]).some(r=>r.s&&r.s.tk),qFly=q=>!!pl.heli||(q.w||[]).some(r=>r.s&&r.s.h&&!PLBY[r.s.h.k]);
-function qMerge(q){if(q.side)return;q.oth=q.oth||{};if(!q.n){if(!NET.on)return;q.n=1+Math.floor(Math.random()*1e9)}const M=QM[q.k],W=q.w=qWith();if(W.length)q.co=1;
+function qMerge(q){q.oth=q.oth||{};if(!q.n){if(!NET.on)return;q.n=1+Math.floor(Math.random()*1e9)}const M=QM[q.k],W=q.w=qWith();if(W.length)q.co=1;
   if(M==='sum'){q.own=(q.own||0)+q.got-(q.sum||0);let s=q.own;for(const r of W)q.oth[r.id]=Math.max(q.oth[r.id]||0,qnOf(r)[1]);for(const k in q.oth)s+=q.oth[k];q.got=q.sum=s}
   else if(M){q.fs=0;for(const r of W)M[1](q,qnOf(r)[1])}}
-const qMine=()=>{const q=Q.act,M=q&&QM[q.k];return q&&q.n&&!q.side?[q.n,M==='sum'?q.own||0:M?M[0](q):0]:0};
+const qMine=()=>{const q=Q.act,M=q&&QM[q.k];return q&&q.n?[q.n,M==='sum'?q.own||0:M?M[0](q):0]:0};
 const qTag=q=>q.w&&q.w.length?` · with ${q.w[0].n}${q.w.length>1?' +'+(q.w.length-1):''}`:'';
 /* everything a friend needs to be in on it. Its cars go on the list of shared vehicles, and nobody drives the targets away */
-function qDef(q){const P=QPL[q.k];if(q.k==='wreck'||q.k==='airstrike')for(const c of q.cars||[q.car])if(c){vehAdd(c,1);c.qno=1}if(q.h&&!pl.heli)vehAdd(q.h,1);if(q.tk&&!pl.tank)vehAdd(q.tk,1);
-  const o={n:q.n,k:q.k,t:+Math.max(0,q.time).toFixed(1),at:shP(q.at)};if(P)o.p=(q.p||P[1](q)).map(shP);if(q.k==='wreck')o.v=[q.car?q.car.vid||'':q.v?q.v[0]:''];else if(q.k==='airstrike')o.v=q.cars.map((c,i)=>c&&c.vid||q.v&&q.v[i]||'');if(QM[q.k]==='sum')o.g=q.got;return o}
-const qCar=(q,i)=>{const c=q.v&&q.v[i]&&VEH.L.get(q.v[i])||null;if(c)c.qno=1;return c},qCan=()=>mapName==='city'&&MODE==='free'&&!CREATIVE,/* not in the middle of something that needs both hands */qFree=()=>qCan()&&running&&pl.downT<=0&&!RAID.S&&!DOG.on&&!LAB.on&&!STR.on&&!LP.on&&!BRK.on&&!BLD.on&&!PLC.on&&!CON.on;
+function qDef(q){const P=QPL[q.k];if(q.k==='wreck'||q.k==='airstrike'||q.k==='wreck3')for(const c of q.cars||[q.car])if(c){vehAdd(c,1);c.qno=1}if(q.h&&!pl.heli)vehAdd(q.h,1);if(q.tk&&!pl.tank)vehAdd(q.tk,1);
+  const o={n:q.n,k:q.k,t:+Math.max(0,q.time).toFixed(1),at:shP(q.at)};if(P)o.p=(q.p||P[1](q)).map(shP);if(q.k==='wreck')o.v=[q.car?q.car.vid||'':q.v?q.v[0]:''];else if(q.k==='airstrike'||q.k==='wreck3')o.v=q.cars.map((c,i)=>c&&c.vid||q.v&&q.v[i]||'');if(QM[q.k]==='sum')o.g=q.got;if(q.side)o.j=q.side.id;return o}
+const qCar=(q,i)=>{const c=q.v&&q.v[i]&&VEH.L.get(q.v[i])||null;if(c)c.qno=1;return c},qCan=v=>mapName==='city'&&!CREATIVE&&(v&&v.j?MODE==='story'&&!SM.gen:MODE==='free'),/* not in the middle of something that needs both hands */qFree=v=>qCan(v)&&running&&pl.downT<=0&&!RAID.S&&!DOG.on&&!LAB.on&&!STR.on&&!LP.on&&!BRK.on&&!BLD.on&&!PLC.on&&!CON.on;
 /* out of it without a word: I have something else to do */
 function qQuit(){const q=Q.act;if(!q)return;qSay(q,false);const D=QD[q.k];Q.act=null;if(D.end)D.end(q);qCars(q);setObj(null);setObjBar(null)}
 const qCars=q=>{for(const c of q.cars||[q.car])if(c)c.qno=0};
-function qJoin(v,r){const o=Q.act;if(!qFree())return;if(o){/* we both drove into the same marker at the same moment: one of the two is enough */if(o.by||o.k!==v.k||o.co||r.id>NET.me||QD[o.k].time-o.time>4||Math.hypot(o.at.x-v.at[0],o.at.z-v.at[2])>3)return;qQuit()}
-  const V=a=>new V3(...a),D=QD[v.k],q={k:v.k,at:V(v.at),time:v.t,n:v.n,by:r.id,p:v.p.length?v.p.map(V):null,v:v.v,c0:PR.cold,oth:{},co:1};Q.act=q;D.start(q);
+function qJoin(v,r){const o=Q.act;if(!qFree(v))return;if(o){/* we both drove into the same marker at the same moment: one of the two is enough */if(o.by||o.k!==v.k||o.co||r.id>NET.me||QD[o.k].time-o.time>4||Math.hypot(o.at.x-v.at[0],o.at.z-v.at[2])>3)return;qQuit()}
+  const V=a=>new V3(...a),D=QD[v.k],q={k:v.k,at:V(v.at),time:v.t,n:v.n,by:r.id,p:v.p.length?v.p.map(V):null,v:v.v,c0:PR.cold,oth:{},co:1},J=v.j&&SIDE.find(s=>s.id===v.j);if(J){q.side=J;hubClear();setObj(null)}Q.act=q;D.start(q);
   if(QM[v.k]==='sum'){if(QN.mem.n===v.n)q.own=QN.mem.own;let k=q.own||0;for(const f of qWith())k+=qnOf(f)[1];q.oth['']=Math.max(0,v.g-k)}
-  toast(D.title,`${r.n} started it, you are in · everybody gets the full reward`);starSound()}
+  toast(J?J.name:D.title,`${r.n} started it, you are in · everybody gets the full reward`);if(J)showSub(J.who,J.hi,5);starSound()}
 /* tell the others how it ended for me */
 function qSay(q,ok){QN.last={q,ok,t:gameT};if(q.own!=null)QN.mem={n:q.n,own:q.own};if(!q.n||!NET.on)return;const m=ok?{n:q.n,e:1}:q.time<=0?{n:q.n,e:0}:{n:q.n,l:1,a:q.own||0};for(const r of NET.rp.values())if(qnOf(r)[0]===q.n&&coTeam(r))shareTell('quest',m,r)}
 function qGot(v,r){if(!coTeam(r))return;const q=Q.act,L=QN.last;
@@ -11280,11 +11314,11 @@ function qOffers(){const on=shareOn(SHARE.qof)&&!teamVs();for(let i=Q.offers.len
   if(!on)return;for(const o of Q.offers)if(!o.q){o.q=rid('q',6);QT.put(o.q,{k:o.k,p:shP(o.at)})}
   if(!qCan())return;for(const[q,e]of[...QT.m]){if(Q.offers.some(o=>o.q===q))continue;if(e.by===NET.me){QT.cut(q);continue}const r=NET.rp.get(e.by),D=QD[e.v.k];if(!r||!coTeam(r)||Q.offers.length>=8||D.ok&&!D.ok())continue;
     const at=new V3(...e.v.p);if(at.distanceTo(pl.p)<450)Q.offers.push({k:e.v.k,at,q,by:e.by,mk:marker(at,'Quest: '+D.title)})}}
-function qTick(dt){if((QN.t-=dt)>0)return;QN.t=.4;qOffers();const q=Q.act;if(!q||!q.n||q.side||!running||pl.downT>0)return;const F=QD[q.k].time-q.time<2;
+function qTick(dt){if((QN.t-=dt)>0)return;QN.t=.4;qOffers();const q=Q.act;if(!q||!q.n||!running||pl.downT>0)return;const F=QD[q.k].time-q.time<2;
   for(const r of NET.rp.values())if(coTeam(r)&&hlpFresh(r)&&qnOf(r)[0]!==q.n&&!(r.qn===q.n&&r.qi>gameT)&&farAt(r).distanceTo(pl.p)<(qnOf(r)?F?30:0:F?250:120)){r.qn=q.n;r.qi=gameT+2.5;shareTell('quest',qDef(q),r)}}
 shareAdd('quest',{pub:true,mine:qMine,tick:qTick,got:qGot,check:v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isInteger(n)&&n>=0&&n<2e9)&&v[0]>0?v.slice():0,
-  clean(v){if(!v||typeof v!=='object')return null;const n=shI(v.n,0,2e9);if(!n)return null;if(v.e!==undefined)return{n,e:v.e?1:0};if(v.l)return{n,l:1,a:shI(v.a,0,1e6)};const k=shS(v.k,12);if(!Object.hasOwn(QD,k)||QD[k].sideOnly)return null;
-    const at=nV3(v.at),p=Array.isArray(v.p)?v.p.slice(0,6).map(nV3):[],P=QPL[k];if(!at||p.some(a=>!a)||(P?p.length<P[0]||p.length>(P[2]||P[0]):p.length))return null;return{n,k,t:shN(v.t,0,QD[k].time),at,p,v:Array.isArray(v.v)?v.v.slice(0,5).map(s=>shS(s,16)):[],g:shI(v.g,0,1e6)}}});
+  clean(v){if(!v||typeof v!=='object')return null;const n=shI(v.n,0,2e9);if(!n)return null;if(v.e!==undefined)return{n,e:v.e?1:0};if(v.l)return{n,l:1,a:shI(v.a,0,1e6)};const k=shS(v.k,12);const j=v.j?shS(v.j,12):'';if(!Object.hasOwn(QD,k)||(j?!SIDE.some(s=>s.id===j&&s.k===k):QD[k].sideOnly))return null;
+    const at=nV3(v.at),p=Array.isArray(v.p)?v.p.slice(0,6).map(nV3):[],P=QPL[k];if(!at||p.some(a=>!a)||(P?p.length<P[0]||p.length>(P[2]||P[0]):p.length))return null;return{n,k,t:shN(v.t,0,QD[k].time),at,p,v:Array.isArray(v.v)?v.v.slice(0,5).map(s=>shS(s,16)):[],g:shI(v.g,0,1e6),j}}});
 /* ---------- dogfights together ----------
    Every pilot brings their own rivals. They are flown by that pilot's game and go for that pilot only, but the friends in the same fight see them too (h.pup: a picture
    that follows what the other game sends) and can shoot them off each other's tails; the damage goes back to the game that flies them, the money to whoever did it.
@@ -11333,6 +11367,149 @@ shareAdd('dog',{pub:true,tick:dgTick,got:dgGot,mine:()=>DOG.on&&DOG.n?[DOG.n,DOG
     if(v.h)return Array.isArray(v.h)?{h:v.h.slice(0,12).filter(q=>N(q,2)).map(q=>[shI(q[0],0,1e6),shN(q[1],0,400)])}:null;
     return Array.isArray(v.a)?{a:v.a.slice(0,10).filter(q=>N(q,12)&&PLANES[q[1]]).map(q=>[shI(q[0],0,1e6),q[1],shN(q[2],-9000,9000),shN(q[3],-50,3000),shN(q[4],-9000,9000),shN(q[5],-400,400),shN(q[6],-200,200),shN(q[7],-400,400),shN(q[8],0,400),shN(q[9],0,100),shI(q[10],0,15),shI(q[11],0,40)])}:null},
   gone(r){dgDrop(r.id);DGC.asked.delete(r.id)},stop(){for(const id of[...DGC.in.keys()])dgDrop(id);DGC.asked.clear();const L=FRD.cards;for(let i=L.length;i--;)if(L[i].t==='ask')L.splice(i,1);frCardUI()}});
+/* ---------- the story together ----------
+   Friends on a private server play a chapter side by side. Nobody leads: every game runs the same chapter, step by step, and counts the steps (SM.k). What a step waits
+   for only has to happen in one of the games, whoever is further on takes the others along. What has to be the same for all of you goes one of three ways:
+     yield* same(()=>…)    something looked up or picked by chance (a house, a place, "are the police after us"): one game answers, all of them work with that answer (SM.log)
+     smDid('vault')        something is done: a lock, a bag, a man down. Flags (SM.f). smOn(flag,v=>…) does in every game what follows from it, smNum('b') counts them
+     smMen, smTruck        what moves by itself: one game runs it, the others see it where it is (COF), and somebody else takes over when that one is gone
+   A new chapter works with friends when it keeps to these three. Someone who comes later gets the answers and the flags and runs through the steps until they are where the
+   others are (SM.fast: nobody talks, nothing is paid, no police). Everybody gets the full reward. Dying only ends the chapter when nobody is left.
+   r.s.x.story = [number of the run (0: none), chapter (0: where they are in the story), step, bits, flags, answers, answers], with the truck [… x, z, direction, health]
+     bits: 1 at it (not on a break, not down) · 2 runs the men · 4 runs the truck · 8 could run the men · 16 in the prologue · 32 the truck is a wreck
+   message 'story': {n,i,k,l,f} all there is to know about run n, with v 1: come along, with v 2: here you are · {n,f} flags · {n,a} an answer
+     {n,q} 1 tell me everything, 2 let me in · {n,e} 1 done, 0 nobody is left */
+const SC={t:0,hf:0,hl:0,no:new Set(),was:null,want:0,wt:0,hold:0,ht:0,pt:-99,tag:''};
+const scOf=r=>r&&r.s&&r.s.x&&r.s.x.story||0,scOn=()=>NET.on&&!NET.pub&&MODE==='story'&&mapName==='city',scLive=r=>!!(scOf(r)[3]&1);
+const scWith=r=>SM.n>0&&scOf(r)[0]===SM.n&&coTeam(r)&&hlpFresh(r),scMates=()=>SM.n>0&&NET.on?[...NET.rp.values()].filter(scWith):[];
+/* how far the one is who is furthest on · how many come before me when one of you has to do something · is anybody still on their feet */
+const scFar=()=>{let k=0;for(const r of scMates())k=Math.max(k,scOf(r)[2]);return k},scRank=()=>{let n=0;for(const r of scMates())if(scLive(r)&&r.id<NET.me)n++;return n},scLead=()=>!scRank(),scAlive=()=>scMates().some(r=>!r.s.d);
+const scTag=()=>{const L=scMates();return L.length?` · with ${L[0].n}${L.length>1?' +'+(L.length-1):''}`:''};
+/* two short numbers that are the same when two games know the same */
+const scH=s=>{let h=7;for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;return h>>>2};
+function scMark(){let h=0;for(const q of SM.f.keys())h^=scH(q);SC.hf=h;SC.hl=SM.log.length?scH(JSON.stringify(SM.log)):0}
+const scNo=()=>1+Math.floor(Math.random()*1e9),scSay=o=>{for(const r of scMates())shareTell('story',{n:SM.n,...o},r)},scFull=()=>({n:SM.n,i:SM.i,k:SM.k,l:SM.log,f:[...SM.f]});
+/* a chapter begins, st: with what the friends in it know already */
+function scNew(st){SM.k=SM.j=0;SM.n=st?st.n:scOn()?scNo():0;SM.log=st?st.l.slice():[];SM.f=new Map(st?st.f:[]);SM.h.clear();SM.fast=!!st;SM.due=[];SM.ob=null;SM.wf='';SC.hold=SC.want=0;SC.tag=scTag();scMark()}
+function scEnd(){if(SM.n){if(SC.no.size>80)SC.no.clear();SC.no.add(SM.n)}SM.n=SM.k=SM.j=0;SM.men=SM.tr=null;SM.log=[];SM.f.clear();SM.h.clear();SM.due=[];SM.fast=false;SM.ob=null;scMark()}
+const scLost=(i,ids)=>{SC.was={i,ids,t:gameT}};
+/* one of you looks it up or throws the dice, everybody gets that answer. What it returns: numbers, yes or no, words, lists of them */
+function* same(f){const j=SM.j++;if(SM.log[j]===undefined){const put=()=>{SM.log[j]=f();scMark()};if(!scMates().length)put();else{const w=()=>{if(SM.log[j]!==undefined)return true;
+        /* somebody has it already and it is on its way */if(!scLead()||pl.downT>0||scMates().some(r=>scOf(r)[5]>j))return false;put();scSay({a:[j,SM.log[j]]});return true};w.free=1;yield w}}return SM.log[j]}
+/* ---- what moves by itself ----
+   o.own: it runs in my game. b is its bit, c the bit of those who could run it. look: somebody else has it, remember how it is · take: mine from now on · drop: somebody else's */
+function scOwn(o,L,b,c){const W=L.filter(r=>scOf(r)[3]&b);if(o.own){if(W.some(r=>r.id<NET.me)){o.own=false;o.drop()}return}if(W.length){o.t=gameT+.8;o.look(W[0]);return}
+  if(gameT>=o.t&&!L.some(r=>r.id<NET.me&&scLive(r)&&(!c||scOf(r)[3]&c))){o.own=true;o.take()}}
+/* armed men. F: where each of them stands at first, rec: the house they are in, die: what goes along when flag 'x0', 'x1' … says that one of them is dead */
+function smMen(rec,F,die){const M=SM.men={rec,L:[],last:[],own:false,t:gameT+(RM.auto||SM.fast?.9:0),
+    look(r){const C=COF.in.get(r.id);if(C)for(const P of C.m.values()){const s=P.sm&&P.o&&!P.dead&&C.st.get(P.id);if(s)M.last[P.sm-1]={p:P.o.pos.toArray(),y:P.o.yaw,hp:P.o.hp,a:!!P.o.alert,s}}},
+    take(){F.forEach((f,i)=>{if(smGot('x'+i))return;const q=M.last[i],s=q&&q.s,p=addP2({role:'thug',pos:q?new V3(...q.p):f(),yaw:q?q.y:rand(0,TAU),owner:rec||undefined,hp:q?q.hp:0,look:s?{shirt:s[2],skin:s[3],hair:s[4],legs:s[5],tail:!!s[6]}:null});
+        p.si=i;p.alert=!!(q&&q.a);p.onDie=()=>smDid('x'+i,die?die(p,i):1);M.L.push(p);if(rec)rec.people.push(p)})},
+    drop(){for(const p of M.L)if(p.state!=='dead'){const k=rec?rec.people.indexOf(p):-1;if(k>=0)rec.people.splice(k,1);p.gone=true;remP2(p)}M.L=[]}};
+  SM.clean.push(()=>{for(const p of M.L){p.gone=true;remP2(p)}});if(!scMates().length){M.own=true;M.take()}}
+const scGuard=p=>p.si!=null,scRuns=()=>!!(SM.men&&SM.men.own||SM.tr&&SM.tr.own),scSees=r=>scWith(r)&&!!SM.men&&(!SM.men.rec||SM.men.rec.D.open===SM.men.rec);
+/* the armored truck: drives from one place to another until it is stopped (go). open: it has been cut open, from then on it only stands there */
+function smTruck(from,to){const d=CDEF.suv,T=SM.tr={pos:from.clone(),yaw:0,hp:800,wreck:false,go:true,open:false,L:d.L,W:d.W,c:null,u:null,own:false,t:gameT+(scLead()&&!SM.fast?0:.9),
+    look(r){const C=COF.in.get(r.id),v=scOf(r);let P=null;if(C)for(const q of C.m.values())if(q.tk&&q.o)P=q;if(P){T.pos.copy(P.o.pos);T.yaw=P.o.yaw}else if(v.length>7){T.pos.set(v[7],landY(v[7],v[8]),v[8]);T.yaw=v[9]/100}if(v.length>7)T.hp=v[10];T.wreck=!!(v[3]&32)},
+    take(){const c=T.c=makeCar('suv',0x2b3326,T.pos.x,T.pos.z,T.yaw);c.armored=true;c.locked=true;c.hp=T.hp;c.ai={th:0,br:0,st:0,hb:false};c.sleep=false;T.u={c,crew:[],wp:null,prev:null,stuck:0,rev:0,replan:0};if(T.wreck)vehBurn(c)},
+    drop(){if(T.c)dropCar(T.c);T.c=null},
+    drive(){const c=T.c,a=c.ai,u=T.u;T.pos.copy(c.pos);T.yaw=c.yaw;T.hp=Math.max(0,Math.ceil(c.hp));T.wreck=!!c.wreck;if(T.hp<780)smDid('hit');if(!a)return;
+      /* handbrake: 'brake' on a stopped car means reverse */if(!T.go||c.hp<=300||c.wreck){a.th=a.br=a.st=0;a.hb=true;return}
+      if(!u.wp||Math.hypot(u.wp.x-c.pos.x,u.wp.z-c.pos.z)<9){if(u.wp)u.prev=u.wp;u.wp=nextWp(u,to)}const fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw),rx=Math.sin(c.yaw),rz=Math.cos(c.yaw),qx=u.wp.x-c.pos.x,qz=u.wp.z-c.pos.z,ang=Math.atan2(-(qx*rx+qz*rz),qx*fx+qz*fz),vf=c.vel.x*fx+c.vel.z*fz;
+      a.st=clamp(ang*2,-1,1);a.th=vf<15*clamp(1.1-Math.abs(ang),.3,1)?1:0;a.br=0;c.sleep=false}};
+  /* what is left of it stays on the street, for all of you */SM.clean.push(()=>{const c=T.c;if(!c)return;c.ai=null;if(!T.open)dropCar(c);else if(NET.on&&!c.vid)vehAdd(c,1)});if(!scMates().length){T.own=true;T.take()}return T}
+/* every picture while I am in a chapter */
+function scRun(dt){const L=scMates(),g=scTag();SC.pt=cfNow();for(const d of SM.due.splice(0))if(!smGot(d[1])){if(gameT<d[0])SM.due.push(d);else smCall(d[1],d[2],d[3])}
+  if(SC.tag!==g){SC.tag=g;if(SM.ob)setObj(SM.ob[1]+g,SM.ob[0]+SM.wf,'#7fd4ff')}
+  const M=SM.men,T=SM.tr;if(M){if(M.rec&&M.rec.D.open!==M.rec)SM.men=null;else scOwn(M,L,2,8)}if(T&&(T.own||!T.open)){scOwn(T,L,4,0);if(T.own)T.drive()}}
+/* ---- coming along, leaving ---- */
+/* the same chapter from its first step, with everything the others know. go: straight to where they are */
+function scJoin(v,r,go){const far=farAt(r).distanceTo(pl.p),S=STORY[v.i];if(panelOpen==='story')closePanel();startMission(v.i,{n:v.n,l:v.l.map(x=>x==null?undefined:x),f:v.f});if(go&&far>60)goTo(r);toast(`Chapter ${v.i+1} with ${r.n}`,'Everybody gets the full reward');starSound();return S}
+const scAgain=()=>startMission(SM.i,{n:SM.n,l:SM.log.slice(),f:[...SM.f],re:1});
+function scCome(r){const v=scOf(r);if(!v||!v[0]){toast('That chapter is over','');return}SC.want=v[0];SC.wt=gameT+4;shareTell('story',{n:v[0],q:2},r)}
+function scQuit(){const L=scMates();endMission();SM.i=-1;SC.hold=1;toast('You left the chapter',L.length?`${L.map(r=>r.n).join(' and ')} can go on without you`:'Start it again at the blue marker');drawStory()}
+function scBroke(){endMission();SM.i=-1;SC.hold=1;toast('Something went wrong in this chapter','Start it again at the blue marker')}
+/* friend r is in a chapter and would take me along */
+function scInv(v,r){const S=STORY[v.i],d=farAt(r).distanceTo(pl.p),again=!!SC.was&&SC.was.i===v.i&&SC.was.ids.includes(r.id)&&gameT-SC.was.t<45;if(!S||!scOn()||SC.no.has(v.n)||SM.failing&&!again)return;
+  if(SM.gen){/* both of us began the same chapter at the same moment: one of the two is enough */if(SM.i===v.i&&r.id<NET.me&&SM.k<6&&v.k<6&&d<250&&!scMates().length)scJoin(v,r);return}
+  const my=SV.story||0;/* it is the next one for me as well: no need to ask */if(again||running&&d<(v.k<3?250:120)&&my===v.i&&!Q.act&&!LAB.on){scJoin(v,r);return}if(!running)return;
+  SC.no.add(v.n);frNote({t:'ask',n:r.id,d:25,h:`${r.n} plays chapter ${v.i+1}`,s:`${S.n}${my<v.i?` · you are at chapter ${my+1}`:''} · play along?`,yes:()=>scCome(r),ok:()=>!SM.gen&&NET.rp.has(r.id)&&scOf(r)[0]===v.n})}
+/* chapter 1 begins by itself. Not while a friend has it open already and is about to ask me, not after I left it */
+function scHold(n){if(SC.hold)return true;if(!scOn())return false;if(FRD.cards.some(c=>c.t==='ask'))return true;if(![...NET.rp.values()].some(r=>{const v=scOf(r);return v&&v[0]&&v[1]===n+1&&coTeam(r)&&hlpFresh(r)&&!SC.no.has(v[0])})){SC.ht=0;return false}SC.ht=SC.ht||gameT;return gameT-SC.ht<12}
+const scRunsOf=()=>scOn()?[...NET.rp.values()].filter(r=>coTeam(r)&&hlpFresh(r)&&scOf(r)[0]&&!scWith(r)):[];
+function scGot(v,r){if(!coTeam(r))return;const in_=!!SM.gen&&SM.n===v.n;
+  if(v.q){if(in_)shareTell('story',{...scFull(),v:v.q===2?2:0},r);return}if(v.v===1){if(!in_)scInv(v,r);return}if(v.v===2){if(SC.want===v.n&&!in_)scJoin(v,r,1);return}
+  if(!in_)return;if(v.e!==undefined){if(v.e)missionDone();else missionLost(1);return}for(const[q,x]of v.f||[])smFlag(q,x);
+  /* answers. Two games answered at the same moment: the one with the smaller number is right, and whoever went on with the other answer starts over */
+  const A=v.a?[v.a]:(v.l||[]).map((x,j)=>[j,x]);let re=false;for(const[j,x]of A){if(x==null)continue;const o=SM.log[j];if(o===undefined)SM.log[j]=x;else if(r.id<NET.me&&JSON.stringify(o)!==JSON.stringify(x)){SM.log[j]=x;if(j<SM.j)re=true}}
+  if(A.length)scMark();if(re)scAgain()}
+function scTick(dt){if(!scOn())return;/* begun alone, then opened a server */if(SM.gen&&SM.i>=0&&!SM.n)SM.n=scNo();const L=scMates();
+  /* a longer break: somebody else runs the men */if(!running&&cfNow()-SC.pt>3&&L.some(scLive))for(const o of[SM.men,SM.tr])if(o&&o.own&&!o.open){o.own=false;o.drop()}
+  if((SC.t-=dt)>0)return;SC.t=.5;/* asked to come along, and no answer */if(SC.want&&gameT>SC.wt){SC.want=0;if(!SM.gen)toast('That chapter is over','')}for(const C of COF.in.values())for(const[i,P]of C.m)if(P.sm&&!scSees(C.r)){cfFree(P);C.m.delete(i)}if(!SM.gen||SM.i<0)return;
+  /* something got lost on the way: ask for all of it */
+  for(const r of L){const v=scOf(r);if(v[4]===SC.hf&&v[5]===SM.log.length&&v[6]===SC.hl)r.scD=0;else if((r.scD=(r.scD||0)+1)>3){r.scD=1;shareTell('story',{n:SM.n,q:1},r)}}
+  if(!running||scRank())return;/* one of us asks those who are free */
+  for(const r of NET.rp.values()){const v=scOf(r);if(!v||v[3]&16||!coTeam(r)||!hlpFresh(r)||v[0]===SM.n||r.scA===SM.n&&r.scT>gameT||v[0]&&!(v[1]===SM.i+1&&r.id>NET.me&&v[2]<6&&SM.k<6))continue;r.scA=SM.n;r.scT=gameT+4;shareTell('story',{...scFull(),v:1},r)}}
+{const val=(x,d=0)=>typeof x==='boolean'||x===null?x:typeof x==='number'&&isFinite(x)?clamp(x,-2e5,2e5):typeof x==='string'?x.slice(0,16):Array.isArray(x)&&d<3?x.slice(0,8).map(y=>val(y,d+1)):0,fl=L=>Array.isArray(L)?L.slice(0,90).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<20).map(q=>[q[0],val(q[1])]):[];
+shareAdd('story',{got:scGot,tick:scTick,
+  mine(){if(!scOn())return 0;const b=running&&pl.downT<=0?1:0,M=SM.men,T=SM.tr;if(!SM.gen||SM.i<0||!SM.n)return[0,Math.min(STORY.length,SV.story||0)+1,0,b|(SM.gen?16:0),0,0,0];
+    const v=[SM.n,SM.i+1,SM.k,b|(M&&M.own?2:0)|(T&&T.own?4:0)|(M&&(!M.rec||M.rec.D.open===M.rec)?8:0)|(T&&T.own&&T.wreck?32:0),SC.hf,SM.log.length,SC.hl];if(T&&T.own)v.push(Math.round(T.pos.x),Math.round(T.pos.z),Math.round(wrapA(T.yaw)*100),T.hp);return v},
+  check:v=>Array.isArray(v)&&(v.length===7||v.length===11)&&v.every(n=>Number.isInteger(n)&&Math.abs(n)<2e9)&&v[0]>=0&&v[1]>=1&&v[1]<=STORY.length+(v[0]?0:1)&&v[2]>=0?v.slice():0,
+  clean(v){if(!v||typeof v!=='object')return null;const n=shI(v.n,0,2e9);if(!n)return null;if(v.q)return{n,q:v.q===2?2:1};if(v.e!==undefined)return{n,e:v.e?1:0};if(v.a)return Array.isArray(v.a)?{n,a:[shI(v.a[0],0,60),val(v.a[1])]}:null;
+    const o={n,f:fl(v.f)};if(v.l!==undefined){if(!Array.isArray(v.l))return null;o.l=v.l.slice(0,60).map(x=>val(x));o.i=shI(v.i,0,STORY.length-1);o.k=shI(v.k,0,999);o.v=shI(v.v,0,2)}else if(v.v)return null;return o}})}
+/* ---------- free roam, Story or Creative on a private server ----------
+   On a private server everybody plays the same. Whoever opened it picks with the Mode buttons in the menu and the others change over with them; it is one of the rules
+   of the server (TMT), so whoever comes later gets it as well. Public servers stay free roam. */
+const MODEN=['free','story','creative'],MODET=['Free roam','Story','Creative'],MODG={t:0,at:-1e9,own:'',code:''};
+const modeWho=()=>{const r=NET.rp.get(NETPRE+NET.code);return r?r.n:'Whoever opened the server'},modeName=()=>MODET[MODEN.indexOf(MODE)];
+/* may I switch to m? If not: why */
+function modeNo(m){if(!NET.on&&!PUB.on)return null;if(NET.pub||PUB.on)return m==='free'?null:['Public servers are free roam','Open a private server to play Story or Creative with your friends'];return NET.host?null:[`${modeWho()} picks what you all play`,`Right now it is ${modeName()}`]}
+const modeTell=()=>{if(NET.on&&NET.host&&!NET.pub)TMT.put('mode',MODEN.indexOf(MODE))};
+/* they picked something else */
+function modeGot(v){MODG.t=0;const m=MODEN[v];if(m&&m!==MODE){if(mapName!=='city')applyMap('city');if(panelOpen)closePanel();const up=pl.p.y>groundAt(pl.p.x,pl.p.z,pl.p.y+1,1)+6&&!pl.heli;wantSwitch(()=>setMode_(m));
+    /* just come in: next to the one I came for, not to the place where everybody starts */if(performance.now()-MODG.at<15000){ARR.on=true;ARR.t=8}
+    /* nobody falls out of the sky because of it */if(up&&m==='free'&&pl.p.y>groundAt(pl.p.x,pl.p.z,pl.p.y+1,1)+6)pl.chute=true;toast(`${modeName()} for all of you`,`${modeWho()} picked it`)}srvUI()}
+/* off the server because I want to: back to what I was playing before. When it only closed, everybody goes on alone where they are */
+function modeHome(){const m=MODG.own;MODG.own=MODG.code='';if(m&&m!==MODE)wantSwitch(()=>setMode_(m))}
+const modeAlone=()=>MODE==='free'?'':` You go on alone in ${modeName()}, the Mode buttons change that.`;
+/* side by side, not all on the same spot */
+const modeSpot=()=>{if(!NET.on)return;const q=synSpot(GAR.door,1.6,8,{los:1});if(q)pl.p.copy(q)};
+/* what the menu says about it: the host has the three buttons right there */
+function modeRow(box){if(NET.pub||!NET.on)return;const d=document.createElement('div'),t=document.createElement('span');d.className='srvP srvT srvM';t.textContent=NET.host?'You all play':`You all play ${modeName()}. ${modeWho()} picks`;d.append(t);
+  if(NET.host){const g=document.createElement('div');MODEN.forEach((m,i)=>{const b=document.createElement('button');b.className='gfxb'+(m===MODE?' on':'');b.textContent=MODET[i];b.addEventListener('click',()=>document.querySelector(`.modeb[data-mode="${m}"]`).click());g.append(b)});d.append(g)}box.append(d)}
+{const s=document.createElement('style');s.textContent='.srvT .gfxb{flex:0 0 auto;width:auto}.srvM div{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.srvM .gfxb{margin:0}';document.head.append(s)}
+/* a host with an older version of the game says nothing about it: then it is free roam */
+shareAdd('mode',{start(){MODG.at=performance.now();if(NET.host||NET.pub)MODG.own='';else if(NET.code!==MODG.code){MODG.code=NET.code;MODG.own=MODE}MODG.t=NET.host?0:MODG.at+8000},stop(){MODG.t=0},tick(){if(MODG.t&&performance.now()>MODG.t){MODG.t=0;if(MODE!=='free')wantSwitch(()=>setMode_('free'));srvUI()}}});
+/* ---------- Creative together ----------
+   On a private server in Creative you all build in the same world. Every car, helicopter and tank somebody spawns goes on the list of shared vehicles (VEH), so anybody
+   can take it. The rest is a table that everybody writes, alone it works the same way:
+     'r…' a ramp [x, z, direction]      'pol' are the police on      'star' so many stars for all of you      'wx' a weather [which, seconds]
+   The host turns stars and weather into what the server does anyway. Clear takes away what you spawned yourself, the host can also clear everything.
+   When the host picks something else to play, all that was spawned here goes with it. */
+const CRDIR=['+x','-x','+z','-z'],CRR={m:new Map(),loc:[],wx:0},crOnline=()=>NET.on&&!NET.pub;
+function crRampOff(o){if(!o)return;cityG.remove(o.m);o.m.geometry.dispose();remSolid(worlds.city,o.s);o.s.y1=-1}
+const CRWT=shareTable('cr',{max:80,may:(k,v)=>CREATIVE||v==null,clean:(v,k)=>k==='pol'?shI(v,0,1):k==='star'?shI(v,0,30):k==='wx'?Array.isArray(v)?[shI(v[0],-2,WXK.length-1),shI(v[1],0,3600)]:null:k[0]==='r'&&Array.isArray(v)?[shN(v[0],-9e3,9e3),shN(v[1],-9e3,9e3),shI(v[2],0,3)]:null,
+  set(k,v,old,by){if(k[0]!=='r')crDo(k,v,by);else if(!CRR.m.has(k)){const m=forceRamp(worlds.city,v[0],v[1],CRDIR[v[2]],16,4.5,7),S=worlds.city.solids;CRR.m.set(k,{m,s:S[S.length-1]})}},
+  /* by nobody: I left the server, then what stands here stays */
+  cut(k,v,by){const o=CRR.m.get(k);if(!o)return;CRR.m.delete(k);if(by||!NET.me)crRampOff(o);else CRR.loc.push(o)}});
+function crDo(k,v,by){if(k==='pol'){const on=!!v;if(CR.police!==on){CR.police=on;if(!on){WANT.heat=0;WANT.stars=0;WANT.drugT=0;policeReset()}crSaid(by,`turned the police ${on?'on':'off'}`)}}
+  else if(NET.on&&!NET.host)return;else if(k==='star'){WANT.heat=starNeed(v);WANT.stars=v;WANT.seenT=0;WANT.calmT=0;WANT.last.copy(pl.p);if(NET.on)netSend({t:'want',h:WANT.heat})}
+  else{CRR.wx=v[0]===-2?0:1;if(crOnline())netWx(v[0],v[1]);else wxSet(...v[0]===-2?[0,0]:v)}
+  if(panelOpen==='creative'&&by&&by!==NET.me)drawCreative()}
+const crPut=(k,v)=>{if(crOnline())CRWT.put(k,v);else crDo(k,v,'')};
+const crSaid=(by,t)=>{const r=by&&by!==NET.me&&NET.rp.get(by);if(r&&CREATIVE)toast(`${r.n} ${t}`,'for all of you')};
+function crRamp(p,d){const k=rid('r',6);CRWT.put(k,[sh2(p.x),sh2(p.z),CRDIR.indexOf(d)]);if(!CRWT.get(k))toast('That is a lot of ramps','Clear some of them first')}
+const crPolice=on=>crPut('pol',on?1:0),crStars=s=>{if(s>0&&!CR.police)crPolice(true);crPut('star',s)},crWxPut=(k,s)=>crPut('wx',[k,s||1]);
+/* gone for all of you. Somebody who sits in it at the moment has taken it, then it is theirs */
+function crDrop(o){if(o.vid)vehT.cut(o.vid);if(o.type){if(pl.car===o)exitCar();o.g.visible=false;o.sleep=true;o.locked=true}else if(o.rotor){if(pl.heli===o)leaveHeli(false);if(helis.includes(o))removeHeli(o)}else if(o.tur){if(pl.tank===o)leaveTank(false);cityG.remove(o.g);const i=tanks.indexOf(o);if(i>=0)tanks.splice(i,1)}}
+function crClear(all){for(const o of CR.spawned)crDrop(o);CR.spawned.length=0;for(const o of CRR.loc.splice(0))crRampOff(o);for(const[k,e]of[...CRWT.m])if(k[0]==='r'&&(all||e.own))CRWT.cut(k);if(all)crRest(CRSNAP);toast('Cleared',all?'Everything all of you spawned is gone':'Everything you spawned is gone')}
+/* the host: what is on the list and was not there before Creative */
+function crRest(Z){for(const q of[...vehT.m.keys()]){const c=VEH.L.get(q);if(c&&Z&&Z.own.has(c))continue;vehT.cut(q);if(c)crDrop(c)}}
+/* Creative is over */
+function crOver(Z){if(crOnline()&&NET.host)crRest(Z);if(CRR.wx){CRR.wx=0;if(admHost())netWx(-2,0);else if(!NET.on)wxSet(0,0)}}
+function crButtons(){const B=$('#crClear');let b=$('#crAll');if(!b){b=document.createElement('button');b.id='crAll';b.className='crt';b.style.marginLeft='8px';b.textContent='Clear what all of you spawned';b.onclick=()=>crClear(true);B.after(b)}b.style.display=crOnline()&&NET.host?'':'none'}
+shareAdd('create',{start(){for(const o of CR.spawned)o.crs=0;CRR.t=1;if(NET.host)crPolice(CR.police)},stop(){for(const o of CR.spawned)o.crs=0},
+  tick(dt){if((CRR.t=(CRR.t||0)-dt)>0)return;CRR.t=.25;if(!CREATIVE)return;for(const o of CR.spawned)if(!o.crs){o.crs=1;/* the one I sit in goes on the list when I get out */if(!o.vid&&o!==vehMine()&&!(o.tur&&o.hostile))vehAdd(o,1)}}});
 /* ---------- gun skins ----------
    A skin swaps the whole gun for another one: its own model, sights, moving parts and grip. It shoots exactly like the gun it stands for.
    They come out of Skin Cases only. Same frame as the guns above: +x muzzle, y 0 = the bore, +z right. The sights of every skin sit at the
@@ -13329,7 +13506,7 @@ function vehClean(v){if(!v||typeof v!=='object')return null;const k=v.k,y=shS(v.
 const vehSpare=q=>!q.vid&&!q.vdrv&&q!==pl.car&&!q.pol&&!q.owned&&!q.armored&&!q.keepPark&&!(Q.act&&Q.act.car===q)&&!CR.spawned.includes(q);
 /* one of the city's own cars goes to some other kerb; anything that came by the list just goes */
 function vehAway(c){if(GH.heli===c)hookRelease(false);if(c.type){if(c.pol){c.g.visible=false;c.sleep=true}else if(c.vnew||c.owned||c.armored||CR.spawned.includes(c))dropCar(c);else{c.keepPark=false;c.g.visible=false;c.sleep=true;c.vel.set(0,0,0);c.pos.set(pl.p.x+900,0,pl.p.z+900)}}
-  else if(c.tur){cityG.remove(c.g);const i=tanks.indexOf(c);if(i>=0)tanks.splice(i,1)}else if(helis.includes(c))removeHeli(c)}
+  else if(c.tur){cityG.remove(c.g);const i=tanks.indexOf(c);if(i>=0)tanks.splice(i,1)}else if(helis.includes(c))removeHeli(c);const k=CR.spawned.indexOf(c);if(k>=0)CR.spawned.splice(k,1)}
 function vehMake(v){const[x,y,z]=v.p;let c;if(v.k==='c'){c=makeCar(v.y,v.co,x,z,v.a);c.locked=false;c.keepPark=true}else if(v.k==='t'){c=makeTank(x,z,v.a,false);c.mine=c.keep=true;c.parked=false}
   else if(v.k==='h'){c=makeHeli(v.y,x,y,z,v.a);c.pilot=null;c.landed=true;if(c.beam){cityG.remove(c.beam);c.beam=null}}else c=makePlane(v.y,x,y,z,v.a,null,{ground:true,landed:true,thr:0});c.vnew=1;return c}
 function vehPlace(c,p,a){c.pos.set(p[0],p[1],p[2]);c.yaw=a;if(c.vel)c.vel.set(0,0,0);if(c.type){c.sleep=true;c.air=false;c.pitch=0;c.roll=c.flip?PI:0}c.g.position.set(p[0],p[1]+(c.flip?c.H*.95:0),p[2]);c.g.rotation.set(c.type?c.roll:0,a,0)}
@@ -16533,7 +16710,7 @@ setInterval(()=>{if(panelOpen!=='inv'||INVT!=='weather')return;if(wxKeyD!==wxKey
 /* ---------- Creative: any weather, goods to play with, and mutations at the press of a button ---------- */
 {const d=document.createElement('div');d.id='crWx';$('#crClear').after(d)}
 function crWx(){const B=$('#crWx');B.textContent='';const head=t=>{const d=document.createElement('div');d.className='crwl';d.textContent=t;B.append(d);const r=document.createElement('div');r.className='crrow';B.append(r);return r},btn=(r,t,f,on,c)=>{const b=document.createElement('button');b.className='crt'+(on?' on':'')+(c?' m':'');b.innerHTML=t;if(c)b.style.setProperty('--c',c);b.addEventListener('click',f);r.append(b)},go=f=>()=>{closePanel();setTimeout(f,60)},o=WX.ov?WX.ov.k:-2;
-  let r=head('Weather');btn(r,'As it comes',()=>{wxSet(0,0);drawCreative()},o===-2);btn(r,`${wxIc(-1)}Clear sky`,()=>{wxSet(-1,3600);drawCreative()},o===-1);WXK.forEach((W,i)=>btn(r,wxIc(i)+W.n,go(()=>wxSet(i,900)),o===i));
+  let r=head('Weather');btn(r,'As it comes',()=>{crWxPut(-2);drawCreative()},o===-2);btn(r,`${wxIc(-1)}Clear sky`,()=>{crWxPut(-1,3600);drawCreative()},o===-1);WXK.forEach((W,i)=>btn(r,wxIc(i)+W.n,go(()=>crWxPut(i,900)),o===i));
   /* on your own you can turn the clock, on a server it is the same for everybody */
   if(NET.on)head('Time of day: on a server the clock is the same for everybody');else{r=head('Time of day');const T=(t,h)=>btn(r,t,()=>{DAY.add=0;DAY.at=h==null?'':t;if(h!=null)DAY.add=h-dayNow();updDay(0);drawCreative()},(DAY.at||'')===(h==null?'':t));T('As it comes');T('Sunrise',6.4);T('Noon',13);T('Evening',18);T('Sunset',19.4);T('Night',23)}
   r=head('Goods, put down where you are looking');for(const[t,L]of[['Crystal Math',['meth']],['Cocaina-Cola brick',['bricks']],['Baggies',['bags']],['Truffrooms',['tbars']],['One of each',GBK]])btn(r,t,go(()=>crGoods(L)));
@@ -16923,6 +17100,7 @@ tutAdd({id:'net',n:'Playing with friends',d:'Your account, friends, servers, cha
   {t:'Together',read:1,p:'You see the names of the others from anywhere. Walk up to the car, helicopter, tank or plane of a friend and press <kbd>E</kbd> to ride along: you can shoot from it too. What you leave standing, your friends can take.',m:'You see the names of the others from anywhere. Walk up to the car, helicopter, tank or plane of a friend and tap the button to ride along: you can shoot from it too. What you leave standing, your friends can take.'},
   {t:'Fight together',read:1,p:'Close to each other you have the same police and the same gang fights, and all of you can shoot them. What you take side by side belongs to everybody. Friends cannot hurt each other, unless the host changes that in the menu.'},
   {t:'Quests, strongholds, dogfights',read:1,p:'Start a quest and the friends near you are in it too. A house or stronghold that one of you opens is open for all of you. Start a dogfight and your friends get a card to fly with you. Everybody gets the full reward.'},
+  {t:'Story and Creative together',read:1,p:'Whoever opened a private server picks in the menu what all of you play: free roam, story or Creative. In the story you do the chapters side by side, and everybody gets the full reward. <kbd>J</kbd> is the journal: join a friend\'s chapter there, or leave it.',m:'Whoever opened a private server picks in the menu what all of you play: free roam, story or Creative. In the story you do the chapters side by side, and everybody gets the full reward. ☰, Journal: join a friend\'s chapter there, or leave it.'},
   {t:'Help each other up',read:1,p:'With a friend within 170 m you go down instead of dying. Walk up to a friend who is down, press <kbd>E</kbd> and stay close for three seconds. If nobody comes within half a minute, you are dead after all.',m:'With a friend within 170 m you go down instead of dying. Walk up to a friend who is down, tap the button and stay close for three seconds. If nobody comes within half a minute, you are dead after all.'},
   {t:'Meet and share',read:1,p:'<kbd>M</kbd> opens the map: there you set a meeting point your friends see. The middle mouse button shows them where you look. Stand in front of a friend and press <kbd>E</kbd> to give money.',m:'☰ has Look here, Meet me here and Give money. Your friends see a yellow sign with your name and how far away it is.'},
   {t:'Cook together',read:1,p:'Stand next to a friend who cooks and press <kbd>E</kbd>: you take turns, and everybody gets the whole product. You can also walk into a friend\'s lab and help: <kbd>N</kbd> builds, <kbd>E</kbd> works at the machines.',m:'Stand next to a friend who cooks and tap the button: you take turns, and everybody gets the whole product. You can also walk into a friend\'s lab and help: {build} builds, the orange button works at the machines.'},
@@ -16933,7 +17111,7 @@ tutAdd({id:'rest',n:'Everything else',d:'Hotels, looks, strongholds, story, crea
   {t:'Hotels and lounges',read:1,p:'Three towers are hotels, from $250 a day. With a room you wake up there, and dying or an arrest costs 2% and not 5%. On some roofs there is a VIP lounge with a pool, from $40,000.'},
   {t:'How you look',read:1,p:'Clothes at Dapper & Co, wraps at Chrome Kings and in the battle pass, gun skins in the Skin Cases at the gun shop. Other players see all of it.'},
   {t:'Houses break',read:1,p:'A rocket tears rooms out of a building, and enough of them bring it down. It stands again two minutes after the last hit.'},
-  {t:'Story and Creative',read:1,p:'In the menu you can play the story Downtown Heat: Vee, her garage, and the man who owns the city. Creative gives you every car, gun and wrap for free, and you can fly.'},
+  {t:'Story and Creative',read:1,p:'In the menu you can play the story Downtown Heat: Vee, her garage, and the man who owns the city. Creative gives you every car, gun and wrap for free, and you can fly. Both also work with friends on a private server.'},
   {t:'If it is too hard',read:1,p:'Tap <kbd>I</kbd> three times: nothing can hurt or arrest you any more. Three times again, and it is off.',m:'☰, then Invincible: nothing can hurt or arrest you any more. Tap it again, and it is off.'},
   {t:'If it runs slowly',read:1,p:'The menu has the graphics, trees, a light version for phones and weak computers, help with aiming, and how fast the mouse is.',m:'The menu has the graphics, trees, a light version for phones, and help with aiming.'}]});
 /* ---------- start ---------- */
