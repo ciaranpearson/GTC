@@ -292,6 +292,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #frB h3{font-size:14px;margin:16px 0 2px;color:#cfd6dc}.frR{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.09)}.frR>i{flex:none;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}.frR>i.on{background:#7dff8f;box-shadow:0 0 7px #7dff8f}.frS{flex:1;min-width:0}.frS b{display:block;font-size:16px;overflow-wrap:anywhere;line-height:1.2}.frS em{font-style:normal;font-weight:500;font-size:12.5px;opacity:.65;margin-left:8px}.frS span{font-size:13px;opacity:.78}#frp .frR button{min-width:78px;background:#7dff8f;color:#0e2415;border-color:#7dff8f}#frp .frR button.dim{background:rgba(255,255,255,.08);color:var(--ink);border-color:rgba(255,255,255,.25)}.frOp{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:16px}.frOp input{width:20px;height:20px;flex:none;accent-color:#7dff8f}#frp .close{display:block}.srvP .mate{color:#7dff8f}
 #frC{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:46;transform:translate(-50%,-160%);transition:transform .22s;display:grid;gap:2px;box-sizing:border-box;max-width:min(400px,62vw);background:rgba(13,20,17,.95);border:1px solid rgba(125,255,143,.75);border-radius:10px;padding:9px 14px;font-size:13px;line-height:1.3;pointer-events:none;visibility:hidden}#frC.on{transform:translate(-50%,0);pointer-events:auto!important;visibility:visible}#frC b{font-size:16px}#frC span{opacity:.8}#frC div{display:flex;gap:8px;margin-top:7px}#frC button{font:600 14px "Chakra Petch",sans-serif;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:8px 14px;min-height:38px;cursor:pointer}#frC button.y{background:#7dff8f;border-color:#7dff8f;color:#0e2415}#frC kbd{font:600 12px "Chakra Petch",sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-right:7px;opacity:.75}
 @media (max-height:560px){body.tch #accp .pc,body.tch #frp .pc{max-width:720px}body.tch .acF{gap:8px;margin:7px 0}body.tch .acF small{font-size:11.5px}body.tch .acF label{font-size:13.5px}body.tch #accp p{font-size:13px;margin:5px 0}body.tch #frB h3{margin:9px 0 0;font-size:12.5px}body.tch .frR{padding:4px 0}body.tch .frS b{font-size:14.5px}body.tch .frS span,body.tch .frS em{font-size:11.5px}body.tch .acC{font-size:21px;padding:9px}body.tch .frOp{margin-top:9px;font-size:12.5px}body.tch #accRow{margin-bottom:9px}body.tch .accB{font-size:11.5px;padding:6px 12px;min-height:44px}body.tch .accB b{font-size:14.5px}}
+/* progress in the account */
+.svG{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0}.svC{display:flex;flex-direction:column;min-width:0;border:1px solid rgba(255,255,255,.26);border-radius:10px;padding:12px 14px;background:rgba(255,255,255,.05)}.svC b{font-size:17px}.svC>span{font-size:13px;line-height:1.35;opacity:.8}.svC dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:9px 0 12px;font-size:14.5px}.svC dt{opacity:.75}.svC dd{margin:0;font-weight:700;text-align:right;white-space:nowrap}.svC .go{margin-top:auto}#accp .bad,#svOff .bad{color:#ffa294}#accp .svS:empty,#svOff .svS:empty{display:none}#accp #svP button{min-height:0;padding:3px 10px;margin-left:4px}
+#svOff{position:fixed;inset:0;z-index:95;display:none;place-items:center;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto;background:rgba(8,12,16,.95);color:var(--ink);font-family:"Chakra Petch",sans-serif;text-align:center}#svOff.on{display:grid}#svOff div{max-width:480px}#svOff h2{font-size:26px;line-height:1.2;margin:0 0 10px;color:#7dff8f}#svOff p{font-size:16px;line-height:1.45;margin:0 0 16px}#svOff button{font:700 17px "Chakra Petch",sans-serif;color:#0e2415;background:#7dff8f;border:0;border-radius:8px;padding:12px 26px;min-height:48px;cursor:pointer}#svOff button:disabled{opacity:.6;cursor:default}
+@media (max-height:560px){body.tch .svG{gap:9px;margin:7px 0}body.tch .svC{padding:8px 11px}body.tch .svC b{font-size:14.5px}body.tch .svC>span{font-size:11.5px}body.tch .svC dl{font-size:12.5px;gap:0 10px;margin:5px 0 7px}#svOff h2{font-size:21px}#svOff p{font-size:14px;margin-bottom:12px}}
 @media (max-width:420px){#srvPick{grid-template-columns:1fr}}
 @media (max-width:640px){#menu{background:rgba(14,10,22,.86)}.keys{font-size:13px}}
 
@@ -4410,12 +4414,18 @@ function updWantedHUD(dt){const s=mapName==='city'?WANT.stars:0,bl=s>0&&WANT.see
 function starSound(){if(!AC)return;const t=AC.currentTime;tone(t,{f:660,f2:670,d:.12,type:'triangle',v:.12});tone(t+.1,{f:990,f2:1000,d:.18,type:'triangle',v:.12})}
 
 /* ---------- progress that is kept between visits: cash, guns, Battle-Tokens, wrap ---------- */
-const SAVE_KEY='bp-save-v1',SV={cash:0,owned:['pistol'],tokens:0,claimed:[],wrap:''};
-try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s)Object.assign(SV,s)}catch(_){}
+/* where it lies on this device: one place for whoever plays without an account, and one for each account that is logged in here (see "progress in the account").
+   SV0 is what was stored when the page loaded, SVT what this page has read or written there last, SVN how it is now, SVRAN whether somebody has played on this page */
+const SAVE0='bp-save-v1',svSlot=i=>SAVE0+'@'+i,SV={cash:0,owned:['pistol'],tokens:0,claimed:[],wrap:''};
+let SAVE_KEY=SAVE0,SV0=null,SVT=null,SVN=null,SVRAN=false;
+try{const a=JSON.parse(localStorage.getItem('gtc-acc')||'null');if(a&&/^I[A-Za-z0-9]{19}$/.test(a.i)&&localStorage.getItem(svSlot(a.i))!==null)SAVE_KEY=svSlot(a.i)}catch(_){}
+try{SV0=SVT=localStorage.getItem(SAVE_KEY);const s=JSON.parse(SV0||'null');if(s)Object.assign(SV,s)}catch(_){}
 /* Creative has endless money. What you own outside it is put away when you go in and comes back when you leave, and that is also what
    gets saved meanwhile, so closing the page in Creative loses nothing. Only Creative's own things (its warehouses, its wraps) stay. */
-let CRSNAP=null;const CRKEEP=['whc','crw'],crReal=()=>{const s=JSON.parse(CRSNAP.sv);for(const k of CRKEEP)if(SV[k]!==undefined)s[k]=SV[k];return s};
-function save(){if(window.__admLock)return;try{CLAB.ed=true;CLAB.ch++}catch(_){}try{fKeep()}catch(_){}try{gbKeep()}catch(_){}try{localStorage.setItem(SAVE_KEY,JSON.stringify(CRSNAP?crReal():SV))}catch(_){}}
+let CRSNAP=null;const CRKEEP=['whc','crw','pt'],crReal=()=>{const s=JSON.parse(CRSNAP.sv);for(const k of CRKEEP)if(SV[k]!==undefined)s[k]=SV[k];return s};
+const svText=()=>JSON.stringify(CRSNAP?crReal():SV);
+function save(){if(window.__admLock)return;try{CLAB.ed=true;CLAB.ch++}catch(_){}try{fKeep()}catch(_){}try{gbKeep()}catch(_){}
+  try{SVN=svText();/* another window has saved since: that one counts, and this page must not write over it */if(localStorage.getItem(SAVE_KEY)!==SVT){if(SVRAN)svClash();return}localStorage.setItem(SAVE_KEY,SVN);SVT=SVN}catch(_){}}
 const has=w=>w.owned||mapName==='plate'||CREATIVE;           /* the empty baseplate is a practice range: every gun */
 const PRICES={smg:400,shotgun:900,rifle:1600,sniper:2800,rpg:4500};
 for(const w of W){w.price=PRICES[w.id]||0;w.owned=SV.owned.includes(w.id)}
@@ -5107,7 +5117,7 @@ function swatRocket(n,me,d){const co=Math.cos(n.yaw),si=Math.sin(n.yaw),lx=-.22*
 function shieldSpark(p,d){for(let i=0;i<6;i++)emit({p:p.clone(),v:d.clone().multiplyScalar(-rand(1,3)).add(rv(2.5)),life:rand(.15,.35),s0:.06,s1:.02,c0:0xfff2c0,c1:0xff9a40,add:1,g:12,bounce:1});
   if(AC){const t=AC.currentTime;tone(t,{f:rand(1900,2500),f2:rand(1300,1700),d:.14,type:'square',v:.04/(1+p.distanceTo(cam.position)*.04)})}}
 
-$('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.arm){try{localStorage.removeItem(SAVE_KEY)}catch(_){}location.reload()}else{b.dataset.arm=1;b.textContent='Click again: wipe cash, guns, tokens and wraps'}});
+$('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.arm){if(b.dataset.arm==='2')return;b.dataset.arm=2;b.textContent='One moment…';svWipe()}else{b.dataset.arm=1;b.textContent=ACC.me?'Click again: wipe everything, also in your account':'Click again: wipe cash, guns, tokens and wraps'}});
 
 /* ---------- helicopters: fly one (W/S forward and back, A/D turn, Space up, Shift down), police ones hunt you ---------- */
 const helis=[],tanks=[];
@@ -6375,7 +6385,7 @@ function joinTry(code,n,back){netClear();const tok=++NJ.tok,live=()=>tok===NJ.to
     conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t+modeAlone())}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
   peer.on('error',fail)}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='75';
+const BUILD='76';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -9169,11 +9179,11 @@ async function acNick(v){const m=ACC.me,s=safeName(v);if(!m||s===m.nick||!s||s==
 /* are accounts switched on in the database, and is somebody logged in on this device? */
 async function acBoot(){let m=null;try{m=JSON.parse(localStorage.getItem('gtc-acc')||'null')}catch(e){}if(m&&ACN.test(m.n)&&m.K&&m.S&&m.sk)ACC.me=m;if(!(window.crypto&&crypto.subtle)||typeof EventSource==='undefined'){ACC.ok=false;accUI();return}
   if(ACC.me)acOn();accUI();for(let i=0;i<4;i++){try{ACC.ok=await acGet('a/ping')!==undefined;break}catch(e){ACC.ok=false;await new Promise(r=>setTimeout(r,4000*(i+1)))}}accUI();
-  /* the nickname may have changed on another device */if(ACC.ok&&ACC.me)try{const m=ACC.me,c=await acCard(m.n,true);if(ACC.me!==m)return;if(!c||c.i!==m.i){acOut();ACC.say=`The account ${m.d} is gone.`;accUI()}else if(c.nick!==m.nick){m.nick=c.nick;acSave();acName();accUI()}}catch(e){}}
+  /* the nickname may have changed on another device */if(ACC.ok&&ACC.me)try{const m=ACC.me,c=await acCard(m.n,true);if(ACC.me!==m)return;if(!c||c.i!==m.i){svGone(m);acOut();ACC.say=`The account ${m.d} is gone.`;accUI()}else if(c.nick!==m.nick){m.nick=c.nick;acSave();acName();accUI()}}catch(e){}}
 /* logged in: the name field shows the account's nickname, friends are called up, everybody on the server hears who you are */
 function acName(){const m=ACC.me,e=$('#netName');if(m&&e){e.value=m.nick;saveName()}if(NET.on&&m)NET.name=m.nick;if(typeof netHud==='function'&&NET.on)netHud()}
-function acOn(){acName();frStart();acHere();accUI()}
-function acOut(){frStop();ACC.me=null;ACC.cards.clear();acSave();for(const r of NET.rp.values()){r.acc=null;r.mate=false;tagDraw(r)}accUI()}
+function acOn(){acName();frStart();acHere();svGo();accUI()}
+function acOut(){frStop();svOff();ACC.me=null;ACC.cards.clear();acSave();for(const r of NET.rp.values()){r.acc=null;r.mate=false;tagDraw(r)}accUI()}
 /* on a server: who is who? Everybody asks everybody with a random word, and the answer is that word, signed by the account */
 function acWho(r){if(!ACC.me||!shareOn(SHARE.acc))return;r.acq=rid('',15);shareTell('acc',{q:r.acq},r)}
 function acHere(){if(!ACC.me||!shareOn(SHARE.acc))return;shareTell('acc',{w:1});for(const r of NET.rp.values())acWho(r)}
@@ -9203,7 +9213,7 @@ const frEntry=(c,s)=>({s,d:c.d,nick:c.nick,i:c.i,b:c.b,k:c.k,t:Date.now()});
 class FBox{constructor(m){this.url=`${RDB}/m/${m.Q}.json?orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent('"'+m.A+'"')}`;this.first=true;this.no=0;this.go()}
   go(){clearTimeout(this.tm);if(this.dead)return;if(frAll('ok').length+frAll('out').length&&performance.now()>=this.no)this.line();else this.look()}
   line(){let open=false;const es=this.es=new EventSource(this.url),take=e=>{open=true;let v;try{v=JSON.parse(e.data)}catch(x){return}if(!v||this.es!==es)return;const k=String(v.path||'/').slice(1);this.take(k?{[k]:v.data}:v.data)},off=()=>{if(this.es!==es)return;es.close();this.es=null;this.no=performance.now()+24e4;this.look()};es.addEventListener('put',take);es.addEventListener('patch',take);es.addEventListener('cancel',off);es.onerror=()=>{if(es.readyState===2)off()};this.tm=setTimeout(()=>{if(!open)off()},7000)}
-  look(){if(this.dead)return;fetch(this.url,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(o=>this.take(o),()=>{}).finally(()=>{if(!this.dead)this.tm=setTimeout(()=>this.go(),frAll('ok').length?8000:panelOpen==='frp'||frAll('out').length?4000:12000)})}
+  look(){if(this.dead)return;fetch(this.url,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(o=>this.take(o),()=>{}).finally(()=>{if(!this.dead)this.tm=setTimeout(()=>this.go(),frAll('ok').length?8000:panelOpen==='frp'||frAll('out').length?4000:SVC.on&&SVRAN?7000:12000)})}
   /* somebody is looking at the list: look into the box now */now(){if(!this.es&&!this.dead){clearTimeout(this.tm);this.look()}}
   /* somebody said yes just now: open the line */up(){if(!this.es&&!this.dead){clearTimeout(this.tm);this.no=0;this.tm=setTimeout(()=>this.go(),50)}}
   take(o){const first=this.first;this.first=false;if(this.dead)return;if(o&&typeof o==='object')for(const k of Object.keys(o).sort()){const v=o[k];if(typeof v==='string')FRD.work=FRD.work.then(()=>this.dead?0:frGot(k,v,first)).catch(e=>console.warn('letter',e))}if(first)FRD.work=FRD.work.then(()=>frUI())}
@@ -9220,6 +9230,7 @@ function frGone(){const o=FRD.bye;FRD.bye=null;if(o&&Object.keys(o).length)rsend
 /* ---------- reading ---------- */
 const frAway=k=>{const m=ACC.me;if(m)rsend(`m/${m.Q}/${k}`,'DELETE').catch(()=>{})};
 async function frGot(key,raw,first){const m=ACC.me,slot=key[0]==='s',now=Date.now();let x=null;try{x=JSON.parse(raw)}catch(e){}if(!m)return;
+  /* from myself: another device wants to go on (see "progress in the account") */if(!slot&&x&&x.f===m.n&&x.k==='dev')return svMail(key,x,first);
   const ok=x&&typeof x==='object'&&typeof x.f==='string'&&ACN.test(x.f)&&x.f!==m.n&&typeof x.k==='string'&&x.t>0&&typeof x.s==='string'&&x.s.length<120;
   if(slot){const e=ok&&FRD.L[x.f];if(!e||e.s!=='ok'||x.k!=='on'||key!=='s'+e.i)return;const o=FRD.on.get(x.f);if(o&&o.t>=x.t)return;if(!await acTrue(frCard(e),frText('*',x.f,x.t,'on',x.d),x.s))return;
     const d=x.d&&typeof x.d==='object'?x.d:{},was=frOn(x.f),w=typeof d.w==='string'&&/^(p[A-Z]{5}|u[1-9])$/.test(d.w)?d.w:'',n={t:x.t,o:d.o?1:0,v:String(d.v||'').slice(0,6),w,at:performance.now()-(first?6e4:0)};
@@ -9242,7 +9253,7 @@ async function frYes(n){const e=FRD.L[n];if(!e||e.s!=='in')return;await frPost(e
 async function frNo(n,never){const e=FRD.L[n];if(e)await frPut(n,never?{...e,s:'no'}:null)}
 async function frEnd(n){const e=FRD.L[n];if(!e)return;const was=e.s;await frPut(n,null);if(was==='ok'||was==='out')await frPost(e,n,'bye').catch(()=>{})}
 /* brings a friend to me. Without a server of my own there is one first */
-const frWaitGame=()=>play.disabled&&(frSay('One moment, the game is still loading.'),true);
+const frWaitGame=()=>play.disabled&&(frSay('One moment, the game is still loading.'),true)||!SVRAN&&SVC.at<0&&!!SVC.chk&&(frSay('One moment, your progress is still on its way.'),true);
 async function frInvite(n){const e=FRD.L[n];if(!e||!ACC.me||frWaitGame())return;if(!NET.on){if(!netReady()){frSay(netWhy());return}frSay('Opening a private server for the two of you…');saveName();netHost();for(let i=0;i<80&&!NET.on;i++)await new Promise(r=>setTimeout(r,250));if(!NET.on){frSay($('#netStatus').textContent||'That did not work. Try again in a moment.');return}}
   try{await frPost(e,n,'inv',{w:NET.pub?'u'+PUB.slot:'p'+NET.code,v:BUILD});frSay(`${frNick(n)} has your invitation.`)}catch(x){frSay(acWhy(x))}}
 /* to the server a friend is on, and there next to them */
@@ -9271,17 +9282,17 @@ addEventListener('pagehide',frGone);addEventListener('pageshow',e=>{if(e.persist
 /* ---------- the account line in the start menu, and two windows: account and friends ----------
    Both windows also open from the start menu, without starting the game. Nothing here ever stands in the way of playing without an account. */
 const ACU={v:'in',msg:'',bad:false,busy:false,menu:false,code:'',sure:'',st:0},acE=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},acBtn=(t,f,c)=>{const b=acE('button',t,c);b.type='button';b.addEventListener('click',f);return b};
-function accOpen(id,v){if(id==='accp'){ACU.v=v||(ACC.me?'me':'in');ACU.msg='';ACU.bad=false}else{frSay('');if(FRD.box)FRD.box.now()}if(running||panelOpen&&!ACU.menu){if(panelOpen){$('#'+panelOpen).classList.remove('on');panelOpen=''}openPanel(id);return}
+function accOpen(id,v){if(id==='accp'){ACU.v=v||(ACC.me?SVC.ask?'pick':'me':'in');ACU.msg='';ACU.bad=false}else{frSay('');if(FRD.box)FRD.box.now()}if(running||panelOpen&&!ACU.menu){if(panelOpen){$('#'+panelOpen).classList.remove('on');panelOpen=''}openPanel(id);return}
   if(panelOpen)$('#'+panelOpen).classList.remove('on');ACU.menu=true;panelOpen=id;document.body.classList.add('pan');$('#'+id).classList.add('on');id==='frp'?drawFr():drawAcc()}
 function accShut(){if(!ACU.menu)return false;ACU.menu=false;$('#'+panelOpen).classList.remove('on');panelOpen='';document.body.classList.remove('pan');accUI();return true}
 /* into the game, wherever these windows were opened */
 function frClose(){if(!accShut())closePanel();if(!running){GAMEON=true;start();srvUI()}}
 /* the line in the start menu */
-function accUI(){const e=$('#accRow'),m=ACC.me,on=m?frAll('ok').filter(frOn).length:0,ask=m?frNew().length:0,k=[ACC.ok,m&&m.n,m&&m.nick,on,ask,ACC.say,m&&frAll('ok').length].join('|');if(e._k===k)return;e._k=k;e.textContent='';e.style.display=m||ACC.ok?'':'none';
+function accUI(){const e=$('#accRow'),m=ACC.me,on=m?frAll('ok').filter(frOn).length:0,ask=m?frNew().length:0,k=[ACC.ok,m&&m.n,m&&m.nick,on,ask,ACC.say,m&&frAll('ok').length,m&&svRow()].join('|');if(e._k===k)return;e._k=k;e.textContent='';e.style.display=m||ACC.ok?'':'none';
   const two=(h,t,f,c)=>{const b=acBtn('',f,'accB'+(c?' '+c:''));b.append(acE('b',h),acE('span',t));e.append(b)};
-  if(m){two(m.d,ACC.ok===false?'out of reach right now':'your account',()=>accOpen('accp'));two('Friends',ask?plu(ask,'request'):on?`${on} online`:frAll('ok').length?'nobody online':'add your friends',()=>accOpen('frp'),ask||on?'new':'')}
-  else{two('Log in',ACC.say||'you have an account',()=>accOpen('accp','in'));two('Create an account','keeps your name and your friends',()=>accOpen('accp','new'))}
-  if(panelOpen==='accp'&&!ACU.busy&&(ACU.v==='me')!==!!m&&ACU.v!=='code')accOpen('accp')}
+  if(m){two(m.d,svRow(),()=>accOpen('accp',!SVRAN&&SVC.live&&!SVC.ask?'live':''),SVC.ask||SVC.live&&!SVRAN?'new':'');two('Friends',ask?plu(ask,'request'):on?`${on} online`:frAll('ok').length?'nobody online':'add your friends',()=>accOpen('frp'),ask||on?'new':'')}
+  else{two('Log in',ACC.say||'you have an account',()=>accOpen('accp','in'));two('Create an account','keeps your progress, your name and your friends',()=>accOpen('accp','new'))}
+  if(panelOpen==='accp'&&!ACU.busy&&['in','new','lost'].includes(ACU.v)===!!m&&ACU.v!=='code')accOpen('accp');svMeNow()}
 /* ---------- the account window ---------- */
 const ACV={
   in:{h:'Log in',go:'Log in',wait:'Logging in…',f:[['name','Account name','text','username','The name that never changes, not the nickname.'],['pw','Password','password','current-password','']],async do(v){acHello(await acIn(v.name,v.pw))}},
@@ -9300,9 +9311,10 @@ function drawAcc(){const B=$('#acB'),V=ACV[ACU.v],m=ACC.me,H=$('#acH');B.textCon
     const L=acE('div',null,'acK');if(ACU.v==='in')L.append(acBtn('Create an account',()=>accOpen('accp','new')),acBtn('I forgot my password',()=>accOpen('accp','lost')));else if(ACU.v==='new')L.append(acBtn('I already have an account',()=>accOpen('accp','in')));else L.append(acBtn('Back',()=>accOpen('accp')));B.append(L);
     if(!TC.on){const f=F.querySelector('input:not([readonly])');if(f)setTimeout(()=>f.focus(),30)}return}
   if(ACU.v==='code'){H.textContent='Your recovery code';B.append(acE('p','If you ever forget your password, this code is the only way back into your account. Nobody can look it up for you, and it is shown only now. Write it down or take a picture of it.'));const c=acE('div',ACU.code,'acC');B.append(c);const w=acE('div',null,'acK2'),cp=acBtn('Copy',async()=>{try{await navigator.clipboard.writeText(ACU.code);cp.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='Marked, copy it now'}});w.append(cp,acBtn('I have written it down',()=>{ACU.code='';if(ACU.menu)accShut();else accOpen('accp');toast(`Hello, ${m?m.nick:''}`,'Your account is ready')},'go'));B.append(w);return}
+  if(SVV[ACU.v]){if(m)SVV[ACU.v](B,H,m);else accOpen('accp','in');return}
   H.textContent='Your account';if(!m){accOpen('accp','in');return}const p=acE('p','Account name ');p.append(acE('b',m.d),' · it never changes, and friends add you with it');B.append(p);
-  const F=document.createElement('form');F.className='acF';const L=acE('label','Nickname'),w=acE('span',null,'acI'),i=document.createElement('input');i.value=m.nick;i.maxLength=16;i.autocomplete='off';i.id='ac-nick';i.addEventListener('keydown',e=>{if(e.code==='Escape')closePanel()});const go=acE('button','Save','go');go.type='submit';w.append(i,go);L.append(w,acE('small','What others see over your head. Change it whenever you like.'));F.append(L,say);F.addEventListener('submit',e=>{e.preventDefault();const v=i.value.trim();if(TC.on)i.blur();acRun(go,'Saving…',async()=>{await acNickTo(v)})});B.append(F);
-  const K=acE('div',null,'acK2');K.append(acBtn('Friends',()=>accOpen('frp')),acBtn('Change the password',()=>accOpen('accp','pw')),acBtn(ACU.sure==='code'?'Really? The old code stops working':'New recovery code',e=>{if(!acSure('code'))return;acRun(e.currentTarget,'One moment…',async()=>{const c=acCode();await acPass(ACC.me,acCodeN(c),true);ACU.code=c;ACU.v='code'})}),acBtn(ACU.sure==='out'?'Really log out?':'Log out',()=>{if(!acSure('out'))return;acOut();if(ACU.menu)accShut();else accOpen('accp','in')}));B.append(K,acE('p','Playing on somebody else\'s computer? Log out when you are done.','dim'))}
+  const F=document.createElement('form');F.className='acF';const L=acE('label','Nickname'),w=acE('span',null,'acI'),i=document.createElement('input');i.value=m.nick;i.maxLength=16;i.autocomplete='off';i.id='ac-nick';i.addEventListener('keydown',e=>{if(e.code==='Escape')closePanel()});const go=acE('button','Save','go');go.type='submit';w.append(i,go);L.append(w,acE('small','What others see over your head. Change it whenever you like.'));F.append(L,say);F.addEventListener('submit',e=>{e.preventDefault();const v=i.value.trim();if(TC.on)i.blur();acRun(go,'Saving…',async()=>{await acNickTo(v)})});B.append(F);svMe(B);
+  const K=acE('div',null,'acK2');K.append(acBtn('Friends',()=>accOpen('frp')),acBtn('Older saves',()=>accOpen('accp','old')),acBtn('Change the password',()=>accOpen('accp','pw')),acBtn(ACU.sure==='code'?'Really? The old code stops working':'New recovery code',e=>{if(!acSure('code'))return;acRun(e.currentTarget,'One moment…',async()=>{const c=acCode();await acPass(ACC.me,acCodeN(c),true);ACU.code=c;ACU.v='code'})}),acBtn(ACU.sure==='out'?'Really log out?':'Log out',e=>{if(!acSure('out'))return;const b=e.currentTarget;b.disabled=true;b.textContent='Saving…';svOut().then(()=>{if(SVC.re)return;if(ACU.menu)accShut();else accOpen('accp','in')},x=>{accOpen('accp','me');ACU.msg=acWhy(x);ACU.bad=true;drawAcc()})}));B.append(K,acE('p','Playing on somebody else\'s computer? Log out when you are done. Your progress stays in your account, and that computer gets back what it had before.','dim'))}
 /* the second press counts */
 function acSure(k){if(ACU.sure===k&&performance.now()-ACU.st<6000){ACU.sure='';return true}ACU.sure=k;ACU.st=performance.now();const again=()=>{if(panelOpen==='accp')drawAcc();else frUI()};again();setTimeout(()=>{if(ACU.sure===k&&performance.now()-ACU.st>=5900){ACU.sure='';again()}},6000);return false}
 async function acNickTo(v){const m=ACC.me,n=v.trim();if(!n)throw acErr('in','Type a nickname.');if(safeName(n)==='Player'&&n!=='Player')throw acErr('in','Please pick another nickname.');await acNick(n);acName();frHere(true);ACU.msg=`Others now see you as ${m.nick}.`;accUI()}
@@ -9325,6 +9337,255 @@ function drawFr(){const B=$('#frB'),m=ACC.me;if(!m){accOpen('accp','in');return}
 $('#frAdd').addEventListener('submit',async e=>{e.preventDefault();const i=$('#frIn'),b=$('#frAdd button'),v=i.value;if(b.disabled)return;if(TC.on)i.blur();b.disabled=true;frSay('One moment…');try{frSay(await frAsk(v));i.value=''}catch(x){frSay(acWhy(x))}b.disabled=false});
 $('#frIn').addEventListener('keydown',e=>{if(e.code==='Escape')closePanel()});
 $('#frOpen').addEventListener('change',e=>{FRD.open=e.target.checked;try{localStorage.setItem('gtc-frj',FRD.open?'1':'0')}catch(_){}frHere()});
+/* ---------- progress in the account ----------
+   A save lies on the device first, as always: SAVE_KEY says where. There is one place for whoever plays without an account (SAVE0) and one for every
+   account that is logged in here (svSlot), so they never get in each other's way, and after a log out the device has what it had before.
+   While somebody with an account plays, the save also goes to the account's own place in the database, u/<secret>/v:
+   c    the save. One text: a line about it (r its number, s the page and d the device that wrote it, u how many texts that page has written, n what kind of device, t when, b the version of the
+        game, q what is in it, e that page has stopped,
+        a which last words are in it, o the pages that wrote before, each with the last number that was seen of it) and after that the save itself. The database only takes a new one from somebody who knows the
+        old one (If-Match), so two devices can never write over each other
+   l    last words: how the save was when the page closed. They count when the same page wrote c before them (u). x: nothing new, just closed.
+        z: only what is different from c, because the whole save is too long for a page that closes (a big lab), and the checksum of the whole
+   b…   older saves: d one for every day, x whenever something very different takes the place of a save, s a few minutes that came too late
+   gtc-sv@… on the device says which save of the account the one here is based on (its r and s), and its checksum (h) and the time played (p) at that
+   point, a which last words are in it, y the last words this device has sent itself,
+   g the page that was asked to stop, b: the account's one goes to the older saves before it is replaced, n: the player has picked the one here, and it has not gone up yet,
+   o: more has gone up from here than what lies here, because the device had no room for it. Then the account has the newest, and what lies here is from before,
+   q: the time played when somebody started to play on top of that one: last words of this device from after that are not in here.
+   Still that one in the account: what is new here goes up. Another one and nothing new here: it comes down. New things on
+   both sides: less than SVGAP seconds of play go to the older saves without a word, for more there is a question.
+   Everything in the game reads the save while the page loads, so a save that comes down goes to its place and the page starts again.
+   Whoever wrote c last is the one who plays. Another device that wants to go on asks that one to save and stop (a letter to yourself).
+   For code outside: everything in SV travels with the account. So what belongs to the player goes in there, and what belongs to the device does not. */
+const SVGAP=180,SVBIG=95e4,SVC={on:false/* what happens here goes into the account */,dead:false/* somebody else goes on, nothing on this page counts any more */,me:rid('',10),dev:'',st:null,K:{},live:false,win:'',gone:'',ask:null,say:'',bad:'',note:'',at:-1e9,no:-1e9,ok:-1e9,next:0,fail:0,up:null,chk:null,look:null,m:null,sn:0,hold:false,now:false,go:false,soft:false,re:false,take:false,if:0,saw:null,kept:new Map(),bye:'',who:null,done:false};
+const svRead=k=>{try{return localStorage.getItem(k)}catch(e){return null}},svWrite=(k,v)=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return false}},svJ=s=>{try{return JSON.parse(s)}catch(e){return null}},svObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),svRest=s=>new Promise(r=>setTimeout(r,s*1000)),svT=()=>performance.now();
+/* which device is this? The name is only for the texts */
+const SVDEVS=['iPhone','iPad','Android phone','Android tablet','Chromebook','Windows PC','Mac','Linux PC'],SVDEV=(()=>{const u=navigator.userAgent,t=navigator.maxTouchPoints>1;return/iPhone|iPod/.test(u)?'iPhone':/iPad/.test(u)||/Macintosh/.test(u)&&t?'iPad':/Android/.test(u)?/Mobile/.test(u)?'Android phone':'Android tablet':/CrOS/.test(u)?'Chromebook':/Windows/.test(u)?'Windows PC':/Macintosh/.test(u)?'Mac':/Linux/.test(u)?'Linux PC':'device'})(),
+  svDevOf=n=>SVDEVS.includes(n)?n:'device',svYour=c=>!c||svDevOf(c.n)==='device'?'your other device':(svDevOf(c.n)===SVDEV?'your other ':'your ')+svDevOf(c.n);
+SVC.dev=svRead('gtc-dev')||'';if(!/^\w{10}$/.test(SVC.dev)){SVC.dev=rid('',10);svWrite('gtc-dev',SVC.dev)}
+/* a checksum, to see whether two saves are the same */
+function svHash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)+'.'+s.length.toString(36)}
+/* what is in a save, in numbers: c money, g guns, v vehicles, l labs, p parts and machines in them, s chapters of the story, b businesses and buildings, t seconds played (with a half: it was not counted from the beginning) */
+function svSum(x){const s=typeof x==='string'?svJ(x):x;if(!svObj(s))return{t:0};const n=o=>o&&typeof o==='object'?Object.keys(o).length:0,W=Object.values(s.wh||{}).filter(q=>q&&q.own);return{c:Math.round(+s.cash||0),g:Array.isArray(s.owned)?s.owned.length:1,v:n(s.cars)+n(s.planes)+n(s.bk&&s.bk.own),l:W.length,p:W.reduce((a,q)=>a+n(q.p)+n(q.m),0),s:+s.story||0,b:n(s.biz)+n(s.props)+n(s.vip),t:+s.pt||0}}
+/* nothing in it that anybody would miss */
+const svNil=x=>{const q=svSum(x),s=svJ(x)||{};return!(q.c>0||q.g>1||q.v||q.l||q.s||q.b||q.t>=SVGAP||s.tokens>0||s.dirty>0||(s.claimed||[]).length||(s.meth||[]).length||(s.bricks||[]).length||(s.skins||s.gskins||[]).length)};
+if(SV.pt===undefined)SV.pt=svNil(SV0)?0:.5;
+/* ---------- on the device ---------- */
+const svOwn=(m=ACC.me)=>!!m&&SAVE_KEY===svSlot(m.i),
+  /* the save as it is now. Until somebody plays here it is exactly what was stored: while the page loads, this and that adds its bit to SV */
+  svHere=()=>{if(SVRAN&&!SVC.dead&&!window.__admLock){save();return SVN||'{}'}const t=svRead(SAVE_KEY);return(!SVRAN&&t===SVT?SV0:t)||'{}'},
+  /* another window has gone on with it, so this page would have to start again before anybody plays here */
+  svOld=()=>SVC.dead||!SVRAN&&svRead(SAVE_KEY)!==SVT,
+  svKey=m=>'gtc-sv@'+m.i,svSt=(m=ACC.me)=>{const o=m&&svJ(svRead(svKey(m)));return svObj(o)&&Number.isInteger(o.r)?{...o,p:+o.p||0,a:Array.isArray(o.a)?o.a:[]}:null},svSetSt=(o,m=ACC.me)=>{SVC.st=o;svWrite(svKey(m),o&&JSON.stringify(o))};
+/* what lies here from before the log in is settled for this account, as long as nobody goes on with it. How far it was: the time played, or what is in it, because a page from before version 76 does not count the time */
+const svQ=()=>{const o=svJ(svRead('gtc-svq'));return svObj(o)?o:{}},svFar=t=>{const q=svSum(t);return q.t||JSON.stringify(q)},svSeen=(m,t)=>svWrite('gtc-svq',JSON.stringify({...svQ(),[m.i]:svFar(t)})),
+  svKnown=(m,t)=>{const q=svQ()[m.i],n=svFar(t);return q!==undefined&&(q===n||typeof n==='number'&&n-(typeof q==='number'?q:0)<SVGAP)},
+  /* an old page like that was still open here, and somebody went on playing in it. It knows nothing about the account */
+  svLeft=m=>{const g=svRead(SAVE0);return g&&svQ()[m.i]!==undefined&&typeof svFar(g)==='string'&&!svNil(g)&&!svKnown(m,g)?g:''};
+/* what is loaded here belongs to the account from now on */
+function svMine(m,st){const t=svHere();if(!svOwn(m)){svSeen(m,t);const u=svRead(admKey());SAVE_KEY=svSlot(m.i);if(!SVRAN)SV0=t;svWrite(SAVE_KEY,t);SVT=svRead(SAVE_KEY);if(u)svWrite(admKey(),u)}svSetSt(st)}
+/* a save takes the place of the account's one here, and the page starts again with it. From now on nothing on this page writes any more.
+   Only as long as the one here is still the one that was looked at (SVC.saw): when another window has gone on with it since, the page starts again and looks anew */
+const svSee=()=>{const t=svHere();SVC.saw=svRead(SAVE_KEY);return t};
+function svPlace(t,st,note){const m=ACC.me,k=svSlot(m.i),old=svRead(k);if(old!==(svOwn(m)?SVC.saw:null)){svAgain();return true}if(!svOwn(m))svSeen(m,svHere());window.__admLock=true;SVC.on=false;if(!svWrite(k,t)||svRead(k)!==t){svWrite(k,old);window.__admLock=false;SVC.bad='room';accUI();return false}svSetSt(st);svNote(note);svAgain();return true}
+const svNote=o=>{try{if(o)sessionStorage.setItem('gtc-sv-in',JSON.stringify(o));else sessionStorage.removeItem('gtc-sv-in')}catch(e){}};
+/* what is about to happen here is about a save that another window has changed in the meantime: start again first */
+const svStale=()=>!SVRAN&&!SVC.dead&&svOld()&&(svAgain(),true);
+/* start the page again, but never round and round */
+function svAgain(){svHere();let L=[];try{L=(svJ(sessionStorage.getItem('gtc-sv-n'))||[]).filter(t=>Date.now()-t<6e4);sessionStorage.setItem('gtc-sv-n',JSON.stringify([...L,Date.now()]))}catch(e){}window.__admLock=true;SVC.dead=true;SVC.on=false;if(L.length<4){SVC.re=true;location.reload()}else svShow('Your progress is here','Load the page once more to go on with it.','Load the page',()=>location.reload())}
+/* ---------- in the account ---------- */
+const svHead=(t,r,x)=>JSON.stringify({r,u:++SVC.sn,s:SVC.me,d:SVC.dev,n:SVDEV,t:Date.now(),b:BUILD,q:svSum(t),a:SVC.st&&SVC.st.a||[],...x})+'\n'+t;
+/* a text from the account, taken apart and checked */
+function svOpen(raw){if(typeof raw!=='string')return null;const i=raw.indexOf('\n'),h=i>0?svJ(raw.slice(0,i)):null;if(!svObj(h)||!Number.isInteger(h.r)||h.r<0)return null;const v=raw.slice(i+1);if(h.x?v:h.z?!Array.isArray(svJ(v)):!svObj(svJ(v)))return null;const q=svObj(h.q)?h.q:{};for(const k in q)q[k]=+q[k]||0;return{r:h.r,u:+h.u||0,s:String(h.s),d:String(h.d),n:svDevOf(h.n),t:+h.t||0,b:/^\d{1,4}[a-z]?$/.test(h.b)?h.b:'0',e:h.e?1:0,x:h.x?1:0,z:h.x?'':String(h.z||''),k:String(h.k||''),a:Array.isArray(h.a)?h.a.map(String).slice(-8):[],o:(Array.isArray(h.o)?h.o:[]).filter(q=>Array.isArray(q)&&typeof q[1]==='number').slice(0,6),q,v,raw}}
+async function svFetch(u,o={},s=15){const a=new AbortController(),t=setTimeout(()=>a.abort(),s*1000);try{const r=await fetch(u,{cache:'no-store',...o,signal:a.signal}),b=r.status===304?'':await r.text();return{s:r.status,ok:r.ok,b,et:r.headers.get('ETag')||''}}finally{clearTimeout(t)}}
+/* the same as rsend, but it gives up after a while */
+const svSend=(path,how,v,s)=>svFetch(`${RDB}/${path}.json?print=silent&x-http-method-override=${how}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:v===undefined?undefined:JSON.stringify(v)},s),
+  svUrl=(m,k)=>`${RDB}/u/${m.S}/v/${k}.json`,svTag=async raw=>raw===null?'null_etag':btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-1',acT('string:'+raw))))),
+  svHave=(m,k,raw,et)=>{const o={raw,rec:svOpen(raw),et};if(ACC.me===m)SVC.K[k]=o;SVC.at=svT();return o};
+/* reads c or l. The database only sends it when it is not the one we have. Some networks do not let that question through: then it comes whole every time */
+async function svGet(m,k,s){const o=SVC.K[k];let r;try{r=await svFetch(svUrl(m,k),{headers:{'X-Firebase-ETag':'true',...(o?{'If-None-Match':o.et}:{})}},s)}catch(e){if(e&&e.name==='AbortError')throw e;r=await svFetch(svUrl(m,k),{},s)}if(r.s===304&&o){SVC.at=svT();return o}if(!r.ok)throw r.s;const raw=svJ(r.b);return svHave(m,k,raw,r.et||await svTag(raw))}
+/* both. Older than what lies here is based on? Then another window here has sent something up since I asked: once more */
+async function svBoth(m,s,n=0){const[a,b]=await Promise.allSettled([svGet(m,'c',s),svGet(m,'l',s)]);if(a.reason||b.reason)throw a.reason||b.reason;const st=svOwn(m)&&svSt(m);return st&&n<3&&(a.value.rec?a.value.rec.r:0)<st.r?svBoth(m,s,n+1):[a.value,b.value]}
+/* writes c, if the one there is still was. Gives back null when that worked, or else what is there now */
+async function svPut(m,raw,was){const et=was?was.et:'null_etag';let r;try{r=await svFetch(svUrl(m,'c'),{method:'PUT',headers:{'If-Match':et,'X-Firebase-ETag':'true','Content-Type':'application/json'},body:JSON.stringify(raw)},40);SVC.if=1}
+  catch(e){/* no answer. It may have arrived all the same, so look. When this question never gets through here (SVC.if: 1 it does, -1 not so far), write without it, but only right after looking: a page that was put away may have slept for hours in between */
+    const t=Date.now(),o=await svGet(m,'c');if(o.et!==et)return o;if(SVC.if!==-1||Math.abs(Date.now()-t)>8e3){SVC.if=SVC.if||-1;throw e}const q=await svSend(`u/${m.S}/v/c`,'PUT',raw,40);if(!q.ok)throw q.s;svHave(m,'c',raw,await svTag(raw));return null}
+  if(r.s===412){const v=svJ(r.b);return svHave(m,'c',v,r.et||await svTag(v))}if(!r.ok)throw r.s;svHave(m,'c',raw,r.et||await svTag(raw));return null}
+/* puts an older save away, and throws out the oldest ones */
+async function svKeep(m,raw,k,t=Date.now()){const h=k+svHash(raw.slice(raw.indexOf('\n')+1)),K=SVC.kept;/* a button pressed again: it is there already */if(svT()-(K.get(h)||-1e9)<6e5)return;const r=await svSend(`u/${m.S}/v/b${t.toString(36)}${k}`,'PUT',raw,40);if(!r.ok)throw r.s;K.set(h,svT());svTidy(m).catch(()=>{})}
+async function svTidy(m){const r=await svFetch(`${RDB}/u/${m.S}/v.json?shallow=true`),o=r.ok&&svJ(r.b);if(svObj(o))for(const[k,n]of[['d',5],['x',6],['s',2]])for(const i of Object.keys(o).filter(i=>i[0]==='b'&&i.at(-1)===k).sort().reverse().slice(n))await svSend(`u/${m.S}/v/${i}`,'DELETE')}
+function svBad(e){SVC.fail++;SVC.no=svT();SVC.bad=e==='big'?'big':e===400||e===401||e===403?'no':'net';SVC.next=svT()+Math.min(SVC.bad==='net'?60:300,8*1.7**SVC.fail)*1000;accUI()}
+const svNo=()=>({r:0,s:'',h:'',p:0,a:[]}),
+/* is the save here based on this one? */
+  svBased=(C,st)=>!st.o&&C.r===st.r&&C.s===st.s,
+/* what is known about the save here (t). Less time played than what went up from here: it is an older one (o) */
+  svStOf=(m,t,h=svHash(t))=>{const o=svOwn(m)&&svSt(m)||svNo(),p=svSum(t).t;if(h===o.h||p>=o.p)return o;const n={...o,o:1,h,p,y:0};svSetSt(n,m);return n},
+/* somebody starts to play with it */
+  svStart=m=>{const t=svHere(),p=svSum(t).t,o=svStOf(m,t),s=SVC.st&&SVC.st.r===o.r&&SVC.st.s===o.s?SVC.st:o;if(o.r>0&&!o.o&&!(o.q<=p)){s.q=p;svSetSt(s,m)}},
+/* what lies here and is not in the account's save C, in seconds of play. -1: nothing at all.
+   The last one from here went up, but whoever wrote C had not seen it (that only happens where the database cannot be asked to look first)? Then it is not in there either */
+  svNews=(C,st,t,h)=>{const y=st.y&&C.a.includes(st.y.k)?st.y:st,q=C.o.find(q=>q[0]===st.s),n=h===y.h?-1:y.n?1e9:Math.max(0,svSum(t).t-y.p);return y===st&&st.r>0&&C.s!==st.s&&(C.r<=st.r||q&&q[1]<st.r)?Math.max(5,n):n},
+/* which pages wrote before, for the next save on top of this one */
+  svFrom=C=>[...(C.s===SVC.me?[]:[[C.s,C.r]]),...C.o.filter(q=>q[0]!==C.s&&q[0]!==SVC.me)].slice(0,6),
+/* the last words that are in it, when it was built on this one */
+  svWith=c=>[...c.a,...(c.k?[c.k]:[])].slice(-8),
+/* what is different: pieces of a (where, how long) and new text, one after the other. And back again */
+  svDiff=(a,b)=>{const N=48,M=new Map(),O=[];for(let i=0;i+N<=a.length;i+=N)M.set(a.substr(i,N),i);let i=0,t=0;while(i+N<=b.length){const p=M.get(b.substr(i,N));if(p===undefined){i++;continue}let x=p,y=i,f=i+N;while(y>t&&x>0&&a[x-1]===b[y-1]){x--;y--}while(x+f-y<a.length&&f<b.length&&a[x+f-y]===b[f])f++;if(y>t)O.push(b.slice(t,y));O.push([x,f-y]);i=t=f}if(t<b.length)O.push(b.slice(t));return O},
+  svJoin=(a,O)=>O.map(q=>Array.isArray(q)?a.substr(q[0],q[1]):String(q)).join(''),
+/* the last words that belong to this save, if there are any. Always the whole save, or x when it cannot be put together */
+  svLast=(C,L)=>{if(!C||!L||L.s!==C.s||L.u<=C.u)return null;if(!L.z)return L;if(L.of!==C){L.of=C;const v=L.r===C.r?svJoin(C.v,svJ(L.v)):'',g=svHash(v)===L.z&&svObj(svJ(v));L.all={...L,z:'',x:g?0:1,v:g?v:'',raw:JSON.stringify({...svJ(L.raw.slice(0,L.raw.indexOf('\n'))),z:0,x:g?0:1})+'\n'+(g?v:'')}}return L.all},
+/* the newest one in the account: the last words, when there are any that are not in the save here anyway */
+  svTop=(C,w,own,st)=>w&&!w.x&&!(own&&(w.d===SVC.dev&&svBased(C,st)||st.a.includes(w.k)))?w:C,
+/* is the other device that wrote the save still playing? A page that plays saves every 40 seconds, or not quite so often when the save is very big */
+  svAlive=(C,w)=>!!C&&C.s!==SVC.me&&C.s!==SVC.gone&&C.d!==SVC.dev&&!C.e&&!w&&Math.abs(Date.now()-C.t)<4e4+Math.max(5e4,C.raw.length/2);
+/* ---------- is what lies here the newest? ----------
+   Gives back: same, up (it went up), load (the page starts again), ask, live (somebody plays with this account right now), later, bad (no room), net (no answer), no */
+function svCheck(){return SVC.chk||(SVC.chk=svCheck1().then(r=>{const g=!SVRAN&&(r==='same'||r==='up')&&SVC.K.c&&SVC.K.c.rec&&svLeft(ACC.me);if(g)r=svAsk({top:SVC.K.c.rec,left:g});if(r!=='net'&&r!=='ask')SVC.next=svT()+(r==='later'?1e4:r==='live'?2e4:6e4);return r},e=>{if(ACC.me)svBad(e);return'net'}).finally(()=>{SVC.chk=null;SVC.say='';accUI()}))}
+async function svCheck1(){const m=ACC.me,no=()=>ACC.me!==m||SVC.dead&&!SVC.now;if(!m||no())return'no';if(!SVC.on&&!SVC.ask){SVC.say='get';accUI()}
+  /* another window here answers at once, also without internet */const who=async()=>{const w=SVRAN||SVC.now?'':await svWho();SVC.win=w&&w!==SVC.gone?w:'';SVC.live=!!SVC.win};
+  const[x]=await Promise.allSettled([svBoth(m),who()]);if(no())return'no';if(x.reason)throw x.reason;SVC.bad='';SVC.fail=0;
+  const[a,b]=x.value,C=a.rec,own=svOwn(m);
+  /* this account was logged in here before, and something of it could not go up at the time */if(!own&&svRead(svSlot(m.i))!==null)return svGive(null);
+  /* nothing in the account yet */
+  if(!C){if(a.raw!==null)await svKeep(m,a.raw,'x');if(own&&svOld())return svGive(null);svMine(m,svNo());SVC.on=true;return SVRAN||!svNil(svHere())?await svUp(1)?'up':'net':'same'}
+  const t=svSee(),h=svHash(t),p=svSum(t).t;let st=svStOf(m,t,h);
+  /* this device wrote it, only the answer never came: what lies here is newer */if(own&&!st.o&&C.r===st.r+1&&C.d===SVC.dev&&p>=(C.q.t||0))st={...st,n:0,q:undefined,r:C.r,s:C.s,h:svHash(C.v),p:C.q.t||0};
+  const w=svLast(C,b.rec);/* the last words of this device, and what lies here is from before them, because there was no room */if(own&&w&&!w.x&&w.d===SVC.dev&&st.h&&svBased(C,st)){const q=Math.min(st.q??p,p);if(q<w.q.t&&h!==svHash(w.v))svSetSt(st={...st,o:1,p:q,h:q===p?h:'',y:0})}
+  const top=svTop(C,w,own,st);
+  /* somebody plays with this account right now: leave everything as it is until somebody wants to go on here */
+  if(!SVRAN&&!SVC.now&&(SVC.win||C.s!==st.g&&svAlive(C,w))){SVC.live=true;SVC.on=false;return'live'}
+  if(own&&svBased(C,st)&&top===C){if(svOld())return svGive(null);svSetSt(st);SVC.on=true;return(SVRAN?C.s!==SVC.me||h!==st.h:h!==st.h)?await svUp(1)?'up':'net':'same'}
+  /* the same on both sides, whatever the numbers say, or nothing at all on both */
+  if(top.v===t||svNil(t)&&svNil(top.v)){svMine(m,{r:C.r,s:C.s,h,p,a:svWith(top),f:1});if(svOld())return svGive(null);SVC.on=true;return SVRAN?await svUp(1)?'up':'net':'same'}
+  const n=own?svNews(C,st,t,h):0;if(svNil(t)||(own?n<0:svKnown(m,t)))return svGive(top,C);
+  if(own&&st.r>0&&n<SVGAP){await svKeep(m,svHead(t,st.r),'s');return no()?'no':svGive(top,C)}
+  return svAsk({top})}
+/* the save from the account comes to this device. In the middle of a game only after a question, and not while somebody types something in the menu.
+   top: null = it is here already, only the page has to start again */
+const svCalm=()=>!panelOpen&&!NET.on&&!PUB.on&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
+async function svGive(top,C){if(SVRAN&&!SVC.now)return svAsk({top,load:1});if(!SVC.now&&!SVC.hold&&!svCalm()){SVC.on=false;return'later'}if(!top){svAgain();return'load'}return await svLoad(top,C)?'load':'bad'}
+async function svLoad(c,C){const m=ACC.me;if(verNum(c.b)>verNum(BUILD))await svKeep(m,c.raw,'x').catch(()=>{});return ACC.me===m&&svPlace(c.v,{r:C.r,s:C.s,h:svHash(c.v),p:svSum(c.v).t,a:svWith(c),f:1,g:SVC.gone},{n:c.d===SVC.dev?'':svYour(c)})}
+/* ---------- up it goes ----------
+   how: 0 what is new. 1 also when nothing is new, because from now on I am the one who plays. 2 the last one, I stop. 3 over whatever is there, that is what the player wants */
+function svUp(how=0){const go=()=>SVC.up=svUp1(how).catch(e=>{svBad(e);return false}).finally(()=>{SVC.up=null;accUI()});return SVC.up?SVC.up.then(go):go()}
+async function svUp1(how,n=0){const m=ACC.me,st=SVC.st;if(!SVC.on||!m||!st||n>5||svOld())return false;/* (nothing that another window has changed or, with a log out, taken away) */const t=svHere();if(SVC.dead)return false;const h=svHash(t),K=SVC.K.c,C=K&&K.rec,end=how===2||!SVRAN,p=svSum(t).t;SVC.next=svT()+8000;let o=C&&!svBased(C,st)?K:null;
+  if(!o){if(C&&h===st.h&&(!how||C.s===SVC.me&&!!C.e===end))return true;if(t.length>SVBIG)throw'big';
+    /* the last one of another day stays, and so does the one before somebody started from nothing */
+    if(C&&!C.kept&&(st.b||new Date(C.t).toDateString()!==new Date().toDateString())){const w=svLast(C,(SVC.K.l||{}).rec);await svKeep(m,(w&&!w.x?w:C).raw,st.b?'x':'d',st.b?Date.now():C.t);C.kept=1}
+    o=await svPut(m,svHead(t,(C?C.r:st.r)+1,{...(end?{e:1}:0),...(C?{o:svFrom(C)}:0)}),K);if(ACC.me!==m||SVC.st!==st)return false;
+    if(!o){const c=SVC.K.c.rec;svSetSt({r:c.r,s:c.s,h,p,a:st.a,f:1,...(st.y?{y:st.y}:0)});SVC.ok=svT();SVC.fail=0;SVC.bad='';SVC.live=false;SVC.note='';SVC.next=SVC.ok+Math.max(4e4,t.length/3);if(!st.f&&running)toast('Your progress is in your account','Log in on any other device and go on from there');return true}}
+  const c=o.rec;if(!c){/* gone, or nothing anybody can read */if(o.raw!==null)await svKeep(m,o.raw,'x');svSetSt({...st,r:0,s:'',h:''});return svUp1(how,n+1)}
+  /* mine: only the answer had got lost */if(c.s===SVC.me){svSetSt({...st,b:0,n:0,q:undefined,r:c.r,s:c.s,h:svHash(c.v),p:c.q.t||0,f:1});return svUp1(how,n+1)}
+  if(how===3){await svKeep(m,c.raw,'x');svSetSt({...st,o:0,r:c.r,s:c.s});return svUp1(how,n+1)}
+  await svOver(c);return false}
+/* the last one before this page stops: once more when there was no answer. true: it is in the account */
+async function svUpNow(how,s){let ok=false,end=false;await Promise.race([(async()=>{while(!ok&&!end&&SVC.on){ok=await svUp(how);if(!ok&&!end)await svRest(.7)}})(),svRest(s)]);end=true;return ok}
+/* somebody else has written since: another device goes on with this account, or did for a while */
+async function svOver(c){const m=ACC.me,st=SVC.st;SVC.on=false;if(!SVRAN){SVC.next=0;return}let w=null;try{w=svLast(c,(await svGet(m,'l')).rec)}catch(e){}if(ACC.me!==m||SVC.dead||SVC.ask)return;const t=svSee();if(SVC.dead)return;const p=svNews(c,st,t,svHash(t)),top=w&&!w.x?w:c,keep=()=>p<3||svKeep(m,svHead(svHere(),st.r),'s').then(()=>true,()=>false);SVC.next=0;
+  if(p>=SVGAP){svAsk({top});return}if(svAlive(c,w)||c.d===SVC.dev&&!c.e&&!w){keep();svHalt(c);return}
+  /* it has stopped again. Somebody comes back to a page that was left open: nothing new here, so go on with the newest. The game stands still until then */
+  let ok=p<15;if(ok){SVC.hold=true;if(running)pause();svSee();ok=!SVC.dead&&await keep()&&ACC.me===m&&!SVC.dead&&await svLoad(top,c);SVC.hold=false}if(!ok&&ACC.me===m&&!SVC.dead)svAsk({top,load:1})}
+/* does somebody else go on with it by now? Costs next to nothing when not */
+function svLook(){return SVC.look||(SVC.look=svLook1().catch(()=>{}).finally(()=>{SVC.look=null}))}
+async function svLook1(){const m=ACC.me;if(!m||!SVC.on)return;if(SVC.up)await SVC.up;const o=await svGet(m,'c');if(ACC.me===m&&SVC.on&&!SVC.up&&SVC.K.c===o&&o.rec&&!svBased(o.rec,SVC.st))await svUp()}
+/* ---------- one device at a time ----------
+   Other windows on this device hear me at once (where there is no BroadcastChannel: through a note in the storage), another device reads its letters every few seconds */
+let svBC=null;try{svBC=new BroadcastChannel('gtc-sv')}catch(e){}
+const svWhose=()=>ACC.me?ACC.me.i:'',svCall=(k,o)=>{const d={k,i:svWhose(),s:SVC.me,d:SVC.dev,n:SVDEV,...o};if(svBC)svBC.postMessage(d);else svWrite('gtc-sv-bc',JSON.stringify({...d,z:rid('',6)}))},
+  svHear=d=>{if(!svObj(d)||d.i!==svWhose()||d.s===SVC.me)return;if(d.k==='who'){if(SVRAN&&!SVC.dead)svCall('me')}else if(d.k==='me'){if(SVC.who)SVC.who(String(d.s))}else if(d.k==='stop'){if(d.w===SVC.me)svLetter(d)}else if(d.k==='done')SVC.done=true};
+if(svBC)svBC.onmessage=e=>svHear(e.data);else addEventListener('storage',e=>{if(e.key==='gtc-sv-bc'&&e.newValue)svHear(svJ(e.newValue))});
+/* the page in another window that plays with this account, if there is one */
+const svWho=()=>new Promise(r=>{SVC.who=r;svCall('who');setTimeout(()=>r(''),400)});
+/* a letter to myself, for the page w that plays right now */
+async function svPost(m,w){const t=Date.now(),d={w,s:SVC.me,d:SVC.dev,n:SVDEV},k=`e${t.toString(36)}${rid('',6)}`;svCall('stop',{w});await svSend(`m/${m.Q}/${k}`,'PUT',JSON.stringify({f:m.n,k:'dev',t,d,s:await acSign(frText(m.n,m.n,t,'dev',d))}));return k}
+/* what is in the letter box from myself. Everybody who is logged in with this account reads it: only the page it is for takes it out, or the one that wrote it. One that was there before me is not for me */
+const svSaw=new Map();
+async function svMail(key,x,first){const m=ACC.me,t=svT(),was=svSaw.get(key);if(was!==undefined){if(t-was>12e4){svSaw.delete(key);frAway(key)}return}svSaw.set(key,t);if(first){if(Math.abs(Date.now()-x.t)>6e5)frAway(key);return}
+  if(!SVRAN||SVC.dead||!svObj(x.d)||x.d.w!==SVC.me||typeof x.s!=='string'||x.s.length>=120||!await acTrue({k:m.pub},frText(m.n,m.n,x.t,'dev',x.d),x.s))return;frAway(key);svLetter(x.d)}
+/* such a letter has come: stop, save, and send it up */
+async function svLetter(d){if(!SVRAN||SVC.dead||!svObj(d)||d.s===SVC.me)return;const c={d:String(d.d),n:svDevOf(d.n)};SVC.hold=true;if(running)pause();if(SVC.on)await svUpNow(2,10);else svHere();SVC.hold=false;if(!SVC.dead)svHalt(c);svCall('done')}
+function svHalt(c){SVC.dead=true;SVC.on=false;SVC.ask=null;window.__admLock=true;if(!accShut()&&panelOpen){$('#'+panelOpen).classList.remove('on');panelOpen='';document.body.classList.remove('pan')}if(running)pause();if(document.pointerLockElement)document.exitPointerLock();if(NET.on||PUB.on)netStop();
+  /* the other one tells friends where I am from now on */clearInterval(FRD.tm);FRD.bye=null;if(FRD.box)FRD.box.end();FRD.box=null;const w=c.d===SVC.dev;
+  svShow(w?'You are playing in another window now':`You are playing on ${svYour(c)} now`,w&&!ACC.me?'Your progress is over there. Only one window at a time can play.':'Your progress went along. Only one device at a time can play with your account.','Go on here',b=>acTry(b,svTake,w?'One moment…':`Waiting for ${svYour(c)}…`))}
+/* somebody plays in another window on this device, and this one was about to write over that */
+function svClash(){window.__admLock=true;SVC.dead=true;SVC.on=false;setTimeout(()=>svHalt({d:SVC.dev}),0)}
+/* the picture is covered: there is only one thing to do here */
+const svEl=acE('div');svEl.id='svOff';document.body.append(svEl);
+function svShow(h,p,go,f){const d=acE('div');svEl.textContent='';d.append(acE('h2',h),acE('p',p),acE('p',null,'bad svS'),acBtn(go,e=>f(e.currentTarget),'go'));svEl.append(d);svEl.classList.add('on')}
+/* a button that takes a moment, and says what went wrong */
+async function acTry(b,f,wait='One moment…'){const t=b.textContent,s=b.closest('.pc,#svOff').querySelector('.svS');b.disabled=true;b.textContent=wait;if(s)s.textContent='';try{await f()}catch(e){if(s){s.textContent=acWhy(e);s.scrollIntoView({block:'nearest'})}if(!(e&&e.k))console.warn('progress',e)}if(SVC.re)return;b.disabled=false;b.textContent=t}
+/* go on here: the other one saves and stops, then its newest save comes over */
+async function svTake(){if(SVC.take)return;SVC.take=true;try{await svTake1()}finally{SVC.take=false}}
+async function svTake1(){const m=ACC.me;while(SVC.chk)await SVC.chk;const win=SVC.win=await svWho();if(!m){if(win){SVC.done=false;svCall('stop',{w:win});for(let i=0;i<12&&!SVC.done;i++)await svRest(.5)}svAgain();return}let C=null,w=null;try{const[c,l]=await svBoth(m,10);C=c.rec;w=svLast(C,l.rec)}catch(e){if(!win)throw e}
+  if(win||svAlive(C,w)){SVC.done=false;const k=await svPost(m,win||C.s).catch(e=>{if(!win)throw e}),t=svT();while(svT()-t<(win?12e3:2e4)&&!SVC.done){await svRest(.7);if(!win){const n=(await svGet(m,'c').catch(()=>null)||{}).rec;if(n&&(n.e||n.s!==C.s))break}}if(k)svSend(`m/${m.Q}/${k}`,'DELETE').catch(()=>{})}
+  /* no answer: it is not there any more */SVC.gone=win||(C?C.s:'');if(svOwn(m)&&svSt(m))svSetSt({...svSt(m),g:SVC.gone});while(SVC.chk)await SVC.chk;SVC.now=true;let r;try{r=await svCheck()}finally{SVC.now=false}
+  if(r==='load'||r==='no')return;if(r==='ask'){svEl.classList.remove('on');return}if(r==='net'&&!win)throw acErr('net',acWhy());if(r==='bad')throw acErr('room',svSaid());if(svOld()){svAgain();return}
+  /* nothing newer over there */if(ACU.menu)accShut();svGoOn()}
+/* no internet, so nobody can be asked: play on with what is here. Once there is an answer again it gets sorted out like everything that was played without */
+function svAlone(){Object.assign(SVC,{live:false,win:'',on:false,next:svT()+2e4});if(ACU.menu)accShut();svGoOn()}
+/* ---------- the first start of the game on this page ----------
+   Is this the newest save, and does nobody else play? Mostly that is known already. true: not yet, it goes on by itself */
+function svWait(){if(SVC.dead){if(svEl.firstChild)svEl.classList.add('on');return true}if(SVC.hold)return true;
+  if(SVRAN){if(svRead(SAVE_KEY)!==SVT){svClash();return true}if(SVC.go||!SVC.look&&(!SVC.on||svT()-SVC.at<6e4))return false;if(menuHidden()){svLook();return false}/* back after a longer break: has another device gone on meanwhile? */SVC.hold=true;Promise.race([svLook(),svRest(2.5)]).then(()=>{SVC.hold=false;if(SVC.ask)svAskNow();else if(!SVC.dead)svGoOn()});return true}
+  if(!ACC.me&&!SVC.go&&svStale())return true;const m=ACC.me,go=()=>{if(svOwn(m))svStart(m);SVRAN=true;if(m)setTimeout(()=>svUp(1),0);return false};if(!m||SVC.m!==m||SVC.go)return go();if(SVC.ask){if(SVC.ask.seen)return go();svAskNow();return true}
+  const old=SVC.chk||svT()-Math.max(SVC.at,SVC.no)>2e4;if(!old&&!SVC.live&&SVC.bad!=='room')return go();SVC.hold=true;if(TC.on)tcFull();audioInit();const s=SVC.at<0?7:4;
+  (async()=>{/* somebody played elsewhere a moment ago: maybe not any more */if(old||SVC.live){setTimeout(()=>{if(SVC.hold)play.textContent='Getting your progress…'},0);await Promise.race([svCheck(),svRest(s)])}SVC.hold=false;if(SVC.dead)return;if(!SVC.ask&&!SVC.live){svGoOn();return}GAMEON=false;srvUI();if(SVC.ask)svAskNow();else if(!panelOpen)accOpen('accp','live')})();return true}
+/* the press on the button was a while ago, so the browser may not hand over the mouse any more: then the next click does it */
+function svGoOn(){SVC.live=false;SVC.soft=true;GAMEON=true;SVC.go=true;try{start()}finally{SVC.go=false}srvUI();setTimeout(()=>{SVC.soft=false;if(running&&!TC.on&&!noLock&&!locked)toast('Click into the picture','Then you look round with the mouse')},1500)}
+/* the page closes, or another one comes to the front: what is new since the last save goes along as last words, without waiting for an answer */
+function svBye(){const m=ACC.me,C=SVC.K.c&&SVC.K.c.rec;/* and only when I have heard from the account a moment ago: whoever has taken over since may have said its own last words */if(!SVC.on||!SVRAN||SVC.dead||!m||!C||C.s!==SVC.me||C.e||SVC.bad||svT()-SVC.at>6e4+C.raw.length)return;const t=svHere(),h=svHash(t);if(SVC.bye===h+C.r)return;SVC.bye=h+C.r;const k=rid('',6),big=r=>acT(JSON.stringify(r)).length>55e3;let raw=h===SVC.st.h?null:svHead(t,C.r,{e:1,k}),z=0;
+  /* too long for a page that closes: only what is different. Still too long: a note that says it has stopped, and the save itself the usual way, with a bit of luck it still gets out */
+  if(raw&&big(raw)){raw=svHead(JSON.stringify(svDiff(C.v,t)),C.r,{q:svSum(t),e:1,k,z:h});z=1}if(raw&&big(raw)){raw=null;svUp(2)}
+  if(raw){SVC.st.y={k,h,p:svSum(t).t};svSetSt(SVC.st);/* one is on its way right now, so this may not fit any more: if the page lives on, it says it once more */if(z&&SVC.up)svUp(2)}else raw=JSON.stringify({r:C.r,u:++SVC.sn,s:SVC.me,d:SVC.dev,n:SVDEV,t:Date.now(),b:BUILD,e:1,x:1,k})+'\n';rsend(`u/${m.S}/v/l`,'PUT',raw,true).catch(()=>{})}
+addEventListener('pagehide',svBye);document.addEventListener('visibilitychange',()=>{if(document.hidden)svBye();else if(ACC.me&&!SVC.dead&&svT()-SVC.at>5000){if(!SVRAN)SVC.next=0;else svLook()}});addEventListener('pageshow',e=>{if(e.persisted)svLook()});addEventListener('online',()=>{if(SVC.bad)SVC.next=svT()+1000});
+/* once a second: count the time, save now and then, look into the account while nobody plays yet */
+setInterval(()=>{if(running&&!document.hidden)SV.pt=(SV.pt||0)+1;if(!ACC.me||SVC.m!==ACC.me||SVC.dead||SVC.hold||SVC.take||document.hidden||window.__admLock)return;if(SVC.ask){svAskNow();return}if(SVC.chk||SVC.up||svT()<SVC.next)return;if(SVRAN&&SVC.on)svUp();else svCheck()},1000);
+/* ---------- the account and this device both have something: which one? ----------
+   top: the newest save in the account. load: nothing here is worth a question, but the game would have to start again. left: a save from an old page that was still open */
+function svAsk(o){SVC.ask=o;SVC.on=false;svAskNow();return'ask'}
+/* not in the middle of a chase */
+function svAskNow(){const o=SVC.ask;if(!o||o.seen||BOOT.on||ACU.busy||SVC.hold)return;if(running){o.t=(o.t||0)+1;if((WANT.heat>0||pl.car||pl.heli||pl.tank||pl.downT>0||LAB.on||BLD.on||CAR.j)&&o.t<240)return}else if(panelOpen&&(panelOpen!=='accp'||ACU.v==='code'))return;o.seen=1;accOpen('accp','pick')}
+async function svPick(k){const o=SVC.ask,m=ACC.me,dead=SVC.dead;if(!o||!m||svStale())return;if(!o.top){svAgain();return}
+  if(o.left){if(k==='acc'){await svKeep(m,svHead(o.left,0),'x');svSeen(m,o.left);SVC.ask=null;SVC.next=0;closePanel();return}const t=svSee(),st=svSt(m)||svNo();await svKeep(m,svHead(t,st.r),'x');if(!svPlace(o.left,{...st,y:0,n:1,o:0,h:'',p:0},null))throw acErr('room',svSaid());svSeen(m,o.left);return}
+  const[c,l]=await svBoth(m),C=c.rec,L=l.rec,own=svOwn(m),st=own&&svSt(m)||svNo(),t=svSee();if(SVC.dead&&!dead)return;if(!C){/* gone in the meantime */SVC.ask=null;SVC.next=0;closePanel();return}
+  const top=svTop(C,svLast(C,L),own,st);
+  if(k==='acc'){if(own&&!svNil(t)&&svNews(C,st,t,svHash(t))>=0)await svKeep(m,svHead(t,st.r),'x');if(!await svLoad(top,C))throw acErr('room',svSaid());return}
+  await svKeep(m,top.raw,'x');svMine(m,{r:C.r,s:C.s,h:'',p:svSum(t).t,a:st.a,f:1,n:1});SVC.ask=null;if(SVC.dead){svAgain();return}SVC.on=true;const up=await svUp(3);if(SVC.dead)return;accOpen('accp','me');ACU.msg=(up?'This progress is in your account now.':'You go on with this progress. It goes into your account as soon as there is an answer.')+' The other one is under Older saves.';ACU.bad=false;drawAcc()}
+/* back to an older save. The one of today goes to the older ones (b) */
+async function svBackTo(o){if(SVC.on&&svStale())return;if(!SVC.on||!SVC.st||!await svUp(1))throw acErr('net',SVC.live&&!SVRAN?'You are playing somewhere else right now. Go on here first.':svSaid());svSee();if(SVC.dead)return;if(!svPlace(o.v,{...SVC.st,y:0,h:'',p:svSum(o.v).t,b:1},{old:1}))throw acErr('room',svSaid())}
+/* ---------- log out, and start from nothing (or from t, that is the admin panel's way back) ---------- */
+async function svOut(){const m=ACC.me;if(!m)return;if(!svOwn(m)){acOut();return}const k=svSlot(m.i),up=!svOld()&&(SVC.on?await svUpNow(SVRAN?2:0,9):svHash(svHere())===(svSt(m)||{}).h);if(ACC.me!==m)return;svHere();const old=svOld();window.__admLock=true;SVC.on=false;/* another window here plays with it: then it stays */if(up&&!old){svWrite(k,null);svSetSt(null)}svNote({say:svRead(k)===null?'your progress is in your account':'your last progress waits here until you log in again'});acOut();svAgain()}
+async function svWipe(t='{}'){const m=ACC.me;if(m&&svOwn(m)){const up=!svOld()&&SVC.on&&await svUpNow(1,6),o=svHere(),st=svSt(m)||svNo();/* no answer, or another window here plays with it: maybe there is still time for a copy */if(!up&&!svNil(o)&&svHash(o)!==st.h)await Promise.race([svKeep(m,svHead(o,st.r),'x').catch(()=>{}),svRest(6)]);SVC.saw=svRead(SAVE_KEY);return svPlace(t,{...st,y:0,n:0,o:0,h:'',p:svSum(t).t,b:1},null)}window.__admLock=true;if(!svWrite(SAVE_KEY,t==='{}'?null:t)){window.__admLock=false;return false}location.reload();return true}
+/* somebody has logged in, or was logged in when the page opened */
+function svGo(){const f=()=>{Object.assign(SVC,{m:ACC.me,K:{},on:false,ask:null,bad:'',fail:0,next:0,live:false,win:'',at:-1e9,no:-1e9});svCheck()};if(SVC.chk)SVC.chk.then(f);else f()}
+function svOff(){Object.assign(SVC,{m:null,K:{},on:false,ask:null,say:'',bad:'',live:false,win:'',note:''})}
+/* the account does not exist any more: what is here belongs to nobody again */
+function svGone(m){if(!svOwn(m))return;const t=svHere(),g=svRead(SAVE0);if(g&&g!==t&&!svNil(g))svWrite(SAVE0+'@old',g);if(!svWrite(SAVE0,t))return;svWrite(svSlot(m.i),null);svSetSt(null,m);SAVE_KEY=SAVE0;SVT=svRead(SAVE0)}
+{let o=null;try{o=svJ(sessionStorage.getItem('gtc-sv-in'));sessionStorage.removeItem('gtc-sv-in')}catch(e){}if(svObj(o)){if(o.say)ACC.say=String(o.say);else SVC.note=o.old?'older progress loaded':o.n?`progress from ${o.n}`:''}}
+/* ---------- in the windows ---------- */
+const svSaid=(k=SVC.bad)=>k==='big'?'Your progress has become too big for the account. It is saved on this device.':k==='room'?'There is no room left on this device for the progress from your account. Make some space, then try again.':k==='no'?'Your account does not take the progress right now. It is saved on this device.':'No answer from your account right now. Your progress is saved on this device and goes up as soon as there is one.',
+  /* the second line of the account button in the start menu */
+  svRow=()=>SVC.ask?SVC.ask.load?'newer progress is waiting':'choose your progress':SVC.live&&!SVRAN?SVC.win?'playing in another window':`playing on ${svYour(SVC.K.c&&SVC.K.c.rec)}`:SVC.say==='get'?'getting your progress…':ACC.ok===false&&!SVC.on?'out of reach right now':SVC.bad?'progress not saved yet':SVC.note||(SVC.on&&SVC.st&&SVC.st.r>0?'progress saved':'your account'),
+  svHours=s=>s<60||s%1?'':s<5400?plu(Math.round(s/60),'minute'):plu(s<36e3?Math.round(s/360)/10:Math.round(s/3600),'hour'),svCash=q=>'$'+(q.c>=1e10?(q.c/1e9).toLocaleString('en-US',{maximumFractionDigits:1})+' B':(q.c||0).toLocaleString('en-US'));
+function svFacts(q){const L=[['Money',svCash(q)]];for(const[k,n]of[['g','Guns'],['v','Vehicles'],['l','Labs'],['b','Businesses'],['s','Story']])if(q[k])L.push([n,k==='s'?plu(q.s,'chapter'):q[k]+(k==='l'&&q.p?` · ${plu(q.p,'part')}`:'')]);const h=svHours(q.t||0);if(h)L.push(['Played',h]);const d=acE('dl');for(const[a,b]of L)d.append(acE('dt',a),acE('dd',b));return d}
+function svCard(h,sub,q,go,f){const d=acE('div',null,'svC');d.append(acE('b',h),acE('span',sub),svFacts(q),acBtn(go,e=>acTry(e.currentTarget,f),'go'));return d}
+const SVV={
+  pick(B,H,m){const o=SVC.ask,own=svOwn(m)&&(svSt(m)||{}).r>0;if(!o){accOpen('accp','me');return}const top=o.top,t=top?svHere():svRead(svSlot(m.i)),G=acE('div',null,'svG'),when=top?`${top.d===SVC.dev?'played on this device':'played on '+svYour(top)}, ${frAgo(top.t)}`:'';
+    H.textContent=o.load?own?'Newer progress in your account':'Your progress is here':'Which progress do you want?';
+    B.append(acE('p',o.left?'An old page of the game was still open on this device, and you went on playing there. That page knows nothing about your account. Pick one to go on with.':o.load?own?'You played somewhere else in the meantime. The game starts again with that progress.':'The game starts again with the progress of your account.':own?'You played on two devices, and they could not talk to each other. Pick one to go on with.':'Your account has progress, and this device has some of its own. Pick one to go on with.'));
+    G.append(top?svCard('In your account',when,top.q,o.load?'Load it':'Take this one',()=>svPick('acc')):svCard('From the last time','still on this device',svSum(t),'Load it',()=>svPick('acc')));if(!o.load)G.append(svCard(o.left?'In the old page':'On this device',own?'not in your account yet':'from before you logged in',svSum(o.left||t),'Take this one',()=>svPick('dev')));
+    const K=acE('div',null,'acK');K.append(acBtn('Your account',()=>accOpen('accp','me')));B.append(G,acE('p',null,'bad svS'),acE('p',o.load?'Until then nothing you do here goes into your account.':(own?'The other one is not lost: you find it under Older saves in your account.':'The other one is not lost. Take the one in your account, and what is on this device is back when you log out. Take the one on this device, and the other one is under Older saves in your account.')+' If you close this window you play on without saving in your account, and are asked again the next time.','dim'),K)},
+  live(B,H,m){const c=SVC.K.c&&SVC.K.c.rec,w=!!SVC.win;H.textContent=w?'You are playing in another window':`You are playing on ${svYour(c)}`;const K=acE('div',null,'acK2');K.append(acBtn('Go on here',e=>acTry(e.currentTarget,()=>svTake().catch(x=>{if(K.children.length<2)K.append(acBtn('Play without internet',svAlone));throw x}),w?'One moment…':`Waiting for ${svYour(c)}…`),'go'));
+    B.append(acE('p',`Only one device at a time can play with your account. If you go on here, ${w?'the other window':svYour(c)} saves and stops.`),acE('p',null,'bad svS'),K)},
+  old(B,H,m){H.textContent='Older saves';const s=acE('p','Looking…'),L=acE('div'),K=acE('div',null,'acK');K.append(acBtn('Back',()=>accOpen('accp','me')));B.append(acE('p','One from every day you played, and one whenever another progress took its place. If you go back to one, what you have now is kept here as well.'),s,acE('p',null,'bad svS'),L,K);
+    svFetch(`${RDB}/u/${m.S}/v.json?orderBy=${encodeURIComponent('"$key"')}&startAt=${encodeURIComponent('"b"')}&endAt=${encodeURIComponent('"b~"')}`).then(r=>{if(!r.ok)throw r.s;const A=Object.values(svJ(r.b)||{}).map(svOpen).filter(Boolean).sort((a,b)=>b.t-a.t);s.textContent=A.length?'':'There are none yet. The first one comes tomorrow.';
+      for(const o of A){const d=acE('div',null,'frR'),x=acE('div',null,'frS'),q=o.q;x.append(acE('b',new Date(o.t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})),acE('span',[svCash(q),q.g>1&&plu(q.g,'gun'),q.v&&plu(q.v,'vehicle'),q.l&&plu(q.l,'lab'),q.s&&`chapter ${q.s}`,svHours(q.t||0),o.d===SVC.dev?'this device':svYour(o)].filter(Boolean).join(' · ')));
+        const b=acBtn('Go back to it',()=>{if(!b._s){b._s=1;b.textContent='Really?';setTimeout(()=>{b._s=0;if(!b.disabled)b.textContent='Go back to it'},6000);return}b._s=0;b.textContent='Go back to it';acTry(b,()=>svBackTo(o))});d.append(x,b);L.append(d)}}).catch(e=>{s.className='bad';s.textContent=acWhy(e)})}};
+/* the part about it in the account window */
+function svMe(B){const p=acE('p');p.id='svP';B.append(p);svMeNow()}
+function svMeNow(){const p=$('#svP');if(!p||panelOpen!=='accp'||ACU.v!=='me')return;const a=(svT()-SVC.ok)/1000,x=SVC.ask?SVC.ask.load?'there is newer progress in your account.':'waits until you have picked one.':SVC.bad?svSaid():SVC.live&&!SVRAN?`you are playing ${SVC.win?'in another window':'on '+svYour(SVC.K.c&&SVC.K.c.rec)} right now.`:SVC.say==='get'?'getting it from your account…':SVC.on?SVC.st&&SVC.st.r>0?`saved in your account${a<90?', just now':a<1e6?', '+frAgo(Date.now()-a*1000):''}. Log in on any device and go on from there.`:'goes into your account as soon as you play.':'not in your account yet.',k=x+(SVC.ask?'!':'');if(p._k===k)return;p._k=k;p.textContent='';p.append(acE('b','Progress'),' · '+x+' ');p.className=SVC.bad?'bad':'';if(SVC.ask)p.append(acBtn('Look at it',()=>accOpen('accp','pick')))}
+setInterval(svMeNow,1000);
 setTimeout(acBoot,0);
 /* ---------- the grappler as a spear ----------
    With the grappler out, a player in your sights within 110 m can be speared, and the target is generous: about 3 m round anybody who
@@ -13643,14 +13904,14 @@ addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(running&&OW.on){owScroll(e.deltaY);return}if(running&&BLD.on){bldWheel(e.deltaY);return}if(running&&PLC.on){placeTurn(e.deltaY>0?1:-1);return}if(!running||wheelOpen||pl.car&&!pl.carAim||pl.heli||pl.tank)return;let k=cur;for(let t=0;t<W.length;t++){k=(k+(e.deltaY>0?1:W.length-1))%W.length;if(has(W[k]))break}switchTo(k)},{passive:true});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouseL=mouseR=false;if(running&&noLock)pause()});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(!locked&&running&&!noLock)pause()});
-document.addEventListener('pointerlockerror',()=>{noLock=true;$('#note').textContent='Mouse lock is blocked here, so look by moving the mouse. Esc pauses.'});
+document.addEventListener('pointerlockerror',()=>{if(SVC.soft)return;noLock=true;$('#note').textContent='Mouse lock is blocked here, so look by moving the mouse. Esc pauses.'});
 const menu=$('#menu'),play=$('#play');
 const menuHidden=()=>menu.classList.contains('off');
 function pause(){chatClose();running=false;wheelOpen=false;$('#wheel').classList.remove('on');mouseL=mouseR=false;menu.classList.remove('off');GAMEON=true;srvUI()}
-function start(){if(TC.on)tcFull();audioInit();if(AC&&AC.state==='suspended')AC.resume();menu.classList.add('off');running=true;
-  if(!noLock){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{noLock=true;$('#note').textContent='Mouse lock is blocked here, so look by moving the mouse. Esc pauses.'})}catch(e){noLock=true}}}
+function start(){if(svWait())return;if(TC.on)tcFull();audioInit();if(AC&&AC.state==='suspended')AC.resume();menu.classList.add('off');running=true;
+  if(!noLock){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{if(SVC.soft)return;noLock=true;$('#note').textContent='Mouse lock is blocked here, so look by moving the mouse. Esc pauses.'})}catch(e){noLock=true}}}
 play.addEventListener('click',()=>{GAMEON=true;start()});
-document.querySelectorAll('.mapb').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.map!==mapName){applyMap(b.dataset.map);GAMEON=false;srvUI()}}));
+document.querySelectorAll('.mapb[data-map]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.map!==mapName){applyMap(b.dataset.map);GAMEON=false;srvUI()}}));
 canvas.addEventListener('click',()=>{if(running&&!locked&&!noLock){try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}});
 $('#sens').addEventListener('input',e=>{sens=+e.target.value;$('#senso').textContent=sens.toFixed(2);try{localStorage.setItem('bp-sens',sens)}catch(_){}});
 try{const s=+localStorage.getItem('bp-sens');if(s>0){sens=s;$('#sens').value=s;$('#senso').textContent=s.toFixed(2)}}catch(_){}
@@ -13716,9 +13977,10 @@ const ADM={b:[],fly:false,run:1,jump:1,ask:0,msg:'',ban:new Set()},ADMKEY=['KeyA
 addEventListener('keydown',e=>{if(e.repeat)return;const t=e.target,typing=t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);if(typing||!running||panelOpen||CHAT.open||LAB.on||LP.on||BRK.on||STR.on){ADM.b.length=0;return}const n=performance.now();ADM.b.push([e.code,n]);if(ADM.b.length>5)ADM.b.shift();if(ADM.b.length===5&&n-ADM.b[0][1]<1800&&ADM.b.every((x,i)=>x[0]===ADMKEY[i])){ADM.b.length=0;ADM.msg='';setTimeout(admOpen,0)}},true);
 const admNum=(a,d,lo,hi)=>{const s=String(a||'').toLowerCase().replace(/[$,\s]/g,''),m=/^(-?[\d.]+)([kmb]?)$/.exec(s),v=m?+m[1]*({k:1e3,m:1e6,b:1e9}[m[2]]||1):d;return clamp(isFinite(v)?v:d,lo,hi)},admHost=()=>NET.on&&NET.host&&!NET.pub;
 /* a copy of your save from before the first command, so all of it can be taken back */
-function admSnap(){if(CREATIVE)return;try{if(!localStorage.getItem(ADMUNDO))localStorage.setItem(ADMUNDO,JSON.stringify({t:Date.now(),s:JSON.stringify(SV)}))}catch(_){}}
-const admUndo=()=>{try{return JSON.parse(localStorage.getItem(ADMUNDO))}catch(_){return null}};
-function admRestore(){const u=admUndo();if(!u)return'Nothing to take back';if(CREATIVE)return'Leave Creative first';try{localStorage.setItem(SAVE_KEY,u.s);localStorage.removeItem(ADMUNDO)}catch(_){return'Could not write the save'}window.__admLock=true;location.reload();return'Putting everything back…'}
+const admKey=()=>ADMUNDO+SAVE_KEY.slice(SAVE0.length);/* every account has its own */
+function admSnap(){if(CREATIVE)return;try{if(!localStorage.getItem(admKey()))localStorage.setItem(admKey(),JSON.stringify({t:Date.now(),s:JSON.stringify(SV)}))}catch(_){}}
+const admUndo=()=>{try{return JSON.parse(localStorage.getItem(admKey()))}catch(_){return null}};
+function admRestore(){const u=admUndo(),k=admKey();if(!u)return'Nothing to take back';if(CREATIVE)return'Leave Creative first';svWipe(u.s).then(ok=>{if(ok)svWrite(k,null);else{ADM.msg='Could not write the save';if(panelOpen==='adm')drawAdm()}});return'Putting everything back…'}
 const admFoot=()=>{if(pl.car)exitCar();if(pl.heli)leaveHeli(false);if(pl.tank)leaveTank(false);hookRelease(false);covEnd()};
 function admPlaces(){const L=jetPlaces().map(q=>[q[0]+(q[3]==='Casino'?' casino':''),q[1],q[2]]);for(const P of LANDS)if(P.D&&!propOwn(P))L.push([P.n,P.D.pos,P.D.F.N]);for(const w of WH)L.push([w.D.n,w.out,w.N]);for(const h of HIDES)if(h.D)L.push([h.n,h.D.pos,h.D.F.N]);for(const b of BIZ)if(b.D)L.push([b.n,b.D.pos,b.D.F.N]);for(const s of STRONG)if(s.D)L.push([s.D.name||s.n||'Stronghold',s.D.pos,s.D.F.N]);for(const q of farPlaces(true))L.push(q);if(NET.on)for(const r of NET.rp.values())if(r.s)L.unshift([r.n,r.tp.clone()]);const seen=new Set();return L.filter(q=>q[0]&&!seen.has(q[0])&&seen.add(q[0]))}
 const admCar=(i,n)=>()=>{const f=CRS[i][1];closePanel();setTimeout(()=>{const o=f(spawnAt());if(o){o.owned=o.owned||!!o.type;CR.spawned.push(o)}toast(n,'Where you were looking')},60);return n};
@@ -17125,7 +17387,7 @@ tutAdd({id:'air',n:'In the air',d:'Air base, planes, dogfights, helicopter, grap
 
 tutAdd({id:'net',n:'Playing with friends',d:'Your account, friends, servers, chat, riding along',pay:300,s:[
   {t:'Your account',p:'Press <kbd>0</kbd>.',m:'Tap ☰, then Friends.',hi:'more',ok:()=>panelOpen==='accp'||panelOpen==='frp',skip:()=>ACC.ok===false},
-  {t:'Name, nickname, password',in:['accp','frp'],read:1,p:'You need an account to have friends, not to play. Its name stays for ever, the nickname over your head can change any time. Write down the recovery code: if you forget the password, nothing else gets you back in.',skip:()=>ACC.ok===false},
+  {t:'Name, nickname, password',in:['accp','frp'],read:1,p:'An account keeps your progress, so you can go on playing on any device, and your friends. Its name stays for ever, the nickname can change any time. Write down the recovery code: it is the only way back in without the password.',skip:()=>ACC.ok===false},
   {t:'Friends',in:['accp','frp'],read:1,p:'Add each other by account name. Friends are green everywhere, you see when they play, and one press brings you to them. When a card asks you something, <kbd>0</kbd> is yes and <kbd>9</kbd> is not now.',m:'Add each other by account name. Friends are green everywhere, you see when they play, and one tap brings you to them. A card tells you when somebody wants to be your friend or invites you.',skip:()=>ACC.ok===false},
   {t:'Servers',read:1,p:'Press <kbd>Esc</kbd> for the menu. Public server: everybody who picks it. Private server: create one and send your friends the link or the code.',m:'{pause} opens the menu. Public server: everybody who picks it. Private server: create one and send your friends the link or the code.'},
   {t:'Say something',p:'<kbd>Enter</kbd> opens the chat. People on the street answer as well.',m:'Tap ☰, then Chat. People on the street answer as well.',hi:'more',ok:()=>CHAT.open,skip:()=>!GFX.chat},
