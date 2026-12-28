@@ -1268,16 +1268,16 @@ land:`{vec2 gp=vRtPos.xz,gq=vec2(gp.x*.8-gp.y*.6,gp.x*.6+gp.y*.8);vec3 c=diffuse
 #ifdef USE_COLOR_ALPHA
  phSun=vColor.a;diffuseColor.a=1.;
 #endif
- vec4 g1=dT(gp*.021+.3),g4=dT(gq*.0067+.6),g3=dT(gp*1.7);c*=(.84+.32*g4.b)*(.9+.2*g1.b);vec3 sand=mix(c*(.88+.24*g3.g),vec3(.17,.18,.085),smoothstep(.5,.62,g1.r)*smoothstep(.42,.62,g4.g)*.5),grs=mix(c*(.64+.72*g3.r),vec3(.24,.18,.11),smoothstep(.6,.72,g1.g*.45+g4.g*.55)*.5);c=mix(sand,grs,gr);
+ vec4 g1=dT(gp*.021+.3),g4=dT(gq*.0067+.6),g3=dT(gp*1.7);c*=(.84+.32*g4.b)*(.9+.2*g1.b);vec3 sand=mix(c*(.88+.24*g3.g),vec3(.17,.18,.085),smoothstep(.5,.62,g1.r*.45+g3.b*.55)*smoothstep(.42,.62,g4.g)*.5),grs=mix(c*(.64+.72*g3.r),vec3(.24,.18,.11),smoothstep(.6,.72,g1.g*.45+g4.g*.55)*.5);c=mix(sand,grs,gr);
  if(st>.001){float la=dT(vec2((vRtPos.y+(g4.g-.5)*30.)*.0117,.37)).g,wx=vRtNrm.x*vRtNrm.x/(vRtNrm.x*vRtNrm.x+vRtNrm.z*vRtNrm.z+1e-4);vec3 rk=mix(vec3(.3,.17,.11),vec3(.52,.34,.23),smoothstep(.3,.7,la));rk*=.6+.75*dT(mix(vRtPos.xy,vRtPos.zy,step(.5,wx))*vec2(.037,.0093)).g;c=mix(c,rk,st*.94);}
  diffuseColor.rgb=c;}`,
 mtb:`{vec2 gp=vRtPos.xz,gq=vec2(gp.x*.8-gp.y*.6,gp.x*.6+gp.y*.8);float ea=vColor.a;vec3 c=diffuseColor.rgb;diffuseColor.a=1.;vec4 g1=dT(gp*.021+.3),g3=dT(gp*1.7),g5=dT(gq*.47+.2);
  vec3 fl=c*(.8+.4*g1.b)*(.68+.64*g3.r);fl=mix(fl,vec3(.2,.135,.07)*(.75+.6*g3.g),smoothstep(.52,.7,g1.g*.5+g5.r*.5)*.55);float e=smoothstep(.36,.6,ea+(g5.g*.5+g3.b*.5-.5)*.5);
  vec3 er=mix(vec3(.3,.165,.08),vec3(.43,.265,.14),g5.r)*(.8+.4*g1.b)*(.82+.36*g3.g);er=mix(er,vec3(.44,.34,.24),smoothstep(.66,.78,g3.r*.55+g5.b*.45)*.45);diffuseColor.rgb=mix(fl,er,e);}`,
-hwy:`{vec2 gp=vRtPos.xz;vec4 g1=dT(gp*.019),g3=dT(gp*.23);vec3 c=diffuseColor.rgb*(.9+.2*g1.g)*(.94+.12*g3.g);diffuseColor.rgb=mix(c,vec3(.52,.4,.27),smoothstep(.45,.8,g1.b)*.3);}`,
+hwy:`{vec2 gp=vRtPos.xz;vec4 g1=dT(gp*.019),g2=dT(vec2(gp.x*.8-gp.y*.6,gp.x*.6+gp.y*.8)*.0047+.37),g3=dT(gp*.23);vec3 c=diffuseColor.rgb*(.9+.2*g1.g)*(.94+.12*g3.g);diffuseColor.rgb=mix(c,vec3(.52,.4,.27),smoothstep(.5,.75,g2.g*.6+g1.b*.4)*.34);}`,
 stucco:`{diffuseColor.rgb*=diffuseColor.rgb;vec3 an=abs(vRtNrm);vec2 su=an.y>.6?vRtPos.xz:an.x>an.z?vRtPos.zy:vRtPos.xy;diffuseColor.rgb*=.82+.36*dT(su*.06).g;}`,
 paint:`{diffuseColor.rgb*=vColor.rgb;diffuseColor.rgb*=.85+.3*dT((abs(vRtNrm.x)>.5?vRtPos.zy:vRtPos.xy)*.19).g;}`,
-cob:`{vec2 gp=vRtPos.xz;float px=length(fwidth(gp))/.17,k=1.-clamp(px*1.5-.3,0.,1.);vec4 g1=dT(gp*.017),g3=dT(gp*.031+.7);vec2 b0=(gp+(g3.gb-.5)*.2)/vec2(.25,.17);float rw=floor(b0.y);b0.x+=mod(rw,2.)*.5+.16*rtHash(vec2(rw,3.));vec2 bf=abs(fract(b0)-.5);float h=rtHash(floor(b0));vec2 e=1.-smoothstep(vec2(.33),vec2(.49),bf+.05*h);vec3 c=diffuseColor.rgb*mix(1.,(.72+.54*h)*mix(.5,1.,e.x*e.y),k)*(.76+.48*g1.g);diffuseColor.rgb=mix(c,vec3(.5,.39,.27),smoothstep(.5,.78,g1.b)*.35+.06);}`,
+cob:`{vec2 gp=vRtPos.xz;float px=length(fwidth(gp))/.17,k=1.-clamp(px*1.5-.3,0.,1.);vec4 g1=dT(gp*.017),g3=dT(gp*.031+.7);vec2 b0=(gp+(g3.gb-.5)*.2)/vec2(.25,.17);float rw=floor(b0.y);b0.x+=mod(rw,2.)*.5+.16*rtHash(vec2(rw,3.));vec2 bf=abs(fract(b0)-.5);float h=rtHash(floor(b0));vec2 e=1.-smoothstep(vec2(.33),vec2(.49),bf+.05*h);vec3 c=diffuseColor.rgb*mix(1.,(.72+.54*h)*mix(.5,1.,e.x*e.y),k)*(.76+.48*g1.g);diffuseColor.rgb=mix(c,vec3(.5,.39,.27),smoothstep(.5,.78,g1.b*.6+g3.g*.4)*.35+.06);}`,
 dirt:`{vec2 gp=vRtPos.xz,gq=vec2(gp.x*.8-gp.y*.6,gp.x*.6+gp.y*.8);vec4 g1=dT(gp*.021),g2=dT(gq*.0087+.3),g3=dT(gp*.7);vec3 c=diffuseColor.rgb*(.78+.44*g1.g)*(.86+.28*g3.g);c=mix(c,c*vec3(.7,.64,.58),smoothstep(.44,.68,g2.g));diffuseColor.rgb=mix(c,c*vec3(.3,.27,.26),smoothstep(.6,.86,g1.r*.62+g3.b*.38)*.8);}`,
 clad:`{diffuseColor.rgb*=diffuseColor.rgb;vec3 an=abs(vRtNrm),c=diffuseColor.rgb;if(an.y>.6)c*=.82+.36*dT(vRtPos.xz*.05).g;else{vec2 su=vec2(an.x>an.z?vRtPos.z:vRtPos.x,vRtPos.y);float k=1.-smoothstep(.25,.8,fwidth(su.x)/.24),f=fract(su.x/.24),rb=smoothstep(.06,.2,f)*(1.-smoothstep(.58,.72,f)),ed=smoothstep(.03,.1,f)*(1.-smoothstep(.16,.24,f))-smoothstep(.54,.6,f)*(1.-smoothstep(.7,.78,f));vec4 s0=dT(su*.047);c*=(.9+.2*s0.g)*(1.+k*(.1*rb-.05+.13*ed));c=mix(c,vec3(.5,.37,.24),(1.-smoothstep(0.,2.6,su.y))*(.12+.4*s0.b));}diffuseColor.rgb=c;}`,
 yard:`{vec2 gp=vRtPos.xz,sq=gp/vec2(4.6,5.4);vec4 g1=dT(gp*.019),g3=dT(gp*.23);vec2 se=abs(fract(sq)-.5),sw=fwidth(sq)*.75,sj=smoothstep(vec2(.4955)-sw,vec2(.4975)+sw,se)*clamp(vec2(.005)/max(sw,vec2(.0015)),0.,1.);vec3 c=diffuseColor.rgb*(.88+.2*rtHash(floor(sq)*1.37+3.))*(.86+.28*g1.g)*(.93+.14*g3.g);c=mix(c,vec3(.55,.42,.28),smoothstep(.46,.74,g1.b)*.28);diffuseColor.rgb=c*(1.-.45*max(sj.x,sj.y));}`,
@@ -1972,7 +1972,7 @@ const RED={m:null};
 const cut=(s,a,b,r)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw new Error('red rock: '+a);return s.slice(0,i)+r+s.slice(j+b.length)};
 GROUNDS.red=cut(GROUNDS.land,' if(st>.001){','*detK;}\n',` float hi=smoothstep(3.,14.,vRtPos.y)*(1.-gr);c=mix(c,vec3(.40,.165,.085)*(.8+.4*g1.g)*(.86+.28*g2.g),hi*smoothstep(.985,.88,ln.y)*.8);
  /* juniper bushes on the slopes */
- if(hi>.01&&st<.99){vec2 jp=gp/7.3,ji=floor(jp);float ja=max(length(dFdx(jp)),length(dFdy(jp))),jh=rtHash(ji),jr=.075+.15*rtHash(ji+5.);vec2 jv=(fract(jp)-vec2(rtHash(ji+3.),rtHash(ji+17.))*.5-.25)/jr,js=normalize(rtSunD.xz+1e-4);float jn=(dT(gp*.21).g-.5)*2.2+(dT(gp*.67+.3).b-.5)*1.5,jd=length(jv)*(1.+jn*(1.-smoothstep(.12,.5,ja))),je=length(jv+js*.75)*(1.+jn*.6),jz=step(.42,jh),jf=smoothstep(.25,.9,ja),jw=smoothstep(55.,120.,gd)*(1.-st)*hi;c*=1.-.52*jz*(1.-jf)*jw*(1.-smoothstep(.7,1.15,je))*step(.02,rtSunD.y);float jk=mix((1.-smoothstep(.72,1.,jd))*jz,.075,jf)*jw;c=mix(c,mix(vec3(.034,.044,.018),vec3(.135,.150,.062),clamp(dot(jv,js)*.42+.42+jn*.35,0.,1.))*(.75+.5*g2.b),min(1.,jk));}
+ if(hi>.01&&st<.99){vec2 jp=gp/7.3,ji=floor(jp);float ja=max(length(dFdx(jp)),length(dFdy(jp))),jh=rtHash(ji),jr=.075+.15*rtHash(ji+5.);vec2 jv=(fract(jp)-vec2(rtHash(ji+3.),rtHash(ji+17.))*.5-.25)/jr,js=normalize(rtSunD.xz+1e-4);float jn=(dT(gp*.21).g-.5)*2.2+(dT(gp*.67+.3).b-.5)*1.5,jd=length(jv)*(1.+jn*(1.-smoothstep(.12,.5,ja))),je=length(jv+js*.75)*(1.+jn*.6),jz=step(.42,jh),jf=smoothstep(.1,.42,ja),jx=max(.14,ja*.9/jr),jw=smoothstep(55.,120.,gd)*(1.-st)*hi;c*=1.-.52*jz*(1.-jf)*jw*(1.-smoothstep(.925-jx*1.6,.925+jx*1.6,je))*step(.02,rtSunD.y);float jk=mix((1.-smoothstep(.86-jx,.86+jx,jd))*jz,.12,jf)*jw;c=mix(c,mix(vec3(.034,.044,.018),vec3(.135,.150,.062),clamp(dot(jv,js)*.42+.42+jn*.35,0.,1.))*(.75+.5*g2.b),min(1.,jk));}
  if(st>.001){/* level layers, cracks that run down, dark streaks where the water runs, and pale sandstone on the highest tops */
   float wx=ln.x*ln.x/(ln.x*ln.x+ln.z*ln.z+1e-4),fd=1.-smoothstep(250.,1300.,gd),y=vRtPos.y+(g0.g-.5)*18.+(g4.g-.5)*8.;
   float la=texture2DLodEXT(detT,vec2(.37,y*.0051),1.).g,lb=dT(vec2(.11,y*.034)).b,cr=mix(dT(vRtPos.xy*vec2(.029,.0058)).g,dT(vRtPos.zy*vec2(.029,.0058)+.4).g,wx),sk=mix(dT(vRtPos.xy*vec2(.083,.0041)+.2).r,dT(vRtPos.zy*vec2(.083,.0041)+.7).r,wx),fn=mix(dT(vRtPos.xy*vec2(.11,.15)).b,dT(vRtPos.zy*vec2(.11,.15)).b,wx),fg=mix(dT(vRtPos.xy*.61).b,dT(vRtPos.zy*.61).b,wx);
@@ -1980,7 +1980,8 @@ GROUNDS.red=cut(GROUNDS.land,' if(st>.001){','*detK;}\n',` float hi=smoothstep(3
   rk*=mix(1.,.76+.48*smoothstep(.34,.66,lb),.62*fd+.15);rk*=mix(1.,.50+.95*cr,.85);rk*=mix(1.,.78+.44*fn,fd*detK)*mix(1.,.82+.36*fg,nr*detK);rk=mix(rk,rk*vec3(.46,.40,.42),smoothstep(.56,.74,sk*.7+cr*.3)*.6);
   c=mix(c,rk,st*.96);dtH+=(cr*.95+lb*.34*fd+fn*.24*fd+fg*.05*nr)*st*fd*(1.-smoothstep(110.,520.,gd))*detK;}
 `);
-PH_G.red=cut(PH_G.land,' if(st>.001){','c=mix(c,rk,st*.94);}',` float hi=smoothstep(3.,14.,vRtPos.y)*(1.-gr);c=mix(c,vec3(.40,.165,.085)*(.8+.4*g1.g),hi*smoothstep(.985,.88,vRtNrm.y)*.8);c=mix(c,vec3(.050,.066,.028),smoothstep(.60,.70,dT(gq*.043).r)*hi*(1.-st)*.7);
+PH_G.red=cut(PH_G.land,' if(st>.001){','c=mix(c,rk,st*.94);}',` float hi=smoothstep(3.,14.,vRtPos.y)*(1.-gr);c=mix(c,vec3(.40,.165,.085)*(.8+.4*g1.g),hi*smoothstep(.985,.88,vRtNrm.y)*.8);float jt=dT(gp*.21).g;if(hi>.01&&st<.99){vec2 jp=gp/7.3,ji=floor(jp);float ja=max(length(dFdx(jp)),length(dFdy(jp))),jr=.075+.15*rtHash(ji+5.),jn=(jt-.5)*2.2+(g3.b-.5)*1.5,jx=max(.14,ja*.9/jr);vec2 jv=(fract(jp)-vec2(rtHash(ji+3.),rtHash(ji+17.))*.5-.25)/jr;
+  float jd=length(jv)*(1.+jn*(1.-smoothstep(.12,.5,ja))),jk=mix((1.-smoothstep(.86-jx,.86+jx,jd))*step(.42,rtHash(ji)),.11,smoothstep(.1,.42,ja))*smoothstep(55.,120.,length(vRtPos-cameraPosition))*(1.-st)*hi;c=mix(c,mix(vec3(.034,.044,.018),vec3(.135,.150,.062),clamp(.5+jn*.35,0.,1.)),jk);}
  if(st>.001){float wx=step(.5,vRtNrm.x*vRtNrm.x/(vRtNrm.x*vRtNrm.x+vRtNrm.z*vRtNrm.z+1e-4)),y=vRtPos.y+(g4.g-.5)*22.;vec2 rp=mix(vRtPos.xy,vRtPos.zy,wx);float cr=dT(rp*vec2(.029,.0058)).g,la=dT(vec2(.37,y*.0051)).g,lb=dT(vec2(.11,y*.034)).b;vec3 rk=mix(vec3(.29,.088,.040),vec3(.47,.19,.092),smoothstep(.30,.70,la*.55+cr*.45));rk=mix(rk,vec3(.60,.42,.27),smoothstep(165.,235.,y+(cr-.5)*70.)*.8);rk*=.84+.32*smoothstep(.34,.66,lb);rk*=.50+.95*cr;c=mix(c,rk,st*.96);}`);
 PH_LAND.add('red')}
 function redMat(){if(RED.m)return RED.m;const m=RED.m=patchRT(std({vertexColors:true,color:0xffffff,roughness:.97,metalness:0,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:4}),{g:'red'}),ob=m.onBeforeCompile,key=m.customProgramCacheKey;m.customProgramCacheKey=()=>key()+'red';
@@ -3079,11 +3080,14 @@ function hwNear(x,z,lim=130){let m=999,k=-1;if(z<330||z>1040||x>3120)return[m,k]
 const PADS=[[2322,776,17,66]];
 /* 0 in the middle of the valley, 1 at the foot of the hills round it */
 const valE=(x,z)=>Math.hypot((x-MEX.x)/930,(z-MEX.z)/610);
+/* The town stands on level ground: 0 under its streets and yards, else the metres to them. The packed heights leave bumps of up to 30 cm everywhere, and in the
+   valley they came through the streets: close by one saw sand, from the air the grey street under it, and both flickered in between. */
+const townOut=(x,z)=>Math.max(0,3046-x,x-4102,430-z,z-1300);
 function hillBuild(){const{S,nx,nz}=HG,H=HG.h=mtUnpack(MTDATA.D,nx,nz,.6);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=HILLS.x0+i*S,z=HILLS.z0+j*S;let h=H[j*nx+i];const[d,k]=hwNear(x,z,300);
       if(k>=0)h=lerp(HWP[k].y,h,ss((d-21)/62));
       for(const[a,b,r,y]of PADS){const q=Math.hypot(a-x,b-z);h=lerp(y,h,ss((q-r)/16))}
-      if(i===0||j===0||i===nx-1||j===nz-1)h=0;H[j*nx+i]=Math.max(0,h);if(h>HG.top)HG.top=h}
+      h*=ss((townOut(x,z)-14)/40);if(i===0||j===0||i===nx-1||j===nz-1)h=0;H[j*nx+i]=Math.max(0,h);if(h>HG.top)HG.top=h}
   /* every square of the net is folded along the line that runs more level, so steep sides come out smooth */
   const Q=HG.q=new Uint8Array(nx*nz);for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const k=j*nx+i;Q[k]=Math.abs(H[k]-H[k+nx+1])<Math.abs(H[k+1]-H[k+nx])?1:0}}
 /* the height under x,z, on the same triangles that are drawn */
@@ -3137,7 +3141,10 @@ function buildHills(){const{S,nx,nz,h}=HG,C=new Float32Array(nx*nz*3),N=new Floa
 /* ---------- the road over the pass ---------- */
 const HWW=6.6;
 function highway(){const T=ctex(128,512,x=>{x.fillStyle='#57524b';x.fillRect(0,0,128,512);for(let i=0;i<2600;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,238,205':'20,16,12'},${.03+Math.random()*.05})`;x.fillRect(Math.random()*128,Math.random()*512,1+Math.random()*3,1+Math.random()*3)}for(const u of[34,94]){const g=x.createLinearGradient(u-15,0,u+15,0);g.addColorStop(0,'rgba(20,16,12,0)');g.addColorStop(.5,'rgba(20,16,12,.2)');g.addColorStop(1,'rgba(20,16,12,0)');x.fillStyle=g;x.fillRect(u-15,0,30,512)}for(const[a,b]of[[0,10],[128,118]]){const g=x.createLinearGradient(a,0,b,0);g.addColorStop(0,'rgba(205,170,120,.95)');g.addColorStop(1,'rgba(205,170,120,0)');x.fillStyle=g;x.fillRect(Math.min(a,b),0,10,512)}x.fillStyle='rgba(236,232,220,.85)';x.fillRect(11,0,2.4,512);x.fillRect(114.6,0,2.4,512);x.fillStyle='rgba(238,184,56,.95)';x.fillRect(62.8,40,2.4,190);x.fillRect(62.8,296,2.4,190)},{});
-  T.wrapS=T.wrapT=THREE.RepeatWrapping;const ps=[],uv=[],ix=[],nr=[],q=new V3(),LAT=[-HWW,-HWW*.5,0,HWW*.5,HWW];HWP.forEach((p,i)=>{LAT.forEach((l,k)=>{const x=p.x+p.nx*l,z=p.z+p.nz*l;ps.push(x,landY(x,z)+.05,z);landN(x,z,q);nr.push(q.x,q.y,q.z);uv.push(k/4,p.s/22)});if(i)for(let k=0;k<4;k++){const a=(i-1)*5+k,b=a+5;ix.push(a,b,a+1,a+1,b,b+1)}});
+  T.wrapS=T.wrapT=THREE.RepeatWrapping;const ps=[],uv=[],ix=[],nr=[],q=new V3(),LAT=[-4,-3,-2,-1,0,1,2,3,4].map(k=>k*HWW/4),ROW=[],hy=(p,l)=>landY(p.x+p.nx*l,p.z+p.nz*l);
+  /* a row of corners every 6 m, and closer together where the ground bends in between: or else sand comes through the road */
+  HWP.forEach((p,i)=>{ROW.push(p);const n=HWP[i+1];if(!n)return;const at=t=>({x:lerp(p.x,n.x,t),z:lerp(p.z,n.z,t),nx:lerp(p.nx,n.nx,t),nz:lerp(p.nz,n.nz,t),s:lerp(p.s,n.s,t)});let d=0;for(const t of[.25,.5,.75]){const m=at(t);for(const l of LAT)d=Math.max(d,Math.abs(hy(m,l)-lerp(hy(p,l),hy(n,l),t)))}const k=clamp(Math.ceil(d/.025),1,6);for(let j=1;j<k;j++)ROW.push(at(j/k))});
+  ROW.forEach((p,i)=>{LAT.forEach((l,k)=>{const x=p.x+p.nx*l,z=p.z+p.nz*l;ps.push(x,landY(x,z)+.05,z);landN(x,z,q);nr.push(q.x,q.y,q.z);uv.push(k/8,p.s/22)});if(i)for(let k=0;k<8;k++){const a=(i-1)*9+k,b=a+9;ix.push(a,b,a+1,a+1,b,b+1)}});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);const m=mesh(g,patchRT(std({map:T,roughness:.93,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-10}),{g:'hwy'}));m.receiveShadow=true;m.userData.road=1;cityG.add(m);
   /* crash barriers where the ground falls away, wooden poles with wires on the other side */
   const RL=[],PO=[],TP=[],W=[];for(let i=2;i<HWP.length-6;i++){const p=HWP[i],n=HWP[i+1];for(const s of[-1,1]){const l=s*(HWW+.9),x=p.x+p.nx*l,z=p.z+p.nz*l,drop=landY(p.x+p.nx*s*46,p.z+p.nz*s*46)-p.y;if(p.x<1560||drop>-2.4||PADS.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+3))continue;const x2=n.x+n.nx*l,z2=n.z+n.nz*l;RL.push([x,landY(x,z),z,x2,landY(x2,z2),z2]);PO.push([x,landY(x,z),z]);addSolid(worlds.city,{k:'box',x0:Math.min(x,x2)-.12,x1:Math.max(x,x2)+.12,z0:Math.min(z,z2)-.12,z1:Math.max(z,z2)+.12,y0:p.y-1,y1:p.y+.8,thin:1})}
@@ -3354,11 +3361,11 @@ function mexFloor(){const g=GRIDS.mex,S=flatPiece(),A=flatPiece(),C=flatPiece(),
     /* kerbs, painted yellow at the corners */for(const[p,q,r,s]of[[x0,x1,z0,z0+.16],[x0,x1,z1-.16,z1],[x0,x0+.16,z0,z1],[x1-.16,x1,z0,z1]]){const X=q-p>r-r+1&&q-p>s-r;const l=X?q-p:s-r,cut=[0,3.2,l-3.2,l];for(let i=0;i<3;i++){const c=i===1?0xb8b0a2:0xd8b02c;X?mxBox(p+cut[i],p+cut[i+1],0,.1,r,s,c,{near:1,k:.8}):mxBox(p,q,0,.1,r+cut[i],r+cut[i+1],c,{near:1,k:.8})}}}
   S.mesh(patchRT(std({color:0xcbb596,roughness:.93}),{g:'walk'}));
   for(const[ns,k,a,b]of MXROADS){const c=(ns?g.x:g.z)[k+ROADN],h=(ns?g.xw:g.zw)[k+ROADN];if(!ns&&k===0)continue;const P=Math.abs(k)<=3&&(ns?k<=4:true)?C:K,y=P===C?.034:.028;ns?P.rect(c-h,c+h,a,b,y,uv):P.rect(a,b,c-h,c+h,y,uv)}
-  const po=n=>({polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-3*n});K.mesh(patchRT(std({color:0x8f8778,roughness:.94,...po(2)}),{g:'hwy'}));C.mesh(patchRT(std({color:0x8c8071,roughness:.9,...po(2)}),{g:'cob'}));
+  const po=n=>({polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-3*n});K.mesh(patchRT(std({color:0x8f8778,roughness:.94,...po(2)}),{g:'hwy'}));C.mesh(patchRT(std({color:0x8c8071,roughness:.9,...po(3)}),{g:'cob'}));
   /* the boulevard, widening from the road that comes over the mountains */
   const bz=MEX.z,xa=HWP[HWP.length-1].x-2,xb=MEX.x+TOWN.X[TOWN.X.length-1]+46,T=ctex(256,512,x=>{x.fillStyle='#4f4b46';x.fillRect(0,0,256,512);for(let i=0;i<5200;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,238,205':'20,16,12'},${.02+Math.random()*.05})`;x.fillRect(Math.random()*256,Math.random()*512,1+Math.random()*3,1+Math.random()*3)}for(const[a,b]of[[0,14],[256,242]]){const g=x.createLinearGradient(a,0,b,0);g.addColorStop(0,'rgba(205,170,120,.8)');g.addColorStop(1,'rgba(205,170,120,0)');x.fillStyle=g;x.fillRect(Math.min(a,b),0,14,512)}x.fillStyle='rgba(238,234,222,.85)';for(const u of[66,190])for(const v of[30,286])x.fillRect(u-2,v,4,130);x.fillStyle='rgba(238,184,56,.95)';x.fillRect(108,0,3,512);x.fillRect(145,0,3,512)});
   {const L=[[xa,HWW]];for(let i=0;i<=14;i++)L.push([lerp(xa+36,xb,i/14),9]);for(let i=0;i<L.length-1;i++){const[a,p]=L[i],[b,q]=L[i+1],n=A.ps.length/3;for(const[X,Z,u]of[[a,-p,0],[b,-q,0],[b,q,1],[a,p,1]])A.v(X,.038,bz+Z,u,X/36);A.ix.push(n,n+2,n+1,n,n+3,n+2)}}
-  A.mesh(patchRT(std({map:T,roughness:.92,...po(3)}),{g:'hwy'}));
+  A.mesh(patchRT(std({map:T,roughness:.92,...po(4)}),{g:'hwy'}));
   /* stripes to cross on */
   const Z=flatPiece();for(const[ns,k,a,b]of MXROADS)if(ns&&Math.abs(k)<7){const x=g.x[k+ROADN];for(const s of[-1,1]){const zc=bz+s*0,h=g.xw[k+ROADN];for(let i=0;i<9;i++){const q=-8.2+i*2.05;Z.rect(x+s*(h+1.2)-.0-1.4,x+s*(h+1.2)+1.4,bz+q-.5,bz+q+.5,.05,uv)}}}Z.mesh(patchRT(std({color:0xd8d2c2,roughness:.9,...po(5)}),{g:'hwy'}))}
 /* street lamps, wooden and concrete poles with their tangle of cables, the green strip in the middle of the boulevard */
@@ -5724,6 +5731,13 @@ function updTanks(dt){if(!running)return;
 function collideBig(p,r,v){collideMach(p,r);for(const t of tanks){const dx=p.x-t.pos.x,dz=p.z-t.pos.z;if(dx*dx+dz*dz>30||p.y>t.pos.y+2.3)continue;const co=Math.cos(t.yaw),si=Math.sin(t.yaw),lf=co*dx-si*dz,lr=si*dx+co*dz,hx=t.L/2+r,hz=t.W/2+r;if(Math.abs(lf)>=hx||Math.abs(lr)>=hz)continue;
     if(hx-Math.abs(lf)<hz-Math.abs(lr)){const s=Math.sign(lf),d=hx-Math.abs(lf);p.x+=co*s*d;p.z+=-si*s*d}else{const s=Math.sign(lr),d=hz-Math.abs(lr);p.x+=si*s*d;p.z+=co*s*d}}
   for(const h of helis){if(h===pl.heli||h.dead)continue;const dx=p.x-h.pos.x,dz=p.z-h.pos.z,d=Math.hypot(dx,dz);if(d>2.3+r||p.y>h.pos.y+2.8||p.y+1.7<h.pos.y)continue;const k=(2.3+r-d)/(d||1);p.x+=dx*k;p.z+=dz*k}}
+/* High over everything nothing is close to the eye, so there the picture begins further away. Its depth is finest where it begins and gets coarser with the square of
+   the distance: with a beginning at a hand's breadth, roofs and other thin sheets far below flickered. Called at the end of updateCamera; on the ground it changes nothing. */
+const _cnS=[],CNG={x:1e9,z:0,y:0};
+function camNear(){if(mapName!=='city'||pl.car||pl.tank||pl.chute||GH.state)return;const c=cam.position;let y=landY(c.x,c.z);
+  /* on foot: never while you stand, and a jump counts from where you stood */if(!pl.heli){if(pl.ground){CNG.x=c.x;CNG.z=c.z;CNG.y=pl.p.y;return}if(Math.hypot(c.x-CNG.x,c.z-CNG.z)<9)y=Math.max(y,CNG.y)}
+  if(c.y<y+10)return;nearSolids(c.x-6,c.z-6,c.x+6,c.z+6,_cnS);for(const s of _cnS)if(s.y1>y)y=s.y1;
+  /* what you fly yourself is in the picture too */const n=Math.min(lerp(cam.near,1.5,ss((c.y-y-10)/25)),pl.heli?(c.distanceTo(pl.heli.pos)-7)*.4:2);if(n>cam.near){cam.near=n;cam.updateProjectionMatrix()}}
 function heliCam(dt){const h=pl.heli;chase.idle+=dt;if(chase.idle>1.6)chase.off=dampA(chase.off,0,2,dt);
   const fwdYaw=h.yaw-PI/2;chase.yaw=chase.init?dampA(chase.yaw,fwdYaw,3,dt):fwdYaw;const yaw=chase.yaw+chase.off,pit=chase.pitch+.12,dist=16;
   const tgt=h.pos.clone().add(new V3(0,2.4,0)),back=new V3(Math.sin(yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit));
@@ -6782,7 +6796,7 @@ function joinTry(code,n,back){netClear();const tok=++NJ.tok,live=()=>tok===NJ.to
     conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t+modeAlone())}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
   peer.on('error',fail)}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='84';
+const BUILD='85';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -15508,7 +15522,7 @@ function updateCamera(dt){coLate(dt);FPC.on=false;if(FPC.was)FPC.was--;
     if(pl.carAim&&pl.car){const c=pl.car,rx=Math.sin(c.yaw),rz=Math.cos(c.yaw),fx=Math.cos(c.yaw),fz=-Math.sin(c.yaw),o=-(c.W/2+.38);cam.position.set(c.pos.x+rx*o+fx*.15,c.pos.y+c.H*.86+.2,c.pos.z+rz*o+fz*.15)}
     else{pl.eye=COV.on?damp(pl.eye||1.62,covEye(ss(COV.k)),COV.k>0?40:10,dt):damp(pl.eye||1.62,CHILL.on?CHILL.eyeN||CHILL.eye:HLP.on?.4:DZ.trip>0?.55:pl.crouch?.98:1.62,CHILL.on?4:10,dt);cam.position.set(pl.p.x+COV.ox,pl.p.y+pl.eye-Math.abs(Math.cos(bobPh))*.035*amt-land*.6,pl.p.z+COV.oz)}
     cam.rotation.set(pl.pitch+rand(-1,1)*shake,pl.yaw+rand(-1,1)*shake,rollKick+Math.sin(bobPh)*.004*amt+(HLP.tilt=damp(HLP.tilt,HLP.on?.42:0,4,dt)))}
-  cam.updateMatrixWorld();
+  camNear();cam.updateMatrixWorld();
   camF.set(0,0,-1).applyQuaternion(cam.quaternion);camR.set(1,0,0).applyQuaternion(cam.quaternion);camU.set(0,1,0).applyQuaternion(cam.quaternion);
   sky.position.copy(cam.position);
   const focus=snapShadow(pl.car?pl.car.pos:pl.p);sun.position.copy(focus).addScaledVector(DAY.sq,200);sun.target.position.copy(focus);
@@ -15634,7 +15648,7 @@ const phCrown=k=>PALM.lo[k].c.geometry;
 /* called for every picture: is what we have still right? */
 function phPicUpd(force){if(mapName!=='city'||!RTC.main){PHU.phR.value.z=PHU.phQ.value.z=0;return}if(!PHP.sc)phPicInit();const c=cam.position,rt=RTC[REG.k],lg=(n,s)=>Math.log2(n/s)-.4,N=PHP.N;
   const turn=!(force||PHP.k!==REG.k||PHP.old);if(!turn||PHP.sunF.dot(SUN)<.9987){PHP.sunF.copy(SUN);PHP.k=REG.k;const[x,z,s]=REG.k==='mex'?[2760,100,1600]:[-1250,-1280,2560];phDraw(PHP.far,x,z,s,true);PHU.phR.value.set(x,z,1/s,lg(1024,s));PHP.old=false;if(turn)return;PHP.x=1e9}
-  if(c.y-landY(c.x,c.z)>140){PHU.phQ.value.z=0;PHP.x=1e9;return}
+  if(c.y-landY(c.x,c.z)>(PHP.x<1e8?150:130)){PHU.phQ.value.z=0;PHP.x=1e9;return}
   if(Math.max(Math.abs(c.x-PHP.x),Math.abs(c.z-PHP.z))>60||PHP.sunN.dot(SUN)<(DAY.n>.5?.9996:.99992)){PHP.sunN.copy(SUN);PHP.x=c.x;PHP.z=c.z;const e=N/1024,x=Math.round((c.x-N/2)/e)*e,z=Math.round((c.z-N/2)/e)*e;phDraw(PHP.near,x,z,N,false);PHU.phQ.value.set(x,z,1/N,lg(1024,N))}}
 /* ---------- phones: only what is near you and in front of you ----------
    A phone can draw a few hundred thousand triangles, not four million, and a page that takes a gigabyte is thrown out. So everything
@@ -15820,7 +15834,7 @@ function phHills(C,N){const{S,nx,nz,h,q}=HG,n=nx*nz,P=new Float32Array(n*3),c=ne
 function phLand(m,nx,nz){const g=m.geometry,A=g.index.array,has=new Uint8Array(nx*nz);for(let i=0;i<A.length;i+=6)has[A[i]]=1;const G=new THREE.BufferGeometry();G.setAttribute('position',g.attributes.position);G.setAttribute('normal',ph8(g.attributes.normal.array,nx*nz));G.setAttribute('color',ph16(g.attributes.color.array,3));PHK.land=()=>phNet(G,m.material,nx,nz,(i,j)=>has[j*nx+i],null,330,900);m.geometry=new THREE.BufferGeometry();m._off=true;m.visible=false}
 /* the last step: the ground, and every wide mesh */
 function phMelts(){for(const k of['land','hills','mtb','bb'])if(PHK[k])PHK[k]();const wide=[];for(const o of cityG.children)if(o.isMesh&&!o.isInstancedMesh&&!o._phr&&!o._off&&o.visible&&!Array.isArray(o.material)&&o.geometry.attributes.position){const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3;if(n<700)continue;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius>140)wide.push(o)}
-  for(const o of wide){const t=o.material;phMelt(o,{big:70,df:t.isMeshBasicMaterial?5:o.geometry.attributes.normal&&o.geometry.attributes.normal.getY(0)>.9?2.4:1,mx:1300})}PHK.wide=wide.length}
+  for(const o of wide){const t=o.material;phMelt(o,{big:70,df:t.isMeshBasicMaterial||o.userData.road?5:o.geometry.attributes.normal&&o.geometry.attributes.normal.getY(0)>.9?2.4:1,mx:1300})}PHK.wide=wide.length}
 /* ---------- phones: people and cars ----------
    Everybody is made of boxes, so all boxes of all people in view are drawn at once. Cars you don't sit in are drawn by kind: a careful
    copy close by, a rough one down the street, a very rough one at its end. A soft dark patch under each of them holds them to the ground. */
@@ -15911,11 +15925,11 @@ function phGun(w){const m=w.model,mv=PHG.mv||(PHG.mv=new Set());let L=m._gl;if(!
   m.updateMatrixWorld(true);const by=new Map(),inv=new THREE.Matrix4();for(const o of L.L){const t=o.material;if(!o.visible||mv.has(o)||o.userData.myth||Array.isArray(t)||t.transparent||Object.prototype.hasOwnProperty.call(t,'onBeforeCompile')||!o.geometry.attributes.normal||o.geometry.attributes.color)continue;let p=o.parent,ok=true;while(p&&!mv.has(p)){if(!p.visible||p.userData.myth||p.userData.rest)ok=false;p=p.parent}if(!p||!ok)continue;let q=by.get(p);if(!q)by.set(p,q=new Map());let l=q.get(t);if(!l)q.set(t,l=[]);l.push(o)}
   for(const[p,q]of by){inv.copy(p.matrixWorld).invert();for(const[t,l]of q){if(l.length<2)continue;const g=mergeGeos(l.map(o=>({g:o.geometry,m:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)}))),x=new THREE.Mesh(g,t);x._gm=true;x.userData.m0=l[0].userData.m0;x.frustumCulled=false;p.add(x);m._gb.push(x);for(const o of l)o._off=true}}L.n=m.children.length}
 /* the picture is as sharp as this phone can draw it at a steady pace. When the machine room (not the painter) is what takes the time, things are drawn less far instead */
-const PHZ={r:0,max:2,n:0,sum:0,js:0,up:0,wait:0,bad:0,t:0};
+const PHZ={r:0,go:0,max:2,n:0,sum:0,js:0,up:0,wait:0,bad:0,t:0};
 function phRes(r){PHZ.r=r;renderer.setPixelRatio(r);renderer.setSize(innerWidth,innerHeight,false)}
 function phPace(ms,js){if(TEST||document.hidden||!running)return;if(ms>200){PHZ.n=PHZ.sum=PHZ.js=0;return}PHZ.n++;PHZ.sum+=ms;PHZ.js+=js;if(PHZ.sum<1400)return;const a=PHZ.sum/PHZ.n,j=PHZ.js/PHZ.n;PHZ.n=PHZ.sum=PHZ.js=0;if(gameT<5)return;PHZ.wait--;
-  if(a>25){if(++PHZ.bad<2)return;PHZ.bad=0;PHZ.wait=12;PHZ.up++;if(j>a*.62&&PHK.q>.55){PHK.q=Math.max(.55,PHK.q-.12);PHK.new=true}else if(PHZ.r>.7)phRes(Math.max(.7,PHZ.r*(a>38?.76:.88)));else if(PHK.q>.55){PHK.q=Math.max(.55,PHK.q-.12);PHK.new=true}}
-  else{PHZ.bad=0;if(a<18.5&&PHZ.wait<=0&&PHZ.up<5){PHZ.wait=5;if(PHK.q<1){PHK.q=Math.min(1,PHK.q+.1);PHK.new=true}else if(PHZ.r<PHZ.max)phRes(Math.min(PHZ.max,PHZ.r*1.12))}}}
+  if(a>25){if(++PHZ.bad<2)return;PHZ.bad=0;PHZ.wait=12;PHZ.up++;if(j>a*.62&&PHK.q>.55){PHK.q=Math.max(.55,PHK.q-.12);PHK.new=true}else if(PHZ.r>.7)PHZ.go=Math.max(.7,PHZ.r*(a>38?.76:.88));else if(PHK.q>.55){PHK.q=Math.max(.55,PHK.q-.12);PHK.new=true}}
+  else{PHZ.bad=0;if(a<18.5&&PHZ.wait<=0&&PHZ.up<5){PHZ.wait=5;if(PHK.q<1){PHK.q=Math.min(1,PHK.q+.1);PHK.new=true}else if(PHZ.r<PHZ.max)PHZ.go=Math.min(PHZ.max,PHZ.r*1.12)}}}
 /* ---------- phones: memory ----------
    A phone may take the graphics chip away from a page that lay in the background. three.js puts back everything it still has a copy of;
    big pictures whose copy was given back (ctex) and pictures the chip has drawn itself are made again here. */
@@ -15954,7 +15968,7 @@ function ppRender(vm){ppSize();const R=renderer,rt=PP.rt;R.setRenderTarget(rt);R
   R.setRenderTarget(rt);const ins=PP.ins=insideLit();PP.mul.u.k.value=ins?.34:.5;PP.mul.u.t.value=PP.a1.texture;R.render(PP.mul.s,PP.cam);if(vm)vm();
   PP.br.u.t.value=rt.texture;PP.br.u.d.value.set(1/PP.w,1/PP.h);ppDraw(PP.br,PP.b1);const G=(a,b,w,h)=>{PP.gs.u.t.value=a.texture;PP.gs.u.d.value.set(1/w,0);ppDraw(PP.gs,b);PP.gs.u.t.value=b.texture;PP.gs.u.d.value.set(0,1/h);ppDraw(PP.gs,a)};G(PP.b1,PP.b1b,PP.w/4,PP.h/4);PP.gs.u.t.value=PP.b1.texture;PP.gs.u.d.value.set(4/PP.w,0);ppDraw(PP.gs,PP.b2);G(PP.b2,PP.b2b,PP.w/12,PP.h/12);
   const F=PP.fin.u;F.t.value=rt.texture;F.b1.value=PP.b1.texture;F.b2.value=PP.b2.texture;F.px.value.set(1/PP.w,1/PP.h);F.gl.value=ins?.7:1;F.cs.value=ins?.1:.26;ppDraw(PP.fin,null)}
-const insideLit=()=>OPEN.some(r=>insideB(r.D))||WH.some(w=>w.near&&whInside(w,pl.p,0));
+const insideLit=()=>OPEN.some(r=>insideB(r.D)&&pl.p.y<r.D.b.y0+r.D.b.h)||WH.some(w=>w.near&&whInside(w,pl.p,0));
 /* ---------- graphics: high, medium, low ---------- */
 const GQN=['low','medium','high'],GQ={bad:0,n:0,sum:0,t:0};
 function gfxQ(){const q=PH?0:GFX.q??2;PP.q=q;PP.on=q>0;DETU.k.value=q>0?1:0;RTU.rtQ.value=q;renderer.setPixelRatio(PH?(PHZ.max=Math.min(devicePixelRatio,2),PHZ.r=PHZ.r||Math.min(devicePixelRatio,1.4)):Math.min(devicePixelRatio,q>0?1.5:1));renderer.setSize(innerWidth,innerHeight,false);if(PP.on&&!PP.geo)ppInit();const b=$('#gQ');if(b){b.textContent='Graphics: '+GQN[q];b.classList.toggle('on',q===2)}}
@@ -15965,7 +15979,7 @@ addEventListener('resize',resize);resize();
 /* one frame on a phone: no finishing pass, the gun lies in front of all because of its depth and not because the depth is wiped */
 function phFrame(vm){if(PHLOST.lost)return;const R=renderer,g=R.getContext();phStore();phEye();phMove();phNear();PHO.left=1;phPicUpd();R.setRenderTarget(null);R.clear();PHU.phK.value=mapName==='city'&&!REG.shut?1:0;phBack();PHK.cut=(.0045*Math.tan(cam.fov*PI/360)/cam.zoom/.767)**2;R.render(scene,cam);PHK.cut=0;PHU.phK.value=0;g.depthRange(0,.02);vm();g.depthRange(0,1);phYellow(R)}
 let last=performance.now(),idleA=0;
-function frame(now){requestAnimationFrame(frame);if(PH){if(now-last<14.5)return;/* sixty pictures a second are enough: more only empties the battery */const d=now-last,t=performance.now();tick(now);phPace(d,performance.now()-t);return}gfxWatch(now-last);tick(now)}
+function frame(now){requestAnimationFrame(frame);if(PH){if(now-last<14.5)return;/* sixty pictures a second are enough: more only empties the battery */const d=now-last,t=performance.now();if(PHZ.go){/* a new size wipes the picture: never after it has been drawn */phRes(PHZ.go);PHZ.go=0}tick(now);phPace(d,performance.now()-t);return}gfxWatch(now-last);tick(now)}
 /* ---------- the five levels, for bike trails and ski runs alike ----------
    k: 0 blue, 1 red, 2 black, 3 double black, 4 triple black. n name, s how hard in words, c colour as a number, css the same as text, m how many diamonds (0: a disc or a square) */
 const DIFF=[{n:'Blue',s:'Easy',c:0x2477d8,css:'#2b82ea',m:0},{n:'Red',s:'Hardish',c:0xd42a2a,css:'#e83a36',m:0},{n:'Black',s:'Hard',c:0x111214,css:'#15171a',m:1},
@@ -17895,8 +17909,8 @@ function dayBeams(dt){const D=DAY,c=mapName==='city',k=c?clamp((D.l-.5)*2.4,0,1)
   B.im.count=n;B.im.visible=n>0;if(n){B.im.instanceMatrix.needsUpdate=true;B.im.material.opacity=(PH?.42:.27)*k}B.pt.visible=m>0;if(m){B.pt.geometry.setDrawRange(0,m);P.needsUpdate=C.needsUpdate=true;B.pt.material.uniforms.k.value=k*(PH?1:.9)}
   /* your own light: the car's, or the torch */
   let w=0;if(k>0&&running&&!REG.shut){if(pl.car&&!pl.car.wreck){const q=pl.car,X=Math.cos(q.yaw),Z=-Math.sin(q.yaw);_dbA.set(q.pos.x+X*q.L*.45,q.pos.y+.78,q.pos.z+Z*q.L*.45);_dbB.set(X,Math.sin(q.pitch)-.045,Z).normalize();w=6.5*k;Q.w=1}
-    else if(!pl.heli&&!pl.tank&&pl.downT<=0){const dark=clamp(1-dayPool(pl.p.x,pl.p.z)*4,0,1)*(1-clamp(WX.ind*1.4,0,1))*clamp((D.n-.55)*3,0,1);_dbA.copy(cam.position).addScaledVector(camR,.22).addScaledVector(camU,-.18);_dbB.copy(camF);w=.92*dark;Q.w=0}}
-  D.tw=damp(D.tw||0,w,w>(D.tw||0)?5:9,dt);if(!(D.tw>.004))D.tw=0;H.w=D.tw;if(w>0){H.x=_dbA.x;H.y=_dbA.y;H.z=_dbA.z;Q.x=_dbB.x;Q.y=_dbB.y;Q.z=_dbB.z}
+    else if(!pl.heli&&!pl.tank&&pl.downT<=0){const dark=clamp(1-dayPool(pl.p.x,pl.p.z)*4*clamp((14-pl.p.y+landY(pl.p.x,pl.p.z))/8,0,1),0,1)*(1-clamp(WX.ind*1.4,0,1))*clamp((D.n-.55)*3,0,1);_dbA.copy(cam.position).addScaledVector(camR,.22).addScaledVector(camU,-.18);_dbB.copy(camF);w=.92*dark;Q.w=0}}
+  D.tw=damp(D.tw||0,w,(w>(D.tw||0)?5:9)/(1+(pl.car?0:Math.hypot(pl.v.x,pl.v.z)*.12)),dt);if(!(D.tw>.004))D.tw=0;H.w=D.tw;if(w>0){H.x=_dbA.x;H.y=_dbA.y;H.z=_dbA.z;Q.x=_dbB.x;Q.y=_dbB.y;Q.z=_dbB.z}
   const A=NTU.ntA.value;A.x=RTU.rtPl.value*.5*D.n;A.y=.34*D.n*(1-(D.ink||0));A.w=c?D.n:0}
 /* ---------- the clock on the screen ---------- */
 const DAYI={sun:'<circle cx="12" cy="12" r="4.600"/><path d="M12 2.300v2.700M12 19v2.700M2.300 12H5M19 12h2.700M5.100 5.100L7 7M17 17l1.900 1.900M18.900 5.100L17 7M7 17l-1.900 1.900"/>',moon:'<path d="M19.800 14.200A8.300 8.300 0 0 1 9.800 4.200a8.300 8.300 0 1 0 10 10z"/>',rise:'<path d="M3 18.500h18M6.500 18.500a5.500 5.500 0 0 1 11 0M12 3v6M9.300 5.700L12 3l2.700 2.700M3.600 13.300l1.900 1M20.400 13.300l-1.900 1"/>',set:'<path d="M3 18.500h18M6.500 18.500a5.500 5.500 0 0 1 11 0M12 3v6M9.300 6.300L12 9l2.700-2.700M3.600 13.300l1.900 1M20.400 13.300l-1.900 1"/>'};
@@ -17956,7 +17970,7 @@ function wxhBlock(bi,bj){const S=12,x0=bi*S,z0=bj*S,u=(bi&7)*16,v=(bj&7)*16,D=WX
   for(let j=0;j<16;j++)for(let i=0;i<16;i++)D[(v+j)*128+u+i]=landY(x0+(i+.5)*.75,z0+(j+.5)*.75)+.02;
   for(const s of _wxl){const a=Math.max(0,Math.ceil((s.x0-x0)/.75-.5)),b=Math.min(15,Math.floor((s.x1-x0)/.75-.5)),c=Math.max(0,Math.ceil((s.z0-z0)/.75-.5)),d=Math.min(15,Math.floor((s.z1-z0)/.75-.5));for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){const k=(v+j)*128+u+i,y=topAt(s,x0+(i+.5)*.75,z0+(j+.5)*.75);if(y>D[k])D[k]=y}}
   WXH.key[(bj&7)*8+(bi&7)]=bi*1e5+bj}
-function wxhUpd(n){const c=cam.position;if(!WXH.t)wxhInit();if(c.y>160){WXU.wxO.value.z=-1;WXH.ok=0;return}
+function wxhUpd(n){const c=cam.position;if(!WXH.t)wxhInit();/* a metre further needs up to one more block */n=Math.max(n,Math.min(8,Math.ceil(Math.hypot(c.x-WXH.x,c.z-WXH.z)*1.2)));WXH.x=c.x;WXH.z=c.z;if(c.y>160){WXU.wxO.value.z=-1;WXH.ok=0;return}
   const b0=Math.round(c.x/12)-4,c0=Math.round(c.z/12)-4;let did=0,miss=0;
   for(let q=0;q<64&&did<n;q++){const o=WXO[q],bi=b0+o[0],bj=c0+o[1];if(WXH.key[(bj&7)*8+(bi&7)]!==bi*1e5+bj){if(did<n){wxhBlock(bi,bj);did++}else miss++}}
   if(!did){WXH.b=(WXH.b+1)%4;if(!WXH.b){WXH.i=(WXH.i+1)&63;wxhBlock(b0+(WXH.i&7),c0+(WXH.i>>3));did=1}WXH.ok=1}
