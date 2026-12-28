@@ -4756,7 +4756,11 @@ const PWI={laser:'<path d="M6 23C14 11 32 11 40 23C32 35 14 35 6 23Z" fill="#fff
 for(const k in PWI)PWI[k]='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="224" height="92" viewBox="0 0 112 46">${PWI[k]}</svg>`);
 const PWW={};for(const k in PWI)PWW[k]={id:'hook',ammo:0,mag:0,icon:PWI[k]};/* what the weapon button on a phone shows */
 /* Infinity, the third admin power: is it on, and what hangs in the air just now. All the rest of it stands behind the other powers */
-const INF={on:false,L:[],rp:[],c:new V3(),near:1.5,veh:false,fl:0,next:0,car:0,vo:-1,im:null,el:null},infOn=()=>INF.on&&ADM.ok&&mapName==='city'&&pl.downT<=0;
+/* powers somebody has been given for a while (give.js, further down): which one, and until when. pwrMay: may this one be used here at all? */
+const GPW={},gpwOn=k=>GPW[k]>performance.now();
+function pwrMay(k){return ADM.ok||gpwOn(k)}
+function pwrAny(){return pwrMay('laser')||pwrMay('purple')}
+const INF={on:false,L:[],rp:[],c:new V3(),near:1.5,veh:false,fl:0,next:0,car:0,vo:-1,im:null,el:null},infOn=()=>INF.on&&pwrMay('infinity')&&mapName==='city'&&pl.downT<=0;
 /* ---------- player ---------- */
 const pl={p:new V3(0,0,8),v:new V3(),yaw:0,pitch:0,ground:true,blasted:false,start:new V3(),peak:0,best:0,car:null,hp:100,maxHp:100,armor:0,hurtT:9,downT:0,respawned:true};
 let MODE='free',CREATIVE=false,GOD=false;
@@ -7102,7 +7106,7 @@ function joinTry(code,n,back){netClear();const tok=++NJ.tok,live=()=>tok===NJ.to
     conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t+modeAlone())}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
   peer.on('error',fail)}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='88';
+const BUILD='89';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -7151,6 +7155,8 @@ function netRecv1(raw,conn){const d=netClean(raw,conn);if(!d)return;if(d.t==='n'
   if(d.t==='dl'||d.t==='dq'||d.t==='da'||d.t==='wx'||d.t==='aw'){netBagGot(d);return}if(d.t==='cw'||d.t==='cs'||d.t==='cg'||d.t==='cr'||d.t==='ch'){synNet(d);return}if(d.t==='pm'){if(d.to===NET.me)pmRecv(d);return}if(d.t==='ph'||d.t==='mf'||d.t==='kd'){airNet(d);return}if(d.t==='chat'){chatRecv(d);return}if(d.t==='gr'){if(d.id!==NET.me&&mapName==='city')nadeSpawn(new V3(...d.p),new V3(...d.v),false);return}if(d.t==='ss'){for(const x of d.a)if(x.id!==NET.me)netApply(x);return}if(d.t==='pk'){if(d.to===NET.me)speared(d.from);return}
   if(d.t==='hello'){if(NET.host&&conn&&!conn.pid){conn.pid=conn.peer||d.id;d.id=conn.pid;netSend({t:'hello',id:d.id,n:d.n},conn);netWxHi(conn)}if(!NET.rp.has(d.id)&&d.id&&d.id!==NET.me){addRemote(d.id,d.n);if(!NET.pub)toast(`${d.n} joined`,'Press Enter to chat');chatLine('',`${d.n} joined the ${NET.pub?'server':'room'}`,'',true)}}
   else if(d.t==='say')bigGot(d);
+  else if(d.t==='ap')gpwGot(d);
+  else if(d.t==='as')sayGot(d);
   else if(d.t==='tw')newsGot(d);
   else if(d.t==='tq'||d.t==='tt'||d.t==='ta'){if(d.to===NET.me)turfNet(d)}
   else if(d.t==='bye')dropRemote(d.id);
@@ -9942,7 +9948,7 @@ function cleanState(d){const p=nV3(d.p);if(!p||typeof d.id!=='string'||!d.id)ret
 /* returns the message made safe, or null to drop it */
 function netClean(d,conn){if(!d||typeof d!=='object'||Array.isArray(d))return null;
   if(NET.host&&conn){if(!conn.pid&&d.t!=='hello')return null;const t=pnow();if(t-(conn.ft||0)>1000){conn.ft=t;conn.fn=conn.fx=0}if(++conn.fn>90)return null;if(d.t==='x'&&++conn.fx>4)return null;if(conn.pid){if(d.t==='s'||d.t==='n'||d.t==='bye'||d.t==='chat'||d.t==='hello')d.id=conn.pid;else if(NAIM.has(d.t))d.from=conn.pid;else if(d.t==='mf'||d.t==='kd'||d.t==='gr'||d.t==='cw'||d.t==='tw'||d.t==='dl')d.id=conn.pid}}
-  switch(d.t){case'n':return shareClean(d);case'dl':case'dq':case'da':case'wx':case'aw':return nbMsg(d);case'cw':case'cs':case'cg':case'cr':case'ch':return synNetClean(d);case's':return cleanState(d);case'gr':{const p=nV3(d.p),v=nV3(d.v);return p&&v?{t:'gr',id:String(d.id??'').slice(0,64),p,v:v.map(q=>clamp(q,-45,45))}:null}case'ss':return NET.host||!Array.isArray(d.a)?null:{t:'ss',a:d.a.slice(0,24).map(x=>x&&typeof x==='object'?cleanState(x):null).filter(Boolean)};
+  switch(d.t){case'n':return shareClean(d);case'dl':case'dq':case'da':case'wx':case'aw':return nbMsg(d);case'ap':case'as':return gpwClean(d);case'cw':case'cs':case'cg':case'cr':case'ch':return synNetClean(d);case's':return cleanState(d);case'gr':{const p=nV3(d.p),v=nV3(d.v);return p&&v?{t:'gr',id:String(d.id??'').slice(0,64),p,v:v.map(q=>clamp(q,-45,45))}:null}case'ss':return NET.host||!Array.isArray(d.a)?null:{t:'ss',a:d.a.slice(0,24).map(x=>x&&typeof x==='object'?cleanState(x):null).filter(Boolean)};
     case'hello':return{t:'hello',id:String(d.id??'').slice(0,64),n:safeName(d.n)};case'bye':return{t:'bye',id:String(d.id??'').slice(0,64)};
     case'f':{const a=nV3(d.a),b=nV3(d.b);return a&&b?{t:'f',a,b,w:String(d.w).slice(0,12)}:null}case'x':{const p=nV3(d.p);return p?{t:'x',p,k:d.k===undefined?1:clamp(nNum(d.k),0,1.5)}:null}
     case'h':return{t:'h',to:String(d.to).slice(0,64),from:String(d.from).slice(0,64),dmg:clamp(nNum(d.dmg),0,250)};case'pk':return{t:'pk',to:String(d.to).slice(0,64),from:String(d.from).slice(0,64)};
@@ -15374,7 +15380,7 @@ addEventListener('keydown',e=>{
   if((e.code==='KeyV'||e.code==='KeyC')&&drvKey(e.code))return;
   if(pl.heli||pl.tank){if(e.code==='Escape'&&noLock)pause();return}
   if(e.code==='KeyE'){const R=rideOf();if(R&&R.ride.out)R.ride.out(R);else if(pl.car)exitCar();else if(nearShop())openShop(nearShop().kind);else if(mapName==='city'){const c=nearestCar();if(c){if(c.locked)openBreak(c);else enterCar(c)}}}
-  if(seatKey(e)||pwrKey(e)||infKey(e))return;
+  if(seatKey(e)||pwrKey(e)||infKey(e)||gpwKey(e))return;
   if(e.code==='KeyT')setRT(!rtWant);
   if(e.code==='KeyX'&&pl.downT<=0&&!STR.on)mouseR=true;
   if((e.code==='Digit8'||e.code==='Numpad8')&&!BKME.c){bkCall();return}
@@ -15470,7 +15476,8 @@ function autoPost(){const S=synS(),P=placesOwn(),n=new Map(P.map(p=>[p.id,0]));f
   /* something new to look after: one of them moves over */const q=low();let m=null;for(const c of S.crew)if(c.auto&&n.get(c.at)>n.get(q.id)+1&&(!m||n.get(c.at)>n.get(m.at)))m=c;if(m)m.at=q.id}
 /* ---------- admin commands ----------
    "/admin me" in the chat, or type A D M I N quickly while you play; both only work where the code has been typed in (see admin.js).
-   Everything here changes your own game only, except the weather, which everybody on the server gets. Throwing somebody out is the one
+   Everything here changes your own game only, except the weather, which everybody on the server gets, the big message, which everybody
+   playing anywhere gets, and powers you give to others (give.js). Throwing somebody out is the one
    thing that touches a single other player, and only the one who opened a private server can do it; on public servers nobody can. */
 const ADM={b:[],fly:false,run:1,jump:1,ask:0,msg:'',ban:new Set()},ADMKEY=['KeyA','KeyD','KeyM','KeyI','KeyN'],ADMUNDO='gtc-admin-undo';
 addEventListener('keydown',e=>{if(e.repeat)return;const t=e.target,typing=t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);if(typing||!running||panelOpen||CHAT.open||LAB.on||LP.on||BRK.on||STR.on){ADM.b.length=0;return}const n=performance.now();ADM.b.push([e.code,n]);if(ADM.b.length>5)ADM.b.shift();if(ADM.b.length===5&&n-ADM.b[0][1]<1800&&ADM.b.every((x,i)=>x[0]===ADMKEY[i])){ADM.b.length=0;ADM.msg='';setTimeout(admOpen,0)}},true);
@@ -15508,12 +15515,12 @@ const ADMC=[
   ['killall','','Every enemy and officer within 120 m goes down',()=>{let n=0;for(const p of P2.slice())if(p.role==='thug'&&!p.mate&&!p.calm&&p.state!=='dead'&&p.pos.distanceTo(pl.p)<120){p.byCrew=true;p.hp=0;killP2(p,UP);n++}for(let i=PED_N;i<npcs.length;i++){const c=npcs[i];if(c.state!=='off'&&c.state!=='dead'&&c.pos.distanceTo(pl.p)<120){pedKill(c,new V3(0,.4,0),null,null,false);n++}}return`${n} went down`},'World'],
   ['clear','','Removes the vehicles you made here',()=>{let n=0;for(const o of CR.spawned){n++;if(o.type){if(pl.car===o)exitCar();o.g.visible=false;o.sleep=true;o.locked=true}else if(o.rotor){if(pl.heli===o)leaveHeli(false);removeHeli(o)}else if(o.tur){if(pl.tank===o)leaveTank(false);cityG.remove(o.g);const i=tanks.indexOf(o);if(i>=0)tanks.splice(i,1)}}CR.spawned.length=0;return`${n} removed`},'World'],
   ['kick','player','Throws somebody off your private server',a=>{if(!admHost())return'Only the one who opened a private server can do that';const q=String(a||'').toLowerCase().trim(),r=[...NET.rp.values()].find(x=>x.n.toLowerCase()===q)||q&&[...NET.rp.values()].find(x=>x.n.toLowerCase().includes(q));return r?netKick(r):'Nobody here has that name'},'World'],
-  ['say','message','Big bold letters on everybody\'s screen',a=>bigSend(a),'World'],
+  ['say','message','Big bold letters on the screen of everybody who is playing GTC',a=>bigSend(a),'World'],
   ['undo','','Takes back everything: your save from before the first command',()=>admRestore(),'World']];
-function admRun(t){if(!ADM.ok){ADM.msg='Admin commands are locked';return false}const s=pwrName(String(t||'').trim().replace(/^\//,'')),i=s.search(/\s/),n=(i<0?s:s.slice(0,i)).toLowerCase(),C=ADMC.find(c=>c[0]===n);if(!C){ADM.msg=n?`There is no command "${n}"`:'';return false}if(mapName!=='city'){ADM.msg='Only in the city';return false}if(n!=='undo'&&n!=='kick'&&n!=='say'&&n!=='weather')admSnap();ADM.msg=C[3](i<0?'':s.slice(i+1));return true}
-function drawAdm(){const B=$('#admB'),old=$('#admIn'),txt=old?old.value:'';B.textContent='';if(!ADM.ok){setTimeout(closePanel,0);return}const d=emBox(B,admHost()?'Press a button, or write a command here or in the chat with / in front. They change your own game. Because this is your private server, <b>weather</b>, the big message, <b>stars</b> (shared by everybody here) and <b>kick</b> reach the others too.':'Press a button, or write a command here or in the chat with / in front. They change your own game. Only the <b>weather</b> is for everybody on the server you play on.'),i=document.createElement('input');i.id='admIn';i.placeholder='null 10';i.value=txt;i.autocomplete='off';i.spellcheck=false;const go=()=>{const v=i.value;i.value='';admRun(v);if(panelOpen==='adm'){drawAdm();$('#admIn').focus()}};i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go();if(e.key==='Escape')closePanel()});d.append(document.createElement('br'),i,mkB('Run',go));const m=document.createElement('div');m.id='admM';m.textContent=ADM.msg;d.append(m);admTop(B);
-  {const q=emBox(B,'<b style="font-size:17px;color:#ffd84a">Big message to the whole server</b><br>');if(admHost()){const i2=document.createElement('input');i2.id='admSay';i2.maxLength=90;i2.placeholder='Type it here';i2.autocomplete='off';i2.style.width='min(430px,62%)';const go2=()=>{const v=i2.value;admRun('say '+v);drawAdm()};i2.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go2();if(e.key==='Escape')closePanel()});q.append(i2,mkB('Send to everybody',go2))}else q.append(document.createTextNode('This works on a private server that you opened yourself.'))}
-  const u=admUndo();let g='';for(const C of ADMC){if(C[0]==='undo'&&!u||C[0]==='kick'&&!admHost()||C[0]==='say'||C[0]==='weather'||C[0]==='mutate')continue;if(C[4]!==g){g=C[4];emHead(B,g)}const run=a=>()=>{admRun(C[0]+(a?' '+a:''));if(panelOpen==='adm')drawAdm()},arg=C[1];let b,x=null;if(C[0]==='tp'){b=emSel([['','Choose a place…'],...admPlaces().map(p=>[p[0],p[0]])],'',v=>{if(v)run(v)()})}else if(C[5]){b=emSel([['',C[5][0]],...C[5].slice(1)],'',v=>{if(v)run(v)()})}else if(C[0]==='kick'){b=emSel([['','Choose a player…'],...[...NET.rp.values()].map(r=>[r.n,r.n])],'',v=>{if(v)run(v)()})}
+function admRun(t){if(!ADM.ok){ADM.msg='Admin commands are locked';return false}const s=pwrName(String(t||'').trim().replace(/^\//,'')),i=s.search(/\s/),n=(i<0?s:s.slice(0,i)).toLowerCase(),C=ADMC.find(c=>c[0]===n);if(!C){ADM.msg=n?`There is no command "${n}"`:'';return false}if(mapName!=='city'){ADM.msg='Only in the city';return false}if(n!=='undo'&&n!=='kick'&&n!=='say'&&n!=='weather'&&n!=='give'&&n!=='take')admSnap();ADM.msg=C[3](i<0?'':s.slice(i+1));return true}
+function drawAdm(){const B=$('#admB'),old=$('#admIn'),txt=old?old.value:'';B.textContent='';if(!ADM.ok){setTimeout(closePanel,0);return}const d=emBox(B,admHost()?'Press a button, or write a command here or in the chat with / in front. They change your own game. The <b>big message</b> reaches everybody who is playing. Because this is your private server, <b>weather</b>, <b>stars</b> (shared by everybody here), <b>powers you give</b> and <b>kick</b> reach the others too.':'Press a button, or write a command here or in the chat with / in front. They change your own game. The <b>big message</b> reaches everybody who is playing, the <b>weather</b> everybody on your server, and <b>powers you give</b> the player you choose.'),i=document.createElement('input');i.id='admIn';i.placeholder='null 10';i.value=txt;i.autocomplete='off';i.spellcheck=false;const go=()=>{const v=i.value;i.value='';admRun(v);if(panelOpen==='adm'){drawAdm();$('#admIn').focus()}};i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go();if(e.key==='Escape')closePanel()});d.append(document.createElement('br'),i,mkB('Run',go));const m=document.createElement('div');m.id='admM';m.textContent=ADM.msg;d.append(m);
+  {const q=emBox(B,'<b style="font-size:17px;color:#ffd84a">Big message to everybody playing GTC</b><br>');{const i2=document.createElement('input');i2.id='admSay';i2.maxLength=90;i2.placeholder='Type it here';i2.autocomplete='off';i2.style.width='min(430px,62%)';const go2=()=>{const v=i2.value;admRun('say '+v);drawAdm()};i2.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go2();if(e.key==='Escape')closePanel()});q.append(i2,mkB('Send to everybody',go2))}gpwBox(B);admTop(B)}
+  const u=admUndo();let g='';for(const C of ADMC){if(C[0]==='undo'&&!u||C[0]==='kick'&&!admHost()||C[0]==='say'||C[0]==='give'||C[0]==='take'||C[0]==='weather'||C[0]==='mutate')continue;if(C[4]!==g){g=C[4];emHead(B,g)}const run=a=>()=>{admRun(C[0]+(a?' '+a:''));if(panelOpen==='adm')drawAdm()},arg=C[1];let b,x=null;if(C[0]==='tp'){b=emSel([['','Choose a place…'],...admPlaces().map(p=>[p[0],p[0]])],'',v=>{if(v)run(v)()})}else if(C[5]){b=emSel([['',C[5][0]],...C[5].slice(1)],'',v=>{if(v)run(v)()})}else if(C[0]==='kick'){b=emSel([['','Choose a player…'],...[...NET.rp.values()].map(r=>[r.n,r.n])],'',v=>{if(v)run(v)()})}
     else if(C[0]==='undo')b=ADM.ask?mkB('Really put it all back?',run(''),false,'red'):mkB('Undo',()=>{ADM.ask=1;drawAdm()},false,'lite');else{if(arg){x=document.createElement('input');x.placeholder=arg;x.className='admA';x.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){run(x.value)()}if(e.key==='Escape')closePanel()})}b=mkB('Run',()=>run(x?x.value:'')())}
     emRow(B,'›',C[0]+(arg?` ${arg}`:''),C[2]+(C[0]==='undo'&&u?` · from ${new Date(u.t).toLocaleString()}`:''),'#7fd4ff',x,b)}}
 /* ---------- your best people, with the best guns, beside you ----------
@@ -15587,8 +15594,8 @@ function mapInit(){mapRoads();const cv=$('#mapB'),pos=e=>{const r=cv.getBounding
 mapInit();
 /* ---------- a message for everybody ---------- */
 const bigEl=mkDiv('bigMsg','','<small></small><div></div>'),BIGM={t:-1e9,got:-1e9};
-function bigMsg(m){bigEl.children[0].textContent='Message from the host';const d=bigEl.children[1];d.textContent=m;d.style.fontSize=`clamp(34px,${(m.length<16?11:m.length<40?8:5.6).toFixed(1)}vw,${m.length<16?170:m.length<40?120:84}px)`;bigEl.classList.remove('go');void bigEl.offsetWidth;bigEl.classList.add('go');starSound()}
-function bigSend(raw){if(!admHost())return'Only the one who opened a private server can do that';const m=cleanWords(chClean(raw)).slice(0,90);if(!m)return'Write something first';const t=performance.now();if(t-BIGM.t<5000)return`Wait ${Math.ceil((5000-t+BIGM.t)/1000)} more seconds`;BIGM.t=t;netSend({t:'say',m});bigMsg(m);return`Everybody sees: ${m}`}
+function bigMsg(m,who='Message from the host'){bigEl.children[0].textContent=who;const d=bigEl.children[1];d.textContent=m;d.style.fontSize=`clamp(34px,${(m.length<16?11:m.length<40?8:5.6).toFixed(1)}vw,${m.length<16?170:m.length<40?120:84}px)`;bigEl.classList.remove('go');void bigEl.offsetWidth;bigEl.classList.add('go');starSound()}
+function bigSend(raw){if(!ADM.key)return'Type your code again first: /admin me';const m=cleanWords(chClean(raw)).slice(0,90);if(!m)return'Write something first';const t=performance.now();if(t-BIGM.t<5000)return`Wait ${Math.ceil((5000-t+BIGM.t)/1000)} more seconds`;BIGM.t=t;sayOut(m);bigMsg(m,SAY.who);ADM.how='On every server, within ten seconds';return`Everybody playing sees: ${m}`}
 function bigGot(d){if(NET.host||NET.pub)return;const t=performance.now();if(t-BIGM.got<2500)return;BIGM.got=t;bigMsg(d.m)}
 /* ---------- laundering, all of it at once ----------
    Everything you own takes part: every till washes five minutes' worth in one go, then needs five minutes. The cheapest fees go first.
@@ -17589,7 +17596,7 @@ const TCBTN=[
   ['zjmp','z',['r',20,34,92],'jump',{k:'Space',look:1,if:()=>{const c=rideOf();return!!c&&c.type==='ski'}}],['ztrk','z',['r',124,30,64],'Trick',{k:'KeyF',look:1,if:()=>{const c=rideOf();return!!c&&c.type==='ski'}}],['zff','z',['r',20,34,92],'Fast forward',{k:'KeyF',look:1,w:()=>{const c=rideOf();return c&&c.ff?'Stop':'Fast forward'},if:()=>{const c=rideOf();return!!c&&c.type==='lift'&&!c.fl&&(c.ff||c.rest>LFF.end+5)},on:()=>{const c=rideOf();return!!c&&!!c.ff}}],['zout','z',['r',14,146,54],'exit',{k:'KeyE'}],['zcam','z',['R',110,8,58,38],'Helmet',{k:'KeyC',w:()=>SKV.fp?'Behind':'Helmet'}],
   ['more','*',['R',10,8,44],'more',{f:d=>{if(!d)openPanel('more')},if:()=>!BLD.on}],['pau','*',['R',60,8,44],'pause',{f:d=>{if(!d)pause()},if:()=>!BLD.on}],
   ['bike','w',['R',110,8,44],'bike',{f:d=>{if(!d)bkCall()},if:()=>mapName==='city'&&pl.downT<=0}],
-  ['inf','w',['R',230,8,62,38],'Infinity',{f:d=>{if(d)infSet(!INF.on)},if:()=>ADM.ok,on:()=>INF.on}],['inf2','ca',['R',306,8,62,38],'Infinity',{f:d=>{if(d)infSet(!INF.on)},if:()=>ADM.ok,on:()=>INF.on}],['pwr','w',['R',162,8,62,38],'Powers',{f:d=>{if(d)pwrNext()},if:()=>ADM.ok,on:()=>!!PWR.on,w:()=>PWR.on==='laser'?'Laser':PWR.on?'Purple':'Powers'}],['pwr2','ca',['R',238,8,62,38],'Powers',{f:d=>{if(d)pwrNext()},if:()=>ADM.ok,on:()=>!!PWR.on,w:()=>PWR.on==='laser'?'Laser':PWR.on?'Purple':'Powers'}],['pfire','c',['r',152,150,60],'fire',{m:0,look:1,if:()=>!!PWR.on}],
+  ['gfly','w',['R',298,8,48,38],'Fly',{f:d=>{if(d)gpwFly()},if:()=>gpwOn('fly'),on:()=>ADM.fly}],['inf','w',['R',230,8,62,38],'Infinity',{f:d=>{if(d)infSet(!INF.on)},if:()=>pwrMay('infinity'),on:()=>INF.on}],['inf2','ca',['R',306,8,62,38],'Infinity',{f:d=>{if(d)infSet(!INF.on)},if:()=>pwrMay('infinity'),on:()=>INF.on}],['pwr','w',['R',162,8,62,38],'Powers',{f:d=>{if(d)pwrNext()},if:pwrAny,on:()=>!!PWR.on,w:()=>PWR.on==='laser'?'Laser':PWR.on?'Purple':'Powers'}],['pwr2','ca',['R',238,8,62,38],'Powers',{f:d=>{if(d)pwrNext()},if:pwrAny,on:()=>!!PWR.on,w:()=>PWR.on==='laser'?'Laser':PWR.on?'Purple':'Powers'}],['pfire','c',['r',152,150,60],'fire',{m:0,look:1,if:()=>!!PWR.on}],
   ['gdrop','w',['l',130,152,46],'bag',{k:'KeyH',n:()=>gbPockN(),if:()=>gbPockN()>0&&!gbWhy()}],
 ];
 const tcEl=document.createElement('div'),tcUse=document.createElement('div'),tcS=document.createElement('div');tcEl.id='tc';tcUse.id='tcU';tcS.id='tcS';tcS.innerHTML='<i></i><u>'+`<svg viewBox="0 0 24 24">${TCI.run}</svg>`+'</u>';canvas.after(tcEl);tcEl.append(tcS,tcUse);
@@ -18650,7 +18657,7 @@ function wxEnd(){wxGot()}
    and only the answer brings the goods, so no bag is ever picked up twice. On public servers nobody can take what is not theirs.
    The weather needs no messages, because it follows the clock. On a private server the clock of the host counts, and so does a weather
    the host has made by hand. */
-const NBG={t:0,dirty:false,on:false,ask:new Map()};NAIM.add('dq');NAIM.add('da');
+const NBG={t:0,dirty:false,on:false,ask:new Map()};NAIM.add('dq');NAIM.add('da');NAIM.add('ap');
 function netBags(){NBG.dirty=true;NBG.t=Math.max(NBG.t,.3)}
 /* [number, kind, quality, how many, x, y, z] of every bag that has come to rest */
 const nbRow=(b,p)=>[b.id,GBK.indexOf(b.k),b.q,b.n,...p.map(v=>+v.toFixed(2))];
@@ -18858,11 +18865,11 @@ function admTop(B){const D=document.createElement('div');D.id='admW';B.append(D)
    The laser goes through everything until it meets the ground: it cuts buildings (kf…, further up) and everybody in its way. */
 const pwrWheel=()=>!!PWR.on&&!!myCar()&&!pl.carAim,_pwA=new V3(),_pwB=new V3(),_pwC=new V3(),_pwD=new V3(),_pwE=new V3(),_pwQ=new THREE.Quaternion(),_pwM=new THREE.Matrix4();
 /* ---- taking one up and putting it away ---- */
-function pwrSet(k){const P=PWR;if(k&&(!ADM.ok||mapName!=='city'))k='';if(k===P.on)return;const w=W[cur];P.on=k;P.ch=-1;P.hot=P.tap=0;P.rest=Math.max(P.rest,gameT+.15);if(k){pwrInit();if(w.state!=='idle')resetParts(w);hookRelease(false);w.flashObj.visible=false;click(1500,.14,.05)}else{swTo=-1;swT=.5}
+function pwrSet(k){const P=PWR;if(k&&(!pwrMay(k)||mapName!=='city'))k='';if(k===P.on)return;const w=W[cur];P.on=k;P.ch=-1;P.hot=P.tap=0;P.rest=Math.max(P.rest,gameT+.15);if(k){pwrInit();if(w.state!=='idle')resetParts(w);hookRelease(false);w.flashObj.visible=false;click(1500,.14,.05)}else{swTo=-1;swT=.5}
   hudWeapon();if(k)toast(PWN[k],pwrHow(k))}
 const pwrHow=k=>k==='laser'?(TC.on?'Hold fire and sweep across a building to cut it in two':'Hold the left mouse button and sweep across a building to cut it in two · minus key: next power'):(TC.on?'Tap fire once, then look where it should go':'Click once, then look where it should go · minus key: next power');
-const pwrNext=()=>pwrSet(PWR.on===''?'laser':PWR.on==='laser'?'purple':'');
-function pwrKey(e){if(e.code!=='Minus'&&e.code!=='NumpadSubtract'&&e.key!=='-'||e.ctrlKey||e.metaKey||e.altKey||!ADM.ok||mapName!=='city'||pl.heli||pl.tank||rideOf()&&!coRide())return false;pwrNext();return true}
+const pwrNext=()=>pwrSet((PWR.on===''?['laser','purple']:PWR.on==='laser'?['purple']:[]).find(pwrMay)||'');
+function pwrKey(e){if(e.code!=='Minus'&&e.code!=='NumpadSubtract'&&e.key!=='-'||e.ctrlKey||e.metaKey||e.altKey||!pwrAny()||mapName!=='city'||pl.heli||pl.tank||rideOf()&&!coRide())return false;pwrNext();return true}
 /* "laser eyes", "hollow purple" and what else somebody may write for them */
 const pwrName=t=>/^\W*(gojo\W+)?(infinity|limitless|mugen)\b/i.test(t)?'infinity':/^\W*(hollow|purple|gojo|murasaki)\b/i.test(t)?'purple':/^\W*(lasers?|eyes|heat\s*vision)\b/i.test(t)?'laser':t;
 function pwrCmd(k){const off=PWR.on===k,w=panelOpen==='adm';pwrSet(off?'':k);if(!off&&PWR.on!==k)return'Only in the city';const m=off?'Put away':PWN[k],h=off?'':pwrHow(k);ADM.how=h;if(w){closePanel();setTimeout(()=>toast(m,h),60)}return m}
@@ -18912,7 +18919,7 @@ function pwrArmTo(A,p,f,n,e){A.h.position.copy(p);const z=_pwC.copy(f).normalize
 function pwrMark(p,n,s,purple){const I=PWR.I,i=I.bi=(I.bi+1)%I.bn;_pwA.copy(p).addScaledVector(n,.014+(i%40)*3e-4);if(n.y>.9&&p.y<.1)_pwA.y=.072+(i%40)*3e-4;_pwQ.setFromUnitVectors(UP,n);_pwM.compose(_pwA,_pwQ,_pwB.set(s,1,s));I.burn.setMatrixAt(i,_pwM);I.burn.instanceMatrix.needsUpdate=true;I.bt.setXYZ(i,PWR.tm.value,purple?1:0,rand(0,60));I.bt.needsUpdate=true;I.burn.visible=true;I.bl=PWR.tm.value}
 const pwrGlow=(c,hex,p,i)=>{c.color.setHex(hex);c.position.copy(p);c.intensity=Math.max(c.intensity,i);PWR.col=gameT};
 /* ---- instead of the gun: called at the start of updateWeapon. True: the gun does nothing ---- */
-function pwrStep(dt){const P=PWR;if(P.on&&(mapName!=='city'||!ADM.ok))pwrSet('');if(!P.on){P.fire=false;return false}const foot=!pl.car&&!pl.heli&&!pl.tank,use=foot||pl.carAim||pwrWheel(),ok=use&&pl.downT<=0&&!(STR.on||DZ.trip>0||BRK.on||LP.on||LAB.on||CHILL.on||EAT.t>0||BLD.on||PLC.on||CON.on||CAR.j||HLP.on||wheelOpen);
+function pwrStep(dt){const P=PWR;if(P.on&&(mapName!=='city'||!pwrMay(P.on)))pwrSet('');if(!P.on){P.fire=false;return false}const foot=!pl.car&&!pl.heli&&!pl.tank,use=foot||pl.carAim||pwrWheel(),ok=use&&pl.downT<=0&&!(STR.on||DZ.trip>0||BRK.on||LP.on||LAB.on||CHILL.on||EAT.t>0||BLD.on||PLC.on||CON.on||CAR.j||HLP.on||wheelOpen);
   adsT=Math.max(0,adsT-dt/.16);const press=ok&&firePressed>gameT;if(press){firePressed=0;P.tap=gameT+.16}
   if(P.on==='laser')pwrLaser(ok&&gameT>P.rest&&(mouseL||P.tap>gameT),dt);else{P.fire=false;pwrCharge(ok,press,dt)}return use}
 /* what you look at: from the camera, but behind a car nothing between it and you counts. PWR.wall: the first thing that is no person */
@@ -19044,9 +19051,9 @@ shareAdd('pw',{pub:true,mine:()=>{const P=PWR;if(P.fire){const h=P.hit,m=h&&h.n&
    Whatever comes at you gets slower and slower and never arrives: bullets hang in the air and drop, rockets stop and fall, cars brake, nobody gets
    close enough to hit, grab or arrest you. In a car, a tank or in the air it covers what you sit in. Only your own doing still counts (driving into a wall).
    hurtPlayer asks infOn() first, so new kinds of damage are covered without doing anything. */
-function infSet(v){const I=INF;v=!!v&&ADM.ok&&mapName==='city';if(v===I.on)return;I.on=v;pwrInit();infWhere();if(v){pl.hp=Math.max(pl.hp,1);POL.arrest=0;strFree();I.fl=1;infRip(_pwA.set(I.c.x,(I.veh?I.c.y-.7:pl.p.y)+.06,I.c.z),UP,9,.9)}infSnd(v?1:2);
+function infSet(v){const I=INF;v=!!v&&pwrMay('infinity')&&mapName==='city';if(v===I.on)return;I.on=v;pwrInit();infWhere();if(v){pl.hp=Math.max(pl.hp,1);POL.arrest=0;strFree();I.fl=1;infRip(_pwA.set(I.c.x,(I.veh?I.c.y-.7:pl.p.y)+.06,I.c.z),UP,9,.9)}infSnd(v?1:2);
   if(v)toast('Infinity','Nothing reaches you'+(TC.on?'':' · = key: off'));else toast('Infinity off','')}
-function infKey(e){if(e.code!=='Equal'&&e.code!=='NumpadAdd'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||!ADM.ok||mapName!=='city')return false;infSet(!INF.on);return true}
+function infKey(e){if(e.code!=='Equal'&&e.code!=='NumpadAdd'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||!pwrMay('infinity')||mapName!=='city')return false;infSet(!INF.on);return true}
 function infCmd(){const w=panelOpen==='adm';infSet(!INF.on);if(mapName!=='city')return'Only in the city';const m=INF.on?'Infinity':'Infinity off',h=INF.on?'Nothing reaches you':'';ADM.how=h;if(w){closePanel();setTimeout(()=>toast(m,h),60)}return m}
 ADMC.splice(ADMC.findIndex(c=>c[0]==='purple')+1,0,['infinity','','Nothing reaches you: bullets hang in the air, rockets, cars and people stop before they touch you. Works together with everything else',()=>infCmd(),'Powers']);
 /* the middle of what it covers, and how near things get to it */
@@ -19070,7 +19077,7 @@ function infHold(r,dt){if(!r.enemy||r.inf===2)return false;if(!infOn()){if(r.inf
   if(r.is<1.5){if(!r.ih){infRip(r.p,r.id,2.6,.9);INF.fl=1;infSnd(4)}r.ih+=dt;if(Math.random()<dt*14)emit({p:r.p.clone().addScaledVector(r.id,-.35),v:rv(.4),life:rand(.4,.9),s0:.12,s1:.5,c0:0xe2dfda,c1:0xbcb9b5,a:.45,drag:1,g:-.3});if(r.ih>1.5)infLet(r)}return true}
 function infLet(r){r.inf=2;r.v.set(0,-1.5,0);r.dir.set(0,-1,0);r.vmax=9;r.t=.2}
 /* ---- once a picture, before anything moves ---- */
-function infStep(dt){const I=INF;if(I.on&&(!ADM.ok||mapName!=='city'))I.on=false;const on=infOn();if(on||I.L.length)infWhere();if(on)infNear(dt);if(I.L.length||I.im&&I.im.count)infBullets(on,dt);
+function infStep(dt){const I=INF;if(I.on&&(!pwrMay('infinity')||mapName!=='city'))I.on=false;const on=infOn();if(on||I.L.length)infWhere();if(on)infNear(dt);if(I.L.length||I.im&&I.im.count)infBullets(on,dt);
   for(const r of I.rp)if(r.t<1){r.t+=dt/r.T;if(r.t>=1)r.m.visible=false;else r.m.material.uniforms.a.value=1-(1-r.t)*(1-r.t)}
   I.fl=Math.max(0,I.fl-dt*2.2);const o=on?.20+.55*I.fl:.5*I.fl;if(I.vo!==o){I.vo=o;if(!I.el){if(o<=0)return;const e=I.el=document.createElement('div');e.id='infV';e.className='hud';e.style.cssText='position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(60,150,255,0) 58%,rgba(70,165,255,.55) 100%)';document.body.append(e)}I.el.style.opacity=o.toFixed(3)}}
 function infBullets(on,dt){const I=INF,c=I.c,L=I.L;if(!I.im){const g=mergeGeos([{g:new THREE.CylinderGeometry(.0115,.0115,.034,10).rotateX(PI/2),m:new THREE.Matrix4().makeTranslation(0,0,-.017)},{g:new THREE.SphereGeometry(.0115,10,8),m:new THREE.Matrix4().makeScale(1,1,3)}]),p=g.attributes.position,k=new Float32Array(p.count*3);
@@ -19095,6 +19102,64 @@ function infFar(r,v){let F=r.inf;if(!F){if(!v)return;pwrInit();F=r.inf={on:0,m:n
   const P=r.g.position;F.m.visible=!(r.s.c||r.s.h||r.s.tk);F.m.position.set(P.x,P.y+.95,P.z)}
 function infFarOff(r){const F=r.inf;if(!F)return;r.inf=null;if(F.m){scene.remove(F.m);F.m.geometry.dispose();F.m.material.dispose()}}
 shareAdd('inf',{pub:true,mine:()=>infOn()?1:0,check:v=>v===1?1:0,far:infFar,gone:infFarOff,stop(){INF.far=0;for(const r of NET.rp.values())infFarOff(r)}});
+/* ---------- powers for other players, for a time you choose ----------
+   "give Max laser 5", "give everyone infinity 90s", "take Max", or the box in the admin window. It works on every server, public ones too: the
+   message is signed with the secret admin key, for one player and one moment, and every game checks that before anything happens. So nobody
+   but the owner of the admin commands can hand out powers, and nobody can use the same message twice.
+   The time runs in the game of whoever got it. A power never opens the admin commands: pwrMay(name) is all that it changes. */
+const GPWK=[['laser','Laser eyes','Minus key: take up, then hold fire','Powers button, then hold fire'],['purple','Hollow Purple','Minus key: take up, then fire','Powers button, then fire'],['infinity','Infinity','= key: on and off','Infinity button: on and off'],['fly','Flying','Backspace key: on and off · Space up, C down','Fly button: on and off'],['god','Invincible','',''],['speed','Super speed','',''],['jump','Super jump','','']],
+  GPWN=Object.fromEntries(GPWK.map(k=>[k[0],k[1]])),GPWR={laser:/(?:^|\s)(?:lasers?(?:\s*eyes)?|eyes)$/i,purple:/(?:^|\s)(?:hollow\s*purple|purple|hollow)$/i,infinity:/(?:^|\s)(?:infinity|limitless)$/i,fly:/(?:^|\s)(?:fly|flying|flight)$/i,god:/(?:^|\s)(?:god|god\s*mode|invincible|invincibility)$/i,speed:/(?:^|\s)(?:super\s*)?(?:speed|fast)$/i,jump:/(?:^|\s)(?:super\s*)?jump(?:ing)?$/i,all:/(?:^|\s)(?:all|everything|(?:all|every)\s*powers?)$/i},
+  GPWMAX=86400,GPWU={to:'*',k:'laser',n:5,u:60},GPWS={seen:new Set(),t:0,tx:''},gpwName=k=>k==='all'?'Every power':GPWN[k],
+  gpwTime=s=>s%3600===0?plu(s/3600,'hour'):s%60===0?plu(s/60,'minute'):s<90?plu(s,'second'):`${plu(Math.floor(s/60),'minute')} ${plu(s%60,'second')}`,gpwClock=s=>s>=3600?`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+/* ---- the owner's side ---- */
+const gpwText=(to,k,s,n)=>`gtc-give|${to}|${k}|${s}|${n}`,admSign=async t=>admB64(await crypto.subtle.sign(ADMH,ADM.key,admTxt(t))),admTrue=async(g,t)=>{try{return await crypto.subtle.verify(ADMH,await admPub(),admU8(g),admTxt(t))}catch(_){return false}};
+let gpwN=0;
+/* L: the players, k: a power or 'all', s: seconds, 0 takes it back. Returns what to say */
+function gpwSend(L,k,s){if(!NET.on)return'That needs a server with other players on it';if(!ADM.key)return'Type your code again first: /admin me';if(!L.length)return'Nobody else is here right now';s=Math.round(clamp(s,0,GPWMAX));
+  for(const r of L){const n=gpwN=Math.max(Date.now(),gpwN+1),v=r.gpw||(r.gpw={});for(const[q]of GPWK)if(k==='all'||k===q){if(s)v[q]=performance.now()+s*1000;else delete v[q]}
+    admSign(gpwText(r.id,k,s,n)).then(g=>{const d={t:'ap',to:r.id,from:NET.me,k,s,n,g};if(!NET.host){netSend(d);return}const c=NET.conns.find(c=>c.pid===r.id);if(c&&c.open)c.send(d)}).catch(()=>toast('That did not work',`${r.n} got nothing`))}
+  const who=L.length===1?L[0].n:`all ${L.length} players`;ADM.how='They see it on their screen';return s?`${gpwName(k)} for ${who}, ${gpwTime(s)}`:`${gpwName(k)}: taken back from ${who}`}
+/* who is meant: a name, the beginning or a part of it, "everyone" */
+function gpwWho(q){const A=[...NET.rp.values()];q=q.toLowerCase().trim();if(!q||/^(everyone|everybody|all|\*)$/.test(q))return A;const f=t=>A.find(r=>t(r.n.toLowerCase())),r=f(n=>n===q)||f(n=>n.startsWith(q))||f(n=>n.includes(q));return r?[r]:null}
+function gpwCmd(a){if(!NET.on)return'That needs a server with other players on it';let t=String(a||'').trim(),s=300;const m=/(?:^|\s)(?:for\s+)?(\d+(?:\.\d+)?)\s*(s|secs?|seconds?|m|mins?|minutes?|h|hours?)?$/i.exec(t);
+  /* a number at the end is the time, unless it belongs to a name and the power stands before it */if(m){s=Math.round(+m[1]*(/^s/i.test(m[2]||'')?1:/^h/i.test(m[2]||'')?3600:60));t=t.slice(0,m.index).trim()}
+  const k=Object.keys(GPWR).find(k=>GPWR[k].test(t));if(!k)return'Write it like this: give Max laser 5';if(!(s>0))return'For how long? Give Max laser 5 is five minutes';const L=gpwWho(t.replace(GPWR[k],''));return L?gpwSend(L,k,Math.max(5,s)):'Nobody here has that name'}
+function takeCmd(a){let t=String(a||'').trim(),L=t?gpwWho(t):null,k='all';if(!L){k=Object.keys(GPWR).find(k=>GPWR[k].test(t))||'all';L=gpwWho(t.replace(GPWR[k],''))}return L?gpwSend(L,k,0):'Nobody here has that name'}
+ADMC.splice(ADMC.findIndex(c=>c[0]==='infinity')+1,0,['give','player, power, minutes','Gives somebody else a power for as long as you want',gpwCmd,'Powers'],['take','player','Takes powers back',takeCmd,'Powers']);
+/* the box in the admin window */
+function gpwBox(B){const q=emBox(B,'<b style="font-size:17px;color:#ffd84a">Give other players powers</b><br>'),A=[...NET.rp.values()],say=t=>q.append(document.createTextNode(t));q.id='admGive';if(!NET.on){say('This works on any server, public or private, as soon as somebody else is there.');return}if(!A.length){say('Nobody else is on this server right now.');return}
+  if(GPWU.to!=='*'&&!NET.rp.has(GPWU.to))GPWU.to='*';const i=document.createElement('input');i.id='gpwN';i.type='number';i.min=1;i.max=999;i.value=GPWU.n;i.style.width='74px';const go=()=>{const s=(+i.value||0)*GPWU.u;if(!(s>0)){ADM.msg='For how long?';drawAdm();return}GPWU.n=+i.value;ADM.msg=gpwSend(GPWU.to==='*'?A:A.filter(r=>r.id===GPWU.to),GPWU.k,Math.max(5,s));drawAdm()};
+  i.addEventListener('input',()=>{GPWU.n=i.value});i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go();if(e.key==='Escape')closePanel()});
+  const w=document.createElement('div');w.className='gpwR';w.append(emSel([['*',A.length>1?`Everybody here (${A.length})`:'Everybody here'],...A.map(r=>[r.id,r.n])],GPWU.to,v=>{GPWU.to=v}),emSel([...GPWK.map(k=>[k[0],k[1]]),['all','All of them']],GPWU.k,v=>{GPWU.k=v}),i,emSel([[1,'seconds'],[60,'minutes'],[3600,'hours']],GPWU.u,v=>{GPWU.u=+v}),mkB('Give',go));q.append(w);
+  for(const r of A){const L=GPWK.filter(k=>r.gpw&&r.gpw[k[0]]>performance.now());if(!L.length)continue;const d=document.createElement('div');d.className='gpwR';const s=document.createElement('span');s.textContent=`${r.n}: ${L.map(k=>`${k[1]} ${gpwClock(Math.ceil((r.gpw[k[0]]-performance.now())/1000))}`).join(', ')}`;d.append(s,mkB('Take back',()=>{ADM.msg=gpwSend([r],'all',0);drawAdm()},false,'lite'));q.append(d)}}
+/* ---- the other side ---- */
+const gpwClean=d=>{const g=typeof d.g==='string'&&/^[\w-]{80,100}$/.test(d.g)&&Number.isSafeInteger(d.n)?d.g:null;if(!g)return null;if(d.t==='as')return typeof d.m==='string'&&d.m&&d.m.length<=90?{t:'as',m:d.m,n:d.n,g}:null;return(d.k==='all'||Object.hasOwn(GPWN,String(d.k)))&&Number.isSafeInteger(d.s)&&d.s>=0&&d.s<=GPWMAX?{t:'ap',to:String(d.to??'').slice(0,64),from:String(d.from??'').slice(0,64),k:String(d.k),s:d.s,n:d.n,g}:null};
+async function gpwGot(d){if(d.to!==NET.me||GPWS.seen.has(d.n)||Math.abs(d.n-Date.now())>9e5||!await admTrue(d.g,gpwText(d.to,d.k,d.s,d.n))||GPWS.seen.has(d.n))return;GPWS.seen.add(d.n);const r=NET.rp.get(d.from),L=GPWK.filter(k=>d.k==='all'||d.k===k[0]);
+  if(!d.s){const had=L.filter(k=>gpwOn(k[0]));for(const k of had)gpwEnd(k[0]);if(had.length)toast(d.k==='all'?'Your powers are gone':`${GPWN[d.k]} is gone`,'');return}
+  const till=performance.now()+d.s*1000;for(const[k]of L){GPW[k]=till;if(k==='god'){pl.god=true;pl.hp=Math.max(pl.hp,pl.maxHp)}else if(k==='speed')ADM.run=2;else if(k==='jump')ADM.jump=2;else if(k==='infinity'&&!INF.on)infSet(true)}
+  const how=L.length===1?L[0][TC.on?3:2]:TC.on?'New buttons at the top':'Minus key: laser and Purple · = Infinity · Backspace: fly';toast(`${r?r.n:'The admin'} gave you ${d.k==='all'?'every power':GPWN[d.k]}`,`For ${gpwTime(d.s)}${how?' · '+how:''}`);if(AC){const t=AC.currentTime;[440,660,880].forEach((f,i)=>tone(t+i*.09,{f,f2:f*1.5,d:.35,type:'sine',v:.12}))}gpwTick()}
+function gpwEnd(k){delete GPW[k];if(ADM.ok)return;if(k==='laser'||k==='purple'){if(PWR.on===k)pwrSet('')}else if(k==='infinity')infSet(false);else if(k==='fly'){if(ADM.fly){ADM.fly=false;/* a soft landing */pl.immune=Math.max(pl.immune,8)}}else if(k==='god')pl.god=false;else if(k==='speed')ADM.run=1;else if(k==='jump')ADM.jump=1}
+function gpwFly(){if(mapName!=='city'||pl.downT>0||LAB.on||STR.on)return;admFoot();ADM.fly=!ADM.fly;if(!ADM.fly)pl.immune=Math.max(pl.immune,8);toast(ADM.fly?'You can fly':'Back on your feet',ADM.fly&&!TC.on?'Space up · C down · Shift fast':'')}
+function gpwKey(e){if(e.code!=='Backspace'||e.repeat||!pwrMay('fly')||rideOf())return false;gpwFly();return true}
+/* what you have, and for how much longer */
+const gpwEl=mkDiv("gpw",'');
+function gpwTick(){const L=[];for(const[k,n,h]of GPWK){if(!(k in GPW))continue;if(!gpwOn(k)){gpwEnd(k);toast(`${n}: the time is up`,'');continue}L.push([n,h.split(/ key|:/)[0],GPW[k]])}
+  /* three or more that end together share one line */const G=new Map(),R=[];for(const q of L)G.has(q[2])?G.get(q[2]).push(q):G.set(q[2],[q]);for(const[e,A]of G)for(const Q of A.length>2?[A]:A.map(q=>[q])){const h=[...new Set(Q.map(q=>q[1]).filter(Boolean))].join(', ');R.push(`${Q.length>2?Q.length+' powers':Q[0][0]} ${gpwClock(Math.ceil((e-performance.now())/1000))}${h&&!TC.on?' · '+h:''}`)}
+  const t=running?R.join('|'):'';if(t!==GPWS.tx){GPWS.tx=t;gpwEl.textContent='';if(t)for(const x of R){const s=document.createElement('span');s.textContent=x;gpwEl.append(s)}}}
+setInterval(gpwTick,250);
+{const st=document.createElement('style');st.textContent='#gpw{position:fixed;left:22px;top:22px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none;z-index:7}#gpw span{font-weight:700;font-size:13px;color:#e3c6ff;background:rgba(28,12,44,.72);border:1px solid #b27cff;border-radius:999px;padding:3px 12px}body.tch #gpw{left:calc(var(--gl) + var(--u)*124px);top:calc(var(--gt) + var(--u)*66px)}body.tch #gpw span{font-size:calc(var(--u)*11px);padding:2px 9px}.gpwR{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.gpwR select{font:600 14px "Chakra Petch",sans-serif;color:#f4f1ea;background:#20242b;border:1px solid rgba(255,210,122,.6);border-radius:6px;padding:7px 8px}';document.head.append(st)}
+/* everybody's game tells which powers it has been given, so that the window can show it */
+shareAdd("gpw",{pub:true,mine:()=>{let a=0;GPWK.forEach(([k],i)=>{if(gpwOn(k))(a||(a=[])).push(i,Math.ceil((GPW[k]-performance.now())/1000))});return a},check:v=>{if(!Array.isArray(v))return 0;const o=[];for(let i=0;i+1<v.length&&i<14;i+=2)o.push(shI(v[i],0,GPWK.length-1),shI(v[i+1],0,GPWMAX));return o},far:(r,v)=>{const o={};if(v)for(let i=0;i<v.length;i+=2)o[GPWK[v[i]][0]]=performance.now()+v[i+1]*1000;r.gpw=o}});
+
+/* ---------- the big message, for everybody who is playing ----------
+   On your own server it is there at once. For everybody else, on other servers or alone, it lies in the small web database in one fixed place, and every game
+   looks there each ten seconds. Anybody could write into that place, so only what is signed with the admin key is shown, and only once. */
+const SAY={at:'m/JGTCbroadcastToEveryone1/e1',n:0,t:-1e9,wait:1e4,who:'Message to everybody in GTC'},sayText=(n,m)=>`gtc-say|${n}|${m}`;
+async function sayOut(m){const n=SAY.n=Math.max(Date.now(),SAY.n+1);let ok=false;try{const g=await admSign(sayText(n,m));if(NET.on)netSend({t:'as',m,n,g});ok=(await rsend(SAY.at,'PUT',JSON.stringify({m,n,g}))).ok}catch(_){}if(!ok)toast(NET.on?'Only your own server got it':'Nobody got it','The rest of the game is out of reach right now')}
+/* old: it may have been lying there since before you came */
+async function sayGot(d,old){if(d.n<=SAY.n)return;const age=Date.now()-d.n;if(!await admTrue(d.g,sayText(d.n,d.m))||d.n<=SAY.n)return;SAY.n=d.n;if(Math.abs(age)<9e5&&(!old||Math.abs(age)<45e3))bigMsg(cleanWords(chClean(d.m)),SAY.who)}
+async function sayLook(){if(GAMEON&&!document.hidden){try{const v=await acGet(SAY.at),old=pnow()-SAY.t>4e4+SAY.wait;SAY.t=pnow();SAY.wait=1e4;if(typeof v==='string'&&v.length<600){let d=null;try{d=JSON.parse(v)}catch(_){}d=d&&typeof d==='object'?gpwClean({...d,t:'as'}):null;if(d)await sayGot(d,old)}}catch(_){SAY.wait=Math.min(SAY.wait*2,3e5)}}setTimeout(sayLook,SAY.wait)}
+setTimeout(sayLook,4000);
 /* ---------- the tutorial: lessons you learn by doing ----------
    A lesson is a row of small steps. A card says what to do, a green light stands where to go, and a step is done as soon as you have really
    done it. Nobody has to: hold G to skip a step. F1 opens the list of all lessons, where every one can be done again, or only read.
