@@ -7110,7 +7110,7 @@ function joinTry(code,n,back){netClear();const tok=++NJ.tok,live=()=>tok===NJ.to
     conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t+modeAlone())}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
   peer.on('error',fail)}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='92';
+const BUILD='93';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -18653,7 +18653,7 @@ function wxGot(){const G=WX.got;if(!G)return;WX.got=null;const M=MUT[G.i],$=v=>'
   toast(`${G.n>1?`${G.n} bags are now`:'A bag is now'} ${M.n} ×${M.m}`,`${$(G.a)} → ${$(G.b)}${st?` · ${mutTxt(m)} = ${mutX(m)}`:''}`);if(G.b>G.a)cashPop(`+ ${$(G.b-G.a)} value`,M.c)}
 function wxTell(dt,t){if(WX.got&&(WX.got.t-=dt)<=0)wxGot();if(!running)return;
   /* the first weather comes soon, so nobody has to wait for it: a thunderstorm for somebody new, and one Dream space for everybody who knows the older ones */
-  if((!SV.wxHi||!SV.wx54)&&gameT>40){const e=WX.ev||wxNext(t),free=!e||e!==WX.ev&&e.t0-t>=40,o={wait:22,slow:1,by:'first'};if(!SV.wxHi){SV.wxHi=SV.wx54=1;if(free)wxSet(3,WXLONG,o)}else if(free&&!WX.ov){SV.wx54=1;wxSet(11,WXLONG,o)}}
+  /* no weather by itself at the start of a new game: Ciaran, 2026-12-30 */
   const n=wxNext(t);if(n&&n.t0-t<30&&n.t0-t>2&&WX.said.a!==n.id){WX.said.a=n.id;/* nothing to put out, nothing to say: the sign at the top is enough */if(!gbMine().length&&!gbPack().length)return;const W=WXK[n.k];toast(wxHead(n.k,W.say),`In ${Math.round(n.t0-t)} seconds · goods on the ground can turn ${wxGoods(n.k)}`);if(AC){const c=AC.currentTime;tone(c,{f:660,f2:640,d:.18,v:.05,type:'triangle'});tone(c+.16,{f:880,f2:860,d:.3,v:.05,type:'triangle'})}}}
 /* a headline with the picture of a weather in front */
 function wxHead(k,t){const e=document.createElement('span');e.className='wxth';e.innerHTML=wxIc(k);e.append(t);return e}
