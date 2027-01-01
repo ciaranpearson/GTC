@@ -7122,7 +7122,7 @@ function joinTry(code,n,back){netClear();const tok=++NJ.tok,live=()=>tok===NJ.to
     conn.on('close',()=>{if(!live()||NET.peer!==peer||!NET.on)return;if(bye){const t=out?'You were thrown out of this server.':'The server was closed by whoever created it.';toast('Disconnected',t);netStop();netSay(t+modeAlone())}else{if(!conn.relayed)RLS.bad=RLS.direct+1;joinTry(code,0,true)}})});
   peer.on('error',fail)}
 /* say exactly what stopped online play, so a broken copy or a blocking viewer can be told apart from a bad code */
-const BUILD='98';
+const BUILD='99';
 function netWhy(){const pr=location.protocol,c=window.__csp||[];
   if(c.length)return`This copy of the game carries a security rule that blocks online play (${c[0]}). Use a fresh Baseplate.html or the hosted link.`;
   if(pr!=='http:'&&pr!=='https:'&&pr!=='file:')return`This app shows the game without internet (${pr.replace(':','')} page). Open the .html file in Chrome or Edge instead.`;
@@ -19426,10 +19426,10 @@ const CVP=[
 const cvOdds=p=>p.i===9?'0.765190476%':'1 in '+p.N.toLocaleString('en-US');
 /* ---------- Compressed-V: making it, shaking the case, injecting it ----------
    SV.cv: cases [{u id, n vials, b {how blue in %: how many}, at cold at this time, o {power: how many} once shaken}], job (a batch you have not finished), f (what you ever had), mk and buy: the White Market.
-   Luck: a vial that is b % blue has 50^(b/100) times the luck: 0 % blue is exactly the sheet, 100 % is 50 times (CVMAX; 500 until v94).
-   How luck counts: the chance of "this power or anything rarer" is multiplied by it, until that is certain. So with 50x every power that is, together with everything rarer, less likely than 1 in 50 is exactly 50 times as likely as on
+   Luck: a vial that is b % blue has 5^(b/100) times the luck: 0 % blue is exactly the sheet, 100 % is 5 times (CVMAX; 500 in v94, 50 until v98).
+   How luck counts: the chance of "this power or anything rarer" is multiplied by it, until that is certain. So with 5x every power that is, together with everything rarer, less likely than 1 in 5 is exactly 5 times as likely as on
    the sheet or already taken by something better, and no number of it is made up. The admin's luck multiplies on top. */
-const CVMAX=50,cvLuck=b=>Math.pow(CVMAX,clamp(b,0,100)/100)*Math.max(1,CVS.luck),CVORD=CVP.map(p=>p.i).sort((a,b)=>CVP[a].p-CVP[b].p||b-a),CVCUM=[];{let s=0;for(const i of CVORD)CVCUM.push(s+=CVP[i].p)}
+const CVMAX=5,cvLuck=b=>Math.pow(CVMAX,clamp(b,0,100)/100)*Math.max(1,CVS.luck),CVORD=CVP.map(p=>p.i).sort((a,b)=>CVP[a].p-CVP[b].p||b-a),CVCUM=[];{let s=0;for(const i of CVORD)CVCUM.push(s+=CVP[i].p)}
 const CVRN=new Uint32Array(4096);let cvRk=4096;
 /* evenly from 0 to 1, 53 bits, from the browser's good dice */
 function cvU(){if(cvRk>4094){crypto.getRandomValues(CVRN);cvRk=0}const a=CVRN[cvRk++]>>>5,b=CVRN[cvRk++]>>>6;return(a*67108864+b+.5)/9007199254740992}
@@ -20471,7 +20471,7 @@ tutAdd({id:'net',n:'Playing with friends',d:'Your account, friends, servers, cha
 
 tutAdd({id:'cv',n:'Compressed-V',d:'Make it, shake it, inject it, sell it',pay:1000,s:[
   {t:'Open the window',p:'Press <kbd>F2</kbd>, or <kbd>Tab</kbd> and then Compressed-V.',m:'Tap ☰, then Compressed-V.',hi:'more',ok:()=>panelOpen==='cv'},
-  {t:'Make vials',in:'cv',read:1,p:'Type how many you want, $1,000 each. Mix fast, vent before the needle turns red, keep the stream in the blue band. The bluer the vials, the more luck they have: 100% Blue is 50 times.'},
+  {t:'Make vials',in:'cv',read:1,p:'Type how many you want, $1,000 each. Mix fast, vent before the needle turns red, keep the stream in the blue band. The bluer the vials, the more luck they have: 100% Blue is 5 times.'},
   {t:'Shake the case',in:'cv',read:1,p:'In "Your cases" you shake a case and see what is in every vial. 100 powers, from 1 in 3 to 1 in 1,000,000,000. "All 100" shows them with their exact chances.'},
   {t:'Inject one',in:'cv',read:1,p:'Hit the blue field when the line goes through it, just once. Then you have a power, and after it a crash. If you miss, the crash is longer and harder.'},
   {t:'The White Market',in:'cv',read:1,p:'Sell a case to players on every server, opened or not, and buy theirs. The money comes by itself.'}]});
